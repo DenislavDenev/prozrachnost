@@ -17,6 +17,8 @@ import datetime as dt
 import hashlib
 import json
 import os
+import signal
+import threading
 import tomllib
 from pathlib import Path
 
@@ -189,6 +191,29 @@ class Run:
         self.stats[key] = self.stats.get(key, 0) + n
 
 
+def _finish_interrupted(conn, tool, step):
+    """Caller owns the exclusive run lock, so all earlier open rows have lost their owner."""
+    return conn.execute("""UPDATE ops.run SET status = 'failed', finished_at = clock_timestamp(),
+        error = 'Прекъснат процес: при проверката заключването на стъпката е свободно.'
+        WHERE tool = %s AND step = %s AND status = 'running' RETURNING run_id""", (tool, step)).fetchall()
+
+
+def interrupted_runs(conn):
+    """Called by danni freshness on a dedicated connection outside any run."""
+    problems = []
+    for tool, step in conn.execute("SELECT DISTINCT tool, step FROM ops.run WHERE status = 'running' ORDER BY 1, 2").fetchall():
+        with conn.transaction():
+            key = _lock_key('pz-run', tool, step)
+            if conn.execute('SELECT pg_try_advisory_xact_lock(%s)', (key,)).fetchone()[0]:
+                for run_id, in _finish_interrupted(conn, tool, step):
+                    problems.append(f'{tool} {step}: прекъснато пускане №{run_id}')
+    return problems
+
+
+def _terminate(signum, frame):
+    raise SystemExit(128 + signum)
+
+
 @contextlib.contextmanager
 def run(conn, tool, step, params=None, sha=None):
     """One step of one tool. A second run of the same step at the same time is recorded as skipped and raises Busy."""
@@ -199,15 +224,22 @@ def run(conn, tool, step, params=None, sha=None):
                      (tool, step, sha, params))
         raise Busy(f"another '{step}' run of {tool} is going")
     try:
+        _finish_interrupted(conn, tool, step)
         run_id = conn.execute('INSERT INTO ops.run (tool, step, code_sha, params) VALUES (%s,%s,%s,%s) RETURNING run_id',
                               (tool, step, sha, params)).fetchone()[0]
         r = Run(conn, tool, step, run_id)
+        handle_term = threading.current_thread() is threading.main_thread() and signal.getsignal(signal.SIGTERM) == signal.SIG_DFL
         try:
+            if handle_term:
+                signal.signal(signal.SIGTERM, _terminate)
             yield r
         except BaseException as e:
             conn.execute("UPDATE ops.run SET status='failed', finished_at=now(), stats=%s, error=%s WHERE run_id=%s",
                          (Jsonb(json.loads(json.dumps(r.stats, default=str))), repr(e)[:4000], run_id))
             raise
+        finally:
+            if handle_term:
+                signal.signal(signal.SIGTERM, signal.SIG_DFL)
         conn.execute("UPDATE ops.run SET status='ok', finished_at=now(), stats=%s WHERE run_id=%s",
                      (Jsonb(json.loads(json.dumps(r.stats, default=str))), run_id))
     finally:

@@ -1,5 +1,7 @@
 import datetime as dt
 import hashlib
+import os
+import signal
 
 import psycopg
 import pytest
@@ -78,6 +80,28 @@ def test_run_is_recorded_and_a_second_one_is_skipped(demo, dsn):
     assert [x[0] for x in rows] == ['ok', 'skipped', 'failed']
     assert {'rows': 3} in [x[1] for x in rows] and any('ZeroDivisionError' in (x[2] or '') for x in rows)
     assert pipeline.freshness(demo, 'demo')[-1].startswith('стъпка list')
+
+
+def test_interrupted_runs_keep_the_live_owner_and_report_the_disconnected_one(demo, dsn):
+    with pipeline.connect(dsn) as owner:
+        key = pipeline._lock_key('pz-run', 'demo', 'list')
+        owner.execute('SELECT pg_advisory_lock(%s)', (key,))
+        run_id = one(owner, "INSERT INTO ops.run (tool, step) VALUES ('demo','list') RETURNING run_id")
+        assert pipeline.interrupted_runs(demo) == []
+        assert one(demo, 'SELECT status FROM ops.run WHERE run_id=%s', run_id) == 'running'
+    assert pipeline.interrupted_runs(demo) == [f'demo list: прекъснато пускане №{run_id}']
+    assert pipeline.interrupted_runs(demo) == []
+    assert one(demo, "SELECT finished_at IS NOT NULL AND status='failed' FROM ops.run WHERE run_id=%s", run_id)
+
+
+def test_retry_and_sigterm_close_their_own_rows(demo):
+    old = one(demo, "INSERT INTO ops.run (tool, step) VALUES ('demo','list') RETURNING run_id")
+    with pytest.raises(SystemExit) as stopped:
+        with pipeline.run(demo, 'demo', 'list') as r:
+            assert one(demo, 'SELECT status FROM ops.run WHERE run_id=%s', old) == 'failed'
+            os.kill(os.getpid(), signal.SIGTERM)
+    assert stopped.value.code == 143
+    assert one(demo, 'SELECT status FROM ops.run WHERE run_id=%s', r.run_id) == 'failed'
 
 
 def test_raw_is_stored_once_and_a_changed_file_is_refused(demo, tmp_path):
