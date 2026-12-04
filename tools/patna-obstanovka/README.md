@@ -99,3 +99,5 @@ PATNA_OBSTANOVKA_TEST_DSN=dbname=patna_obstanovka_test python tests/mutations.py
 `/api/status`, `/api/traffic`, `/api/weather`, `/api/events`, `/api/risk/all` (пълна GeoJSON мрежа), `/api/road-conditions`, `/api/crashes/summary`, `/api/crashes/points`, `/api/dangerous-sections`, `/healthz`. Старият `/api/crashes` остава за съвместимост.
 
 Лицензи на включените активи: [Sofia Sans, SIL OFL](app/static/fonts/OFL.txt), [MapLibre GL JS, BSD-3-Clause](app/static/vendor/LICENSE-maplibre.txt).
+
+При `current` полетата `traffic_status` и `weather_status` в отчета показват резултата за двата източника поотделно. Еднакво прието съдържание се записва като `unchanged`. Проверява се възрастта на самото измерване дори при успешно четене. Прагът е един час.
