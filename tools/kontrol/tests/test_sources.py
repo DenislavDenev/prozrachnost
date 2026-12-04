@@ -202,3 +202,35 @@ def test_an_old_decision_is_read_as_the_old_pages_read_it():
     assert as_shown('cpc', old) == dict(old, act_no='Решение № 1')
     assert as_shown('cpc', dict(old, act_no='x'))['act_no'] == 'x'
     assert as_shown('nao', dict(old)) == old
+
+
+def test_zero_total_on_the_same_page_is_a_failed_search(monkeypatch):
+    page = (F / 'cpc.html').read_bytes()
+    answers = iter([page, page.replace(b'(15446)', b'(0)')])
+    monkeypatch.setattr(parse, 'postback_form', lambda raw: {})
+    class Client:
+        def get(self, url):
+            return (F / 'cpc-initial.html').read_bytes()
+        def request(self, *args, **kwargs):
+            return next(answers)
+    with pytest.raises(sources.RepeatedCpcPage):
+        sources.cpc(Client(), lambda *args: None)
+
+
+@pytest.mark.parametrize('fails_again', [False, True])
+def test_document_search_restarts_once_after_a_verified_repeat(monkeypatch, fails_again):
+    from ingest import documents
+    calls = []
+    def crawl(*args, **kwargs):
+        calls.append(True)
+        if len(calls) == 1 or fails_again:
+            raise sources.RepeatedCpcPage('repeated page')
+        return [], {'source_count': 30, 'pages': 1}
+    monkeypatch.setattr(sources, 'cpc', crawl)
+    if fails_again:
+        with pytest.raises(sources.RepeatedCpcPage):
+            documents.cpc(None, None, None)
+    else:
+        report = documents.cpc(None, None, None)
+        assert report['search_restarts'] == 1 and report['source_count'] == 30
+    assert len(calls) == 2
