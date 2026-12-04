@@ -260,7 +260,7 @@ def main(argv=None):
         if a.step == 'migrate':
             result = {'migrations': pipeline.migrate(conn, TOOL, ROOT), 'licences': licences(conn), 'persons': persons(conn)}
         elif a.step == 'freshness':
-            result = {'problems': pipeline.freshness(conn, TOOL)}
+            result = {'problems': pipeline.interrupted_runs(conn) + pipeline.freshness(conn, TOOL)}
         else:
             try:
                 with pipeline.run(conn, TOOL, a.step, sha=sha) as r:
