@@ -60,7 +60,7 @@ def test_repeat_exit_code_depends_on_the_measurement_time(conn, dsn, monkeypatch
     traffic = conn.execute('SELECT max(observed) FROM patna_obstanovka.traffic').fetchone()[0]
     monkeypatch.setattr(run, 'OBSERVATION_MAX_AGE', dt.timedelta(hours=1))
     # The fixtures come from separate source reads. Align traffic to the same simulated clock.
-    conn.execute('UPDATE patna_obstanovka.traffic SET observed = observed + %s', (latest - traffic,))
+    conn.execute('UPDATE patna_obstanovka_src.traffic_reading SET observed = observed + %s', (latest - traffic,))
     monkeypatch.setattr(pipeline, 'utcnow', lambda: latest + dt.timedelta(hours=1))
     assert run.main(['--step', 'freshness', '--group', 'current']) == 0
     monkeypatch.setattr(pipeline, 'utcnow', lambda: latest + dt.timedelta(hours=1, seconds=1))
