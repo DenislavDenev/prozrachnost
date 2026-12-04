@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = [
+    ('ignore-live-run-lock', 'pipeline.py', "if conn.execute('SELECT pg_try_advisory_xact_lock(%s)', (key,)).fetchone()[0]:",
+     'if True:', 'tests/test_pipeline.py::test_interrupted_runs_keep_the_live_owner_and_report_the_disconnected_one'),
     ('freshness-in-session-zone', 'pipeline.py', '{last_ok.astimezone(dt.timezone.utc):%d.%m.%Y %H:%M}', '{last_ok:%d.%m.%Y %H:%M}',
      'tests/test_pipeline.py::test_the_times_of_freshness_are_in_utc_whatever_the_session_zone'),
     ('hold-delay', 'pipeline.py', 'now - held[1] < hold:', 'now - held[1] < hold * 0:',
