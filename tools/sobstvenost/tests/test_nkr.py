@@ -46,6 +46,8 @@ def test_profile_reads_award_pdf_and_verifies_identity_and_downloads():
     assert notice['location_places'] == [dict(oblast='Велико Търново', municipality='Горна Оряховица')]
     assert notice['term_months'] == 420
     assert store.lost({'#profile': result}, {'#profile': {**result, 'notices': []}}) == 1
+    with pytest.raises(parse.ShapeError, match='незавършена'):
+        nkr.detail(lambda src, url: fetch(src, url).split(b'</main>')[0], row)
     with pytest.raises(parse.ShapeError):
         nkr.detail(fetch, dict(row, reg_number='D-000189'))
     with pytest.raises(parse.ShapeError):

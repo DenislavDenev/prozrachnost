@@ -18,6 +18,9 @@ FIELDS = ('Идентификационен № и дата', 'Свързана 
 
 
 def main_content(raw, title):
+    # The HTML parser repairs a truncated tree. A missing tail must not turn a profile into one without notices.
+    if b'</main>' not in raw:
+        raise ShapeError('НКР: незавършена страница ' + title)
     page = BeautifulSoup(raw, 'html.parser', from_encoding='utf-8', parse_only=SoupStrainer('main'))
     if text(page.h1) != title or len(page.select('main')) != 1:
         raise ShapeError('НКР: липсва очакваната страница ' + title)
