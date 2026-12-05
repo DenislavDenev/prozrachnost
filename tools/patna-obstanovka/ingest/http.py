@@ -8,6 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from .pipeline import network_wait
 from .config import HOST_PAUSE, PAUSE, USER_AGENT
 
 
@@ -18,6 +19,7 @@ class Refused(Exception):
 _last = {}
 
 
+@network_wait()
 def get(url, timeout=90, retries=4, delay=20, data=None, headers=None, sleep=time.sleep):
     host = urllib.parse.urlsplit(url).hostname or ''
     pause = HOST_PAUSE.get(host, PAUSE)
