@@ -463,3 +463,18 @@ def test_a_window_compares_and_changes_only_the_rows_inside_it(demo, tmp_path):
     # without a window the whole table is compared again
     assert publish().changes == {'pub_demo.price': {'added': 1, 'removed': 2}}
     assert served() == [(d[0], 2), (d[2], 2), (d[3], 1)]
+
+
+def test_network_wait_releases_only_during_fetch_even_on_error(tmp_path, monkeypatch):
+    import fcntl
+    path = tmp_path / 'heavy.lock'
+    with path.open('w') as owner, path.open('r') as contender:
+        fcntl.flock(owner, fcntl.LOCK_EX)
+        monkeypatch.setenv('PZ_HEAVY_LOCK_FD', str(owner.fileno()))
+        with pytest.raises(ValueError):
+            with pipeline.network_wait():
+                fcntl.flock(contender, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.flock(contender, fcntl.LOCK_UN)
+                raise ValueError('failed request')
+        with pytest.raises(BlockingIOError):
+            fcntl.flock(contender, fcntl.LOCK_EX | fcntl.LOCK_NB)

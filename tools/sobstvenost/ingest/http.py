@@ -2,12 +2,14 @@ import time
 import email.utils
 import datetime as dt
 import requests
+from .pipeline import network_wait
 from .config import USER_AGENT
 
 class Client:
     def __init__(self,deadline=None):
         self.deadline=deadline
         self.session=requests.Session();self.session.headers['User-Agent']=USER_AGENT;self.last=0;self.raws={}
+    @network_wait()
     def get(self,url,data=None):
         for attempt,delay in enumerate([30,120,600,0]):
             if self.deadline:self.deadline.require(90)
