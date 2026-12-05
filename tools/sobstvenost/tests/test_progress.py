@@ -46,3 +46,27 @@ def test_safe_budget_never_runs_into_the_day_windows():
     assert safe_budget(None, at(5, 0)) == 45 * 60
     assert safe_budget(19800, at(6, 0)) == 0 and safe_budget(19800, at(18, 0)) == 0
     assert safe_budget(19800, at(22, 30)) == 19800
+
+
+def test_pending_only_refresh_never_starts_another_pass(conn, dsn, tmp_path, monkeypatch, capsys):
+    from ingest import run
+    monkeypatch.setattr(run, 'DSN', dsn)
+    monkeypatch.setattr(progress, 'DATA', tmp_path)
+    progress.Queue('ncr', 'pdfs', [])
+    args = ['--step', 'refresh', '--pending-only']
+    assert run.main(args) == 0
+    assert json.loads(capsys.readouterr().out)['skipped']
+    progress.Queue('ncr', 'details', [dict(id='first'), dict(id='second')]).advance()
+    seen = []
+    def details(conn, r, fetch, source, continue_pending=False):
+        queue = progress.Queue(source, 'details', [], continue_pending)
+        seen.append((source, queue.done, queue.rows[queue.done]['id']))
+        queue.advance()
+        queue.complete()
+        return {}
+    monkeypatch.setattr(run, 'details', details)
+    monkeypatch.setattr(run, 'finish', lambda conn, r: [])
+    assert run.main(args) == 0
+    assert seen == [('ncr', 1, 'second')]
+    assert run.main(args) == 0
+    assert len(seen) == 1
