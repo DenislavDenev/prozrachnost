@@ -1,12 +1,13 @@
 import datetime as dt,email.utils,json,time
 import httpx
-from .pipeline import route_unavailable
+from .pipeline import network_wait, route_unavailable
 from .config import USER_AGENT
 class Failed(RuntimeError):pass
 class Client:
  def __init__(self,transport=None,pause=8,sleep=time.sleep):
   self.client=httpx.Client(headers={'User-Agent':USER_AGENT},timeout=120,transport=transport,follow_redirects=True);self.pause=pause;self.sleep=sleep;self.last=0
  def close(self):self.client.close()
+ @network_wait()
  def request(self,method,url,**kw):
   for attempt in range(4):
    self.sleep(max(0,self.last+self.pause-time.monotonic()))
