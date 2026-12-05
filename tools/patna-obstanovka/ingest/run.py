@@ -71,6 +71,7 @@ def read_toll(conn, r, kind, url, get=http.get):
         raise _tag(e, _keep(conn, r, kind, url, raw, f'{kind}.json', 'application/json'))
     done = pipeline.load(conn, r, kind, url, store.toll_rows(stations), store.toll_writer(kind, stations, skipped),
                          current=store.toll_current(kind), hold_when=pipeline.missing_over(0.2))
+    r.stats[f'{kind}_status'] = done.status
     r.stats[f'{kind}_skipped'] = skipped
     return done
 

@@ -180,3 +180,5 @@ TENDER_TEST_DSN=dbname=tender_test python tests/mutations.py
 
 Виж [`docs/data-sources.md`](docs/data-sources.md) и [`docs/legal.md`](docs/legal.md). Парсерът на
 Търговския регистър е пренесен от [СИГМА](https://github.com/midt-bg/sigma) (MIT), commit `62369ff`.
+
+Сутрешното изграждане освобождава общото заключване при мрежовите четения на ЕОП и ЕЦБ и при изчакването на оферти и партиди. ЕОП чете последователно в този режим. Сверката, записът на файловете и тежкото изграждане остават под заключването.

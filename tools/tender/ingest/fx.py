@@ -4,7 +4,7 @@ import datetime as dt
 import io
 import zipfile
 
-from . import db
+from . import db, pipeline
 from .config import DATA
 from .http import get
 
@@ -15,7 +15,8 @@ def refresh(conn):
     """Bring tender_src.fx_rate up to the ECB history, as one load of the shared module: the file goes to the register
     of raw files, the same rates write nothing, a history with fewer rates than we hold is held. Returns the number
     of rows of the answer."""
-    data = get(ECB_HIST)
+    with pipeline.network_wait():
+        data = get(ECB_HIST)
     file = db.keep_raw(conn, "ecb", ECB_HIST, data, DATA / "raw" / "ecb", "eurofxref-hist.zip", media_type="application/zip", compress=False)
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         rows = list(csv.DictReader(io.TextIOWrapper(z.open(z.namelist()[0]), encoding="utf-8")))
