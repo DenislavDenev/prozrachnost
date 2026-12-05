@@ -8,6 +8,16 @@ from bs4 import BeautifulSoup
 class ShapeError(ValueError):
     pass
 
+class ZeroPageTotal(ShapeError):
+    """The register returned populated result rows with a zero total."""
+
+    def __init__(self, first, last, rows):
+        super().__init__('КЗК: страница с решения и нулев общ брой')
+        self.first = first
+        self.last = last
+        self.ids = [row['id'] for row in rows]
+
+
 def soup(raw):
     if not raw or b'CSRF verification failed' in raw or b'403 Forbidden' in raw:
         raise ShapeError('Празен или отказан отговор')
@@ -186,6 +196,8 @@ def cpc(raw, url):
         r['document_event'] = event_target(document['href']) if document else None
         rows.append(r)
     first, last, total = map(int, counter.groups())
+    if total == 0 and rows:
+        raise ZeroPageTotal(first, last, rows)
     nxt = s.find('a', id=re.compile(r'_lnkButtonNext$'))
     # Verified source pager prints a full 30-row range on its shorter final page.
     # This exception never relaxes the authoritative total or actual row count.

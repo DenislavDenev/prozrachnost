@@ -81,7 +81,14 @@ def cpc(conn, r, client, limit=None, max_seconds=None):
                 report['problems'].append(row['id'] + ': ' + str(e))
     # Reuses the proven real stateful search/pagination contract, never fabricated URLs.
     try:
-        _, manifest = sources.cpc(client, save, document_callback=callback)
+        try:
+            _, manifest = sources.cpc(client, save, document_callback=callback)
+        except sources.RepeatedCpcPage:
+            # Start a new search with its own total. Previously stored documents pass the freshness check.
+            if deadline is not None and time.monotonic() >= deadline:
+                raise Checkpoint()
+            report.update(search_restarts=1, unchanged=0, pending=0)
+            _, manifest = sources.cpc(client, save, document_callback=callback)
         report['source_count'] = manifest['source_count']
         report['pages'] = manifest['pages']
     except Checkpoint:
