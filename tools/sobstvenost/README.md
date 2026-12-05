@@ -37,6 +37,7 @@ export SOBSTVENOST_DSN=dbname=prozrachnost          # по подразбира�
 export SOBSTVENOST_DATA=/srv/prozrachnost/sobstvenost
 python -m ingest.run --step migrate                 # основата на danni трябва да е там
 python -m ingest.run --step refresh --budget-seconds 19800 --continue-pending
+python -m ingest.run --step refresh --pending-only --budget-seconds 19800  # продължава само незавършен обход на профилите
 python -m ingest.run --step pdfs --budget-seconds 19800 --continue-pending
 python -m ingest.run --step freshness
 uvicorn app.main:app

@@ -85,6 +85,10 @@ def adfi(client, source, save, progress=lambda *a: None):
                      document_count=len(documents), inspection_count=inspection_count, inspection_gaps=gaps,
                      scope='Всички редове в единната HTML страница; брой на документи, не на инспекции' if source == 'adfi' else f'Всички {len(documents)} тримесечни списъка в /bg/18 плюс {inspection_count} проверени реда на инспекции; {len(gaps)} формата само документ')
 
+class RepeatedCpcPage(parse.ShapeError):
+    """A next-page POST returned the preceding range and decisions with a zero counter."""
+
+
 def cpc(client, save, progress=lambda *a: None, document_callback=None):
     source, url = 'cpc', SOURCES['cpc'][1]
     raw = client.get(url)
@@ -97,7 +101,12 @@ def cpc(client, save, progress=lambda *a: None, document_callback=None):
     while True:
         pages += 1
         save(source, url + '?results_page=' + str(pages), raw)
-        chunk, (first, last, count), nxt = parse.cpc(raw, url)
+        try:
+            chunk, (first, last, count), nxt = parse.cpc(raw, url)
+        except parse.ZeroPageTotal as exc:
+            if pages > 1 and (exc.first, exc.last) == (first, last) and exc.ids == [r['id'] for r in chunk]:
+                raise RepeatedCpcPage(f'КЗК: повторена страница {first}-{last} с нулев общ брой') from exc
+            raise
         if chunk and chunk[0].get('source_pager_discrepancy'):
             from .store import digest
             discrepancies.append(dict(url=url,sha256=digest(raw),**chunk[0]['source_pager_discrepancy']))
