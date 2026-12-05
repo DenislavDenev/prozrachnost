@@ -282,10 +282,9 @@ def main(argv=None):
     if a.budget_seconds is not None and a.budget_seconds <= 0:
         p.error('budget must be positive')
     if a.pending_only:
-        if a.step != 'pdfs':
-            p.error('pending-only is supported only for attachment archive')
-        if not (pending('appk', 'pdfs') or pending('ncr', 'pdfs')):
-            return pipeline.report(dict(skipped=True, reason='no pending attachment checkpoint'))
+        if a.step not in ('refresh', 'pdfs'):
+            p.error('--pending-only requires refresh or pdfs')
+        a.continue_pending = True
     if a.step == 'municipal':
         return pipeline.report(dict(step='municipal', problems=[
             'municipal dataset inventory and individual reuse permissions are not yet validated; no fabricated import']))
@@ -301,6 +300,10 @@ def main(argv=None):
         try:
             with pipeline.run(conn, TOOL, a.step, params={k: v for k, v in vars(a).items() if v not in (None, False)},
                               sha=pipeline.code_sha(ROOT)) as r:
+                if a.pending_only:
+                    scope = 'details' if a.step == 'refresh' else 'pdfs'
+                    if not any(pending(source, scope) for source in ('appk', 'ncr')):
+                        return pipeline.report(dict(skipped=True, reason=f'no pending {scope} checkpoint'))
                 problems, extra = [], {}
                 if a.step in ('appk', 'ncr', 'appk-details', 'ncr-details', 'refresh', 'pdfs'):
                     client = Client(deadline=Deadline(safe_budget(a.budget_seconds)))
