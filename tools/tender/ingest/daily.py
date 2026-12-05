@@ -124,8 +124,7 @@ def run(final=False):
             out["offers_queued"] = eop_offers.enqueue(c)
         # These are the same light readers as the standalone offers and register lanes.
         with pipeline.network_wait():
-            with db.job("eop-check", lane="offers-check") as (c, st):
-                out["offers_check"] = eop_offers.check(c)["ok"]
+            out["offers_check"] = eop_offers.checked_run()["ok"]
             if out["offers_check"]:
                 out["offers"] = drain("eop-offers", "offers", eop_offers.waiting,
                                       lambda c, b, st: eop_offers.work(c, b, st, first=True), OFFERS_BUDGET)
