@@ -49,6 +49,25 @@ def test_current_reads_every_source_and_publishes(conn):
                         (again['stats']['publication'],)).fetchone()[0].keys() == {'pub_patna_obstanovka.source_state'}
 
 
+def test_repeat_exit_code_depends_on_the_measurement_time(conn, dsn, monkeypatch, capsys):
+    monkeypatch.setattr(run, 'DSN', dsn)
+    monkeypatch.setitem(run.READS, 'current', lambda c, r: run.current(c, r, get=getter(answers())))
+    assert run.main(['--step', 'current']) == 0
+    assert run.main(['--step', 'current']) == 0
+    stats = json.loads(capsys.readouterr().out.splitlines()[-1])['stats']
+    assert stats['traffic_status'] == stats['weather_status'] == 'unchanged'
+    latest = conn.execute('SELECT max(observed) FROM patna_obstanovka.weather').fetchone()[0]
+    traffic = conn.execute('SELECT max(observed) FROM patna_obstanovka.traffic').fetchone()[0]
+    monkeypatch.setattr(run, 'OBSERVATION_MAX_AGE', dt.timedelta(hours=1))
+    # The fixtures come from separate source reads. Align traffic to the same simulated clock.
+    conn.execute('UPDATE patna_obstanovka_src.traffic_reading SET observed = observed + %s', (latest - traffic,))
+    monkeypatch.setattr(pipeline, 'utcnow', lambda: latest + dt.timedelta(hours=1))
+    assert run.main(['--step', 'freshness', '--group', 'current']) == 0
+    monkeypatch.setattr(pipeline, 'utcnow', lambda: latest + dt.timedelta(hours=1, seconds=1))
+    assert run.main(['--step', 'freshness', '--group', 'current']) == 1
+    assert any('последното измерване' in p for p in json.loads(capsys.readouterr().out.splitlines()[-1])['problems'])
+
+
 def test_a_failed_read_keeps_the_last_answer_until_the_source_is_stale(conn):
     run.perform(conn, 'current', get=getter(answers()))
     before = status(conn)['weather']

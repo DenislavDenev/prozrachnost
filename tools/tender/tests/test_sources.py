@@ -131,3 +131,20 @@ def test_announcements_keep_title_and_time_only():
     assert out[0][1].year == 2025
     with pytest.raises(eop_offers.ShapeError):
         eop_offers.parse_announcements({"unexpected": True})
+
+
+def test_locked_eop_sync_yields_during_fetch_and_returns_with_the_lock(tmp_path, monkeypatch):
+    import fcntl
+    from ingest import eop
+    with (tmp_path / 'lock').open('w') as owner, (tmp_path / 'lock').open('r') as other:
+        fcntl.flock(owner, fcntl.LOCK_EX)
+        monkeypatch.setenv('PZ_HEAVY_LOCK_FD', str(owner.fileno()))
+        monkeypatch.setattr(eop, 'RAW_EOP', tmp_path)
+        def absent(*args, **kwargs):
+            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(other, fcntl.LOCK_UN)
+            raise eop.Gone('not yet published')
+        monkeypatch.setattr(eop, 'get', absent)
+        assert not eop.sync('2026-01-01', '2026-01-01')[0]['published']
+        with pytest.raises(BlockingIOError):
+            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
