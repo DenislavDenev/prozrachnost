@@ -171,6 +171,22 @@ def test_settlements_cut_short_at_the_source_are_a_partial_archive():
         ekatte.parse(PARTIAL.read_bytes())
 
 
+def test_only_the_verified_truncated_settlement_file_uses_the_previous_archive(conn, archive, tmp_path):
+    fixture = ROOT / 'tests/fixtures/ekatte-2026-12-05-partial.zip'
+    path = archive / 'ekatte' / '2026-12-05.zip'
+    shutil.copy(fixture, path)
+    assert set(step(conn, archive, tmp_path).values()) == {'loaded'}
+    assert one(conn, 'SELECT count(*) FROM core.settlement') == 5256
+    assert 'отрязан' in one(conn, "SELECT reason FROM ops.load WHERE status='rejected'")
+    changed = io.BytesIO()
+    with zipfile.ZipFile(fixture) as src, zipfile.ZipFile(changed, 'w') as dst:
+        for name in src.namelist():
+            content = src.read(name)
+            dst.writestr(name, content[:-1] if name == 'ek_atte.json' else content)
+    with pytest.raises(ShapeError, match='Невалиден архив'):
+        ekatte.parse(changed.getvalue())
+
+
 def test_a_newer_archive_cut_short_is_passed_over_and_the_source_turns_stale(conn, archive, tmp_path):
     whole = archive / 'ekatte' / '2026-09-29.002862bf0655.zip'
     age(whole, 4)

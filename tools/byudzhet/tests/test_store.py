@@ -221,3 +221,14 @@ def test_replay_and_parity_against_the_old_database(conn, dsn, tmp_path):
     with pipeline.run(conn, 'byudzhet', 'parity') as r:
         run.parity(conn, r, dsn, old_live='live')
     assert conn.execute("SELECT actual FROM ops.check_latest WHERE tool = 'byudzhet' AND name = 'parity_rows_differ'").fetchone()[0] == 1
+
+
+def test_october_state_gap_requires_the_verified_conflicting_headers(conn):
+    raw = (F / 'egov/state-2026-10-conflicting-units.json').read_bytes()
+    uri = '2a1ffd8a-cc7a-4eff-86bd-c902e32e6a57'
+    assert table(raw)[0][1:3] == ['Закон 2026 г. ДБ (млн. евро)', 'Изпълнение 31.10.2026 г. (млн.лв.)']
+    with pytest.raises(ShapeError, match='противоречива единица'):
+        parse(raw, 'state', '2026-10-31')
+    gaps = run.sync_gaps(conn)
+    assert (uri, hashlib.sha256(raw).hexdigest()) in gaps
+    assert (uri, hashlib.sha256(raw + b' ').hexdigest()) not in gaps

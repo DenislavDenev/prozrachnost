@@ -14,6 +14,7 @@ the copies, so a tool still deploys from its own folder. It writes the shared le
 import contextlib
 import dataclasses
 import datetime as dt
+import errno
 import hashlib
 import json
 import os
@@ -26,6 +27,15 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 HOLD = dt.timedelta(days=1)
+
+
+def route_unavailable(error):
+    """The OS refused the connection for lack of a route, before any request was sent."""
+    while error is not None:
+        if isinstance(error, OSError) and error.errno in (errno.EHOSTUNREACH, errno.ENETUNREACH):
+            return True
+        error = error.__cause__ or error.__context__
+    return False
 
 
 @contextlib.contextmanager
