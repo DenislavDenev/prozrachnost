@@ -2,6 +2,7 @@ import datetime as dt
 import email.utils
 import time
 import httpx
+from .pipeline import network_wait
 from .config import USER_AGENT
 
 class Failed(RuntimeError):
@@ -16,6 +17,7 @@ class Client:
     def close(self):
         self.client.close()
 
+    @network_wait()
     def request(self, method, url, **kw):
         for attempt in range(4):
             self.sleep(max(0, self.last + self.pause - time.monotonic()))
