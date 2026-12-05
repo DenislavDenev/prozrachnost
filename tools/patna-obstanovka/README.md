@@ -99,3 +99,5 @@ PATNA_OBSTANOVKA_TEST_DSN=dbname=patna_obstanovka_test python tests/mutations.py
 `/api/status`, `/api/traffic`, `/api/weather`, `/api/events`, `/api/risk/all` (пълна GeoJSON мрежа), `/api/road-conditions`, `/api/crashes/summary`, `/api/crashes/points`, `/api/dangerous-sections`, `/healthz`. Старият `/api/crashes` остава за съвместимост.
 
 Лицензи на включените активи: [Sofia Sans, SIL OFL](app/static/fonts/OFL.txt), [MapLibre GL JS, BSD-3-Clause](app/static/vendor/LICENSE-maplibre.txt).
+
+При насрочените тежки стъпки HTTP клиентът освобождава общото заключване за времето на заявката, паузата и повторните опити. Преди обработката на отговора придобива отново заключването.

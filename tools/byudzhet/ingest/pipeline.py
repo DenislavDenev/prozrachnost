@@ -28,6 +28,22 @@ from psycopg.types.json import Jsonb
 HOLD = dt.timedelta(days=1)
 
 
+@contextlib.contextmanager
+def network_wait():
+    """Temporarily release the wrapper's flock while fetching bytes, including rate limiting and retries."""
+    descriptor = os.environ.get('PZ_HEAVY_LOCK_FD')
+    if descriptor is None:
+        yield
+        return
+    import fcntl   # only Linux deployments pass a lock descriptor
+    fd = int(descriptor)
+    fcntl.flock(fd, fcntl.LOCK_UN)
+    try:
+        yield
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+
+
 class ShapeError(ValueError):
     """The answer of the source does not have the expected shape. Nothing is written."""
 
