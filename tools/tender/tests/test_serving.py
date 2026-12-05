@@ -180,6 +180,17 @@ def test_every_answer_says_its_publication_and_the_number_moves_only_with_the_co
     assert get("/contracts")[1]["x-publication"] == str(stats["publication"])
 
 
+def test_contract_without_procurement_number_is_readable(conn):
+    fill(conn)
+    build(conn)
+    cid = one(conn, "SELECT id FROM pub_tender.contract ORDER BY id LIMIT 1")
+    conn.execute("UPDATE pub_tender.contract SET unp = NULL WHERE id = %s", (cid,))
+    for path in ("/contracts", "/contracts?embed=1", f"/contracts/{cid}"):
+        status, _, html = get(path)
+        assert status == 200 and "УНП няма данни" in html
+        assert 'href="/tenders/None"' not in html and 'href="/tenders/"' not in html
+
+
 def test_a_failed_rule_keeps_the_pages_on_the_version_they_had(conn):
     fill(conn)
     first = build(conn)["publication"]

@@ -2,10 +2,10 @@
 {% from "_offers.html" import offers_table %}{% from "_flags.html" import flags %}
 {% block title %}Договор {{ c.contract_number or c.id }} · Тендер{% endblock %}
 {% block main %}
-<div class="crumbs"><a href="/contracts">Договори</a> / <a href="/tenders/{{ c.unp }}">поръчка {{ c.unp }}</a> / договор {{ c.contract_number or '' }}</div>
+<div class="crumbs"><a href="/contracts">Договори</a>{% if c.unp %} / <a href="/tenders/{{ c.unp | q }}">поръчка {{ c.unp }}</a>{% endif %} / договор {{ c.contract_number or '' }}</div>
 <div class="head"><div><h1 class="h1s">{{ c.subject or c.tender_name }}</h1>
   <div class="meta"><span>Договор <b>{{ c.contract_number or 'няма данни' }}</b></span><span>{{ c.effective_date | date }}{% if c.date_basis == 'publication' %} (дата на публикуване){% endif %}</span>
-    <span>УНП <a class="l" href="/tenders/{{ c.unp }}">{{ c.unp }}</a></span>{% if c.lot_no %}<span>обособена позиция {{ c.lot_no }}</span>{% endif %}</div></div>
+    <span>УНП {% if c.unp %}<a class="l" href="/tenders/{{ c.unp | q }}">{{ c.unp }}</a>{% else %}няма данни{% endif %}</span>{% if c.lot_no %}<span>обособена позиция {{ c.lot_no }}</span>{% endif %}</div></div>
   <div class="acts"><a class="btn" href="/contracts/{{ c.id }}.json">JSON</a></div></div>
 
 {% set cur = c.value_current_eur if c.value_current_eur is not none else c.value_initial_eur %}
@@ -26,8 +26,9 @@
 <div class="grid">
   <section class="p s6"><h2>Стойност във времето</h2><div class="hb st" id="vals"></div></section>
   <section class="p s6"><h2>Поръчката</h2>
-    <p><a class="u strong" href="/tenders/{{ c.unp | q }}">{{ c.tender_subject or c.unp }}</a></p>
+    {% if c.unp %}<p><a class="u strong" href="/tenders/{{ c.unp | q }}">{{ c.tender_subject or c.unp }}</a></p>
     <p class="mut">УНП {{ c.unp }}{% if c.lot %}{% if c.lot.lot_no %} · позиция {{ c.lot.lot_no }}{% if c.lot.title %}: {{ c.lot.title }}{% endif %}{% endif %}{% endif %}</p>
+    {% else %}<p class="mut">Няма номер на поръчката.</p>{% endif %}
     {% if c.siblings %}<h3 class="h3s">Другите договори по поръчката ({{ c.siblings | length }})</h3>
       {% for k in c.siblings[:8] %}<div class="kline"><a class="u" href="/contracts/{{ k.id }}">{{ k.supplier | tc }}</a> · {{ k.effective_date | date }} · <b>{{ k.eur | eur }}</b></div>{% endfor %}
       {% if c.siblings | length > 8 %}<a class="l" href="/tenders/{{ c.unp | q }}">всички</a>{% endif %}{% endif %}
@@ -37,7 +38,7 @@
   <section class="p s12"><div class="ph"><div><h2>Офертите за {{ 'позицията' if c.lot and c.lot.lot_no else 'поръчката' }}</h2>
     <div class="sub">От страницата на поръчката в ЦАИС ЕОП. Зелено: спечелилата оферта.</div></div>
     {% if c.unp_tender_id %}<a class="btn" href="https://app.eop.bg/today/{{ c.unp_tender_id }}" target="_blank" rel="noopener">Документи и оферти в ЦАИС ЕОП</a>{% endif %}</div>
-    {% if c.lot %}{{ offers_table(c.lot) }}{% else %}<p class="mut">Офертите още не са прочетени от ЦАИС ЕОП. Поръчката е преместена първа на опашката за четене и офертите ще се покажат след сутрешното обновяване на данните.</p>{% endif %}</section>
+    {% if c.lot %}{{ offers_table(c.lot) }}{% elif not c.unp %}<p class="mut">Липсва номер за свързване с офертите.</p>{% else %}<p class="mut">Офертите още не са прочетени от ЦАИС ЕОП. Поръчката е преместена първа на опашката за четене и офертите ще се покажат след сутрешното обновяване на данните.</p>{% endif %}</section>
 
   {% if c.amendments %}<section class="p s12"><h2>Анекси</h2>
     <table class="sortable"><thead><tr><th>Публикуван</th><th>Изменение</th><th class="n">Преди</th><th class="n">След</th><th class="n">Разлика</th></tr></thead><tbody>
