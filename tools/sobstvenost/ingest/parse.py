@@ -157,7 +157,9 @@ def concession_detail(raw):
     return dict(documents=[dict(url=NCR+a['href'],title=text(a)) for a in s.select('a[href]') if a['href'].startswith('/File/Download/')],notice_links=sorted({NCR+a['href'] for a in s.select('a[href]') if a['href'].startswith('/Preview/AssignedConcession/')}))
 
 def assigned_notice(raw):
-    s=soup(raw);value=text(s)
+    return notice_text(text(soup(raw)))
+
+def notice_text(value):
     if '9.5. Основно място на изпълнение на концесията:' in value:
         location=value.split('9.5. Основно място на изпълнение на концесията:',1)[1].split('9.6.',1)[0]
         term=re.search(r'9.7.1.*?\(месецa\):\s*(\d+)\s*месеца',value)

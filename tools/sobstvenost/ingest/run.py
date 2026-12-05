@@ -22,7 +22,7 @@ import datetime as dt
 import json
 import sys
 
-from . import parse, pipeline, store
+from . import nkr, parse, pipeline, store
 from .config import DSN, ROOT, TOOL
 from .http import Client
 from .parse import ShapeError
@@ -162,7 +162,7 @@ def appk(conn, r, fetch):
 
 
 def ncr(conn, r, fetch):
-    rows, manifest = refused(conn, r, 'ncr', 'catalogue', lambda: read_ncr_catalogue(fetch))
+    rows, manifest = refused(conn, r, 'ncr', 'catalogue', lambda: nkr.catalogue(fetch, store.catalogue(conn, 'ncr')))
     loaded = store.load_catalogue(conn, r, 'ncr', 'catalogue', rows, manifest)
     return dict(status=loaded.status, rows=len(rows), source_count=manifest['source_count'], pages=manifest['pages'])
 
@@ -177,7 +177,15 @@ def details(conn, r, fetch, source, limit=None, continue_pending=False):
     """Every enterprise (or concession) of the current catalogue, a checkpoint after each. One whose answer is refused
     is recorded and the pass goes on; the pass counts as complete only when none of its reads was refused."""
     entities, full, _label = DETAILS[source]
-    queue = Queue(source, 'details', store.catalogue(conn, source), continue_pending)
+    catalogue = store.catalogue(conn, source)
+    if source == 'ncr' and (not catalogue or any(not row['source_url'].startswith(nkr.CATALOGUE + '/') for row in catalogue)):
+        ncr(conn, r, fetch)
+        catalogue = store.catalogue(conn, source)
+        if not catalogue or any(not row['source_url'].startswith(nkr.CATALOGUE + '/') for row in catalogue):
+            raise ShapeError('НКР: новият каталог чака независимо потвърждение')
+    queue = Queue(source, 'details', catalogue, continue_pending)
+    if source == 'ncr' and any(not row['source_url'].startswith(nkr.CATALOGUE + '/') for row in queue.rows):
+        queue = Queue(source, 'details', catalogue)  # preserves the mixed-source checkpoint as superseded
     done = queue.done
     for row in queue.rows[done:]:
         if limit is not None and done >= limit:
@@ -186,7 +194,7 @@ def details(conn, r, fetch, source, limit=None, continue_pending=False):
             if source == 'appk':
                 store.load_enterprise(conn, r, *read_enterprise(fetch, row))
             else:
-                store.load_concession(conn, r, read_concession(fetch, row))
+                store.load_concession(conn, r, nkr.detail(fetch, row))
         except (ShapeError, pipeline.CorruptRaw) as e:
             pipeline.reject(conn, r, entities, row['id'], e)
         queue.advance()
