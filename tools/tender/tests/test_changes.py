@@ -849,3 +849,27 @@ def test_the_components_are_read_as_a_stream_and_match_the_plain_count(conn, mon
             assert {frozenset(x) for x in mine.values()} == want, (view, mode)
             assert stats[f"{view}/{mode}"] == len(want)
     assert len({c for _, _, _, c in got}) == sum(stats.values())   # no two components share a number
+
+
+@pytest.mark.parametrize("status", [401, 403, 503])
+def test_offers_reader_preserves_the_queue_on_refused_access(conn, monkeypatch, status):
+    from ingest import eop_offers
+    conn.execute("INSERT INTO tender_src.eopsvc_queue (tender_id, reason) VALUES (7, 'backfill'), (8, 'backfill')")
+    calls = []
+
+    def refused(tid, contracts):
+        calls.append(tid)
+        raise eop_offers.HTTPStatus(status)
+
+    monkeypatch.setattr(eop_offers, "fetch", refused)
+    if status == 503:
+        eop_offers.work(conn, 60, {})
+        assert calls == [8, 7]
+        attempts = 1
+    else:
+        with pytest.raises(eop_offers.HTTPStatus, match=str(status)):
+            eop_offers.work(conn, 60, {})
+        assert calls == [8]
+        attempts = 0
+    assert conn.execute("SELECT status, attempts FROM tender_src.eopsvc_queue ORDER BY tender_id").fetchall() == [
+        ("pending", attempts), ("pending", attempts)]
