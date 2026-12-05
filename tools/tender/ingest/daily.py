@@ -122,13 +122,15 @@ def run(final=False):
             out["tr_queued"] = tr_worker.seed_from_contracts(c)
         with db.job("eop-enqueue", lane="offers-queue") as (c, st):
             out["offers_queued"] = eop_offers.enqueue(c)
-        with db.job("eop-check", lane="offers-check") as (c, st):
-            out["offers_check"] = eop_offers.check(c)["ok"]
-        if out["offers_check"]:
-            out["offers"] = drain("eop-offers", "offers", eop_offers.waiting,
-                                  lambda c, b, st: eop_offers.work(c, b, st, first=True), OFFERS_BUDGET)
-        out["tr"] = drain("tr-read", "tr", tr_worker.waiting,
-                          lambda c, b, st: tr_worker.process(c, b, st, first=True), TR_BUDGET)
+        # These are the same light readers as the standalone offers and register lanes.
+        with pipeline.network_wait():
+            with db.job("eop-check", lane="offers-check") as (c, st):
+                out["offers_check"] = eop_offers.check(c)["ok"]
+            if out["offers_check"]:
+                out["offers"] = drain("eop-offers", "offers", eop_offers.waiting,
+                                      lambda c, b, st: eop_offers.work(c, b, st, first=True), OFFERS_BUDGET)
+            out["tr"] = drain("tr-read", "tr", tr_worker.waiting,
+                              lambda c, b, st: tr_worker.process(c, b, st, first=True), TR_BUDGET)
         build_all(out, ("normalize", "derive", "publish"))
         out["changes"] = changes(conn)
         out["problems"] = freshness(conn) + ([] if out["offers_check"] else
