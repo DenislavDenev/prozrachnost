@@ -4,12 +4,14 @@ loading into Postgres is load_day()."""
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from xml.etree import ElementTree as ET
 
+from . import pipeline
 from .config import EOP_BASE, EOP_FIRST_DAY, RAW_EOP
 from .http import Gone, get
 
@@ -30,7 +32,8 @@ def classify(key):
 def list_day(day):
     """{kind: (key, size, last_modified)} for a published day; None when the bucket is absent."""
     try:
-        xml = get(f"{EOP_BASE}/open-data-{day}/", accept="application/xml")
+        with pipeline.network_wait():
+            xml = get(f"{EOP_BASE}/open-data-{day}/", accept="application/xml")
     except Gone:
         return None
     out = {}
@@ -65,7 +68,8 @@ def fetch_day(day, force=False, listing=None):
                 "fetched_at": dt.datetime.now(dt.timezone.utc).isoformat()}
     folder.mkdir(parents=True, exist_ok=True)
     for kind, (key, size, modified) in (listing or {}).items():
-        body = get(f"{EOP_BASE}/open-data-{day}/{urllib.parse.quote(key)}")
+        with pipeline.network_wait():
+            body = get(f"{EOP_BASE}/open-data-{day}/{urllib.parse.quote(key)}")
         path, prev = folder / f"{kind}.json", before.get(kind)
         try:
             json.loads(body)
@@ -156,6 +160,10 @@ def sync(start=EOP_FIRST_DAY, end=None, refetch_last=3, workers=4):
     """Fetch every missing day, and always refetch the last `refetch_last` days (late files)."""
     all_days = list(days(start, end))
     recent = set(all_days[-refetch_last:]) if refetch_last else set()
+    # The descriptor represents one lock for the entire process. Another worker must never
+    # release it while the first is validating or writing a local file.
+    if 'PZ_HEAVY_LOCK_FD' in os.environ:
+        return [fetch_day(day, force=day in recent) for day in all_days]
     with ThreadPoolExecutor(workers) as ex:
         return list(ex.map(lambda d: fetch_day(d, force=d in recent), all_days))
 
