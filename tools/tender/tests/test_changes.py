@@ -313,6 +313,7 @@ def test_record_changes_between_builds(conn):
 @pytest.mark.parametrize("status", [401, 403, 503])
 def test_offers_reader_preserves_the_queue_on_refused_access(conn, monkeypatch, status):
     from ingest import eop_offers
+    live_tables(conn)
     conn.execute("INSERT INTO tender_src.eopsvc_queue (tender_id, reason) VALUES (7, 'backfill'), (8, 'backfill')")
     calls = []
 
