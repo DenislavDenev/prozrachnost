@@ -1,5 +1,6 @@
 import datetime as dt,email.utils,json,time
 import httpx
+from .pipeline import route_unavailable
 from .config import USER_AGENT
 class Failed(RuntimeError):pass
 class Client:
@@ -10,7 +11,11 @@ class Client:
   for attempt in range(4):
    self.sleep(max(0,self.last+self.pause-time.monotonic()))
    try:r=self.client.request(method,url,**kw)
-   except httpx.HTTPError as e:raise Failed('Грешка при четене: '+str(e)) from e
+   except httpx.HTTPError as e:
+    if isinstance(e,httpx.ConnectError) and route_unavailable(e) and attempt<3:
+     self.sleep((30,120,600)[attempt])
+     continue
+    raise Failed('Грешка при четене: '+str(e)) from e
    finally:self.last=time.monotonic()
    if r.status_code==403:raise Failed('403: достъпът е отказан; няма заобикаляне на защитата')
    if r.status_code==429 or r.status_code>=500:

@@ -2,7 +2,7 @@ import datetime as dt
 import email.utils
 import time
 import httpx
-from .pipeline import network_wait
+from .pipeline import network_wait, route_unavailable
 from .config import USER_AGENT
 
 class Failed(RuntimeError):
@@ -24,6 +24,9 @@ class Client:
             try:
                 r = self.client.request(method, url, **kw)
             except httpx.HTTPError as e:
+                if isinstance(e, httpx.ConnectError) and route_unavailable(e) and attempt < 3:
+                    self.sleep((30, 120, 600)[attempt])
+                    continue
                 raise Failed('Грешка при четене: ' + str(e)) from e
             finally:
                 self.last = time.monotonic()
