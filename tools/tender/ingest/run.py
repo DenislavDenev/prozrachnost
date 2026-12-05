@@ -94,10 +94,8 @@ def main():
                 stats["queued"] = tr_worker.rotate(conn)
                 out.update(stats)
         elif a.step == "eop-check":  # own lane: it must run even while a long read holds the 'offers' lane
-            with db.job(a.step, lane="offers-check") as (conn, stats):
-                stats.update(eop_offers.check(conn))
-                out.update(stats)
-            if not stats["ok"]:
+            out.update(eop_offers.checked_run())
+            if not out["ok"]:
                 raise RuntimeError("the offers reader failed its check: repair needed")
         elif a.step == "eop-offers":
             with db.job(a.step, lane="offers") as (conn, stats):
