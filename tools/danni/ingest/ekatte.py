@@ -1,5 +1,6 @@
 """EKATTE of НСИ (the JSON archive): regions, oblasts, municipalities, settlements. Every file is checked for its
 shape before any row is returned; an unknown or missing field stops the load."""
+import hashlib
 import io
 import json
 import zipfile
@@ -39,16 +40,25 @@ def parse(raw):
     """{file name: {key: row}} for the five files. Raises Partial when a file is cut short at the source and
     ShapeError on anything else unexpected."""
     try:
-        z = zipfile.ZipFile(io.BytesIO(raw))
-        loaded = {name: json.loads(z.read(name)) for name in FILES}
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            members = {name: z.read(name) for name in FILES}
     except (ValueError, KeyError, zipfile.BadZipFile) as e:
         raise ShapeError('Невалиден архив ЕКАТТЕ') from e
     out = {}
     for name, (key, required, optional, keep) in FILES.items():
+        try:
+            records = json.loads(members[name])
+        except (ValueError, UnicodeError) as e:
+            # Two independent NSI reads on 05.12.2026 returned this exact member,
+            # ending halfway through the kmetstvo field. Keep the last complete read.
+            if name == 'ek_atte.json' and hashlib.sha256(members[name]).hexdigest() == (
+                    '65d52564315817e15799c221a7d3696cdf75acd6061f7544aef5535d75bb4ad6'):
+                raise Partial(f'{name}: файлът е отрязан в стойността на kmetstvo') from e
+            raise ShapeError('Невалиден архив ЕКАТТЕ') from e
         rows = {}
-        if not isinstance(loaded[name], list):
+        if not isinstance(records, list):
             raise ShapeError(f'{name}: не е списък')
-        for row in loaded[name]:
+        for row in records:
             if not isinstance(row, dict):
                 raise ShapeError(f'{name}: ред, който не е запис')
             if set(row) == FOOTER:
