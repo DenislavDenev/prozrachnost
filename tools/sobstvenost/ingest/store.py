@@ -119,7 +119,7 @@ def _rows(conn, sql, params):
 
 # ---------------------------------------------------------------- holding a read
 
-NESTED = ('board', 'documents', 'report_links', 'municipalities')
+NESTED = ('board', 'documents', 'notices', 'report_links', 'municipalities')
 SCALAR = ('eik', 'share_pct', 'principal', 'filed_on', 'owner', 'share_text', 'participation', 'year', 'quarter', 'unit')
 
 
@@ -310,10 +310,10 @@ def load_full(conn, r, source, ref, started_at, entities, now=None):
 
 
 def rejected_since(conn, source, since):
-    """The refs of a source whose last load since `since` was refused."""
+    """The refs whose last read still needs validation or independent confirmation."""
     return [ref for (ref,) in conn.execute('''SELECT ref FROM (SELECT DISTINCT ON (ref) ref, status FROM ops.load
             WHERE tool = %s AND source = %s AND loaded_at >= %s ORDER BY ref, loaded_at DESC, load_id DESC) x
-        WHERE status = 'rejected' ORDER BY ref''', (TOOL, source, since))]
+        WHERE status IN ('rejected', 'held') ORDER BY ref''', (TOOL, source, since))]
 
 
 ATTACHMENT = ('url', 'sha256', 'media_type', 'bytes', 'title', 'report_id', 'year', 'appk_id', 'concession_id')

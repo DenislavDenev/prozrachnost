@@ -13,5 +13,5 @@ OLD_DSN = os.environ.get('SOBSTVENOST_OLD_DSN', 'dbname=sobstvenost_verified')
 USER_AGENT = 'Prozrachnost/sobstvenost (+https://github.com/DenislavDenev/prozrachnost)'
 SOURCES = {
     'appk': ('АППК, каталогът на предприятията и министерствата', 'https://reports.appk.government.bg/Public/Public/Companies'),
-    'ncr': ('НКР, търсенето на всички партиди', 'https://ncr.government.bg/Concessions'),
+    'ncr': ('НКР, търсенето на всички партиди', 'https://nkr.government.bg/concessions'),
 }

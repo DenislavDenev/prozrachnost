@@ -8,6 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTATIONS = [
+    ('ingest/nkr.py', "return row['reg_number'], UUID(row['source_url'].rsplit('/', 1)[1]).int & ~(0xf << 76)",
+     "return row['reg_number']", 'tests/test_nkr.py::test_same_number_alone_cannot_merge_concessions',
+     'two distinct concessions with the same register number taken for one'),
     ('ingest/parse.py', "share_pct=None,owner=None,share_text=original,participation='unknown'",
      "share_pct='0',owner=None,share_text=original,participation='unknown'", 'tests/test_sources.py::test_missing_percentage_and_eik',
      'the sign for no data taken as 0%'),
