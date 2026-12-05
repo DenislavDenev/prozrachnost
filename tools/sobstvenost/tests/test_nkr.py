@@ -78,3 +78,13 @@ def test_migration_supersedes_the_old_queue_and_holds_a_missing_notice(conn, mon
     assert result['refused'] == [row['id']]
     assert list((tmp_path / 'checkpoints').glob('ncr-details.superseded-*.json'))
     assert not conn.execute("SELECT 1 FROM ops.load WHERE tool='sobstvenost' AND source='ncr-full'").fetchone()
+
+
+def test_legacy_card_omits_the_threshold_and_procedure():
+    card = parse.soup((FIXTURES / 'legacy-card.html').read_bytes()).li
+    row = nkr.catalogue_row(card)
+    assert row['reg_number'] == '216-426/19.05.2026'
+    assert row['related_id'] is None and row['area_extent'] == ''
+    card.select(':scope > div > div')[-1].decompose()
+    with pytest.raises(parse.ShapeError):
+        nkr.catalogue_row(card)

@@ -13,8 +13,8 @@ from .parse import ShapeError, text
 ROOT = 'https://nkr.government.bg'
 CATALOGUE = ROOT + '/concessions'
 UUID_PATH = r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
-FIELDS = {'Идентификационен № и дата', 'Свързана процедура', 'Европейски праг', 'Партида', 'Наименование',
-          'Вид на концесия', 'Концедент', 'Предмет на концесия', 'Концесионер', 'Местонахождение'}
+FIELDS = ('Идентификационен № и дата', 'Свързана процедура', 'Европейски праг', 'Партида', 'Наименование',
+          'Вид на концесия', 'Концедент', 'Предмет на концесия', 'Концесионер', 'Местонахождение')
 
 
 def main_content(raw, title):
@@ -42,34 +42,37 @@ def listing(raw, offset):
     if not listing or first != offset + 1 or not first <= last <= total:
         raise ShapeError('НКР: разминаване в началото на страницата')
     cards = listing.find_parent('ul').find_all('li', recursive=False)
-    rows = []
-    for card in cards:
-        fields = {}
-        for index, field in enumerate(card.select(':scope > div > div')):
-            pair = field.find_all(recursive=False)
-            # When a concession has no procedure the source leaves its second cell empty.
-            if index == 1 and not pair and not text(field):
-                fields['Свързана процедура'] = field
-                continue
-            if len(pair) != 2 or text(pair[0]) in fields:
-                raise ShapeError('НКР: промяна на полета в списъка')
-            fields[text(pair[0])] = pair[1]
-        if set(fields) != FIELDS:
-            raise ShapeError(f'НКР: различни полета {sorted(set(fields) ^ FIELDS)}')
-        number = fields['Идентификационен № и дата']
-        key = source_id(number.a, 'concessions')
-        related = fields['Свързана процедура']
-        if not related.a and text(related) not in ('—', ''):
-            raise ShapeError('НКР: липсва връзката към посочена процедура')
-        rows.append(dict(id=key, reg_number=text(number), status=text(fields['Партида']), procedure_status='',
-                         name=text(fields['Наименование']), kind=text(fields['Вид на концесия']),
-                         subject=text(fields['Предмет на концесия']), area_extent=text(fields['Европейски праг']),
-                         conceder=text(fields['Концедент']), related_id=source_id(related.a, 'procedures') if related.a else None,
-                         related_reg=text(related) if related.a else None, source_url=CATALOGUE + '/' + key,
-                         municipalities=[], concessionaire_eik=None))
+    rows = [catalogue_row(card) for card in cards]
     if len(rows) != last - first + 1:
         raise ShapeError('НКР: разминаване в броя на редовете')
     return rows, total
+
+
+def catalogue_row(card):
+    cells = card.select(':scope > div > div')
+    # The register uses two layouts. Older cards omit the final two fields together.
+    if len(cells) not in (8, 10):
+        raise ShapeError('НКР: непълна карта на партида')
+    fields = {}
+    for name, cell in zip(FIELDS, cells):
+        pair = cell.find_all(recursive=False)
+        if not pair and not text(cell) and name in ('Свързана процедура', 'Европейски праг'):
+            fields[name] = cell
+        elif len(pair) == 2 and text(pair[0]) == name:
+            fields[name] = pair[1]
+        else:
+            raise ShapeError('НКР: промяна на поле ' + name)
+    number = fields['Идентификационен № и дата']
+    key = source_id(number.a, 'concessions')
+    related = fields['Свързана процедура']
+    if not related.a and text(related) not in ('—', ''):
+        raise ShapeError('НКР: липсва връзката към посочена процедура')
+    return dict(id=key, reg_number=text(number), status=text(fields['Партида']), procedure_status='',
+                     name=text(fields['Наименование']), kind=text(fields['Вид на концесия']),
+                     subject=text(fields['Предмет на концесия']), area_extent=text(fields['Европейски праг']),
+                     conceder=text(fields['Концедент']), related_id=source_id(related.a, 'procedures') if related.a else None,
+                     related_reg=text(related) if related.a else None, source_url=CATALOGUE + '/' + key,
+                     municipalities=[], concessionaire_eik=None)
 
 
 def catalogue(fetch, previous):
