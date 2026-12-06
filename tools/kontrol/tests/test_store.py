@@ -350,3 +350,19 @@ def test_replay_and_parity_against_the_old_database(conn, dsn, tmp_path, monkeyp
     with pipeline.run(conn, 'kontrol', 'parity') as r:
         move.parity(conn, r, dsn, ops='old_ops')
     assert count(conn, "SELECT actual FROM ops.check_latest WHERE tool = 'kontrol' AND name = 'parity_records_differ'") == 1
+
+
+def test_freshness_recovers_only_disconnected_kontrol_runs(conn, dsn, monkeypatch):
+    monkeypatch.setattr(run, 'DSN', dsn)
+    with pipeline.run(conn, 'kontrol', 'cpc') as live:
+        rows = conn.execute("""INSERT INTO ops.run (tool, step)
+            VALUES ('kontrol', 'documents'), ('danni', 'orphan-test') RETURNING run_id""").fetchall()
+        own, other = (row[0] for row in rows)
+        try:
+            assert run.main(['--step', 'freshness']) == 1
+            query = 'SELECT status FROM ops.run WHERE run_id=%s'
+            assert conn.execute(query, (own,)).fetchone()[0] == 'failed'
+            assert conn.execute(query, (other,)).fetchone()[0] == 'running'
+            assert conn.execute(query, (live.run_id,)).fetchone()[0] == 'running'
+        finally:
+            conn.execute('DELETE FROM ops.run WHERE run_id=%s', (other,))
