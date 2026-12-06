@@ -98,3 +98,17 @@ def test_parity_counts_a_negative_zero_as_zero():
  assert _norm(old)==_norm(new)
  new['rows'][0]['value']['original']='0.1'
  assert _norm(old)!=_norm(new)
+
+
+def test_september_municipal_indicators_match_the_three_national_totals():
+    raw = (F / 'egov/indicators-2026-09.json').read_bytes()
+    report = parse.parse(raw, 'indicators', '2026-09-30')
+    assert len({row['code'] for row in report['rows']}) == 265
+    assert report['currency'] == 'EUR'
+    for field, expected in [('overdue', '90592235.00'), ('liabilities', '395730630.27'), ('commitments', '4990687704.24')]:
+        total = sum(Decimal(row['values'][field]['original']) for row in report['rows'])
+        assert total.quantize(Decimal('0.01')) == Decimal(expected)
+    changed = json.loads(raw)
+    changed['data'][0][-1] = 'Непознат показател'
+    with pytest.raises(ShapeError, match='Непознати колони'):
+        parse.parse(json.dumps(changed), 'indicators', '2026-09-30')

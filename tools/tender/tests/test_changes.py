@@ -874,3 +874,15 @@ def test_the_components_are_read_as_a_stream_and_match_the_plain_count(conn, mon
             assert {frozenset(x) for x in mine.values()} == want, (view, mode)
             assert stats[f"{view}/{mode}"] == len(want)
     assert len({c for _, _, _, c in got}) == sum(stats.values())   # no two components share a number
+
+
+@pytest.mark.parametrize("ok", [True, False])
+def test_offers_check_records_the_result_and_report(conn, monkeypatch, ok):
+    from ingest import eop_offers
+    report = {"ok": ok, "canary": {"56580": {"ok": ok}}}
+    monkeypatch.setattr(eop_offers, "check", lambda c: report)
+    assert eop_offers.checked_run() == report
+    status, stats, finished = conn.execute("""SELECT status, stats, finished_at FROM ops.run
+        WHERE tool = 'tender' AND step = 'eop-check' ORDER BY run_id DESC LIMIT 1""").fetchone()
+    assert status == ("ok" if ok else "failed")
+    assert stats == report and finished is not None

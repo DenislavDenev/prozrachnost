@@ -549,6 +549,24 @@ def work(conn, budget_s, stats, first=False):
     stats["pending"] = conn.execute("SELECT count(*) FROM tender_src.eopsvc_queue WHERE status = 'pending'").fetchone()[0]
 
 
+class FailedCheck(RuntimeError):
+    """The source checks finished and their report contains a failure."""
+
+
+def checked_run():
+    """Record the check once and return the report so each caller can handle a failed check."""
+    try:
+        with db.job("eop-check", lane="offers-check") as (conn, stats):
+            report = check(conn)
+            stats.update(report)
+            if not report["ok"]:
+                raise FailedCheck("the offers reader failed its check: repair needed")
+    except FailedCheck:
+        # The job has recorded the failure. The daily chain still checks the other sources.
+        pass
+    return report
+
+
 def check(conn):
     """The daily validity check. Returns the report; report['ok'] is False when the reader must be repaired."""
     rep = {"canary": {}, "shape": "ok", "completeness": None}
