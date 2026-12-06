@@ -539,6 +539,8 @@ def work(conn, budget_s, stats, first=False):
         except ShapeError:
             raise  # the service changed: stop, the check and the repair agent take over
         except Exception as e:  # network trouble: back off this one procedure
+            if isinstance(e, HTTPStatus) and e.status in (401, 403):
+                raise  # refused access: leave the queue intact and stop the reader
             conn.execute("""UPDATE tender_src.eopsvc_queue SET attempts = attempts + 1, last_error = %s,
                 status = CASE WHEN attempts + 1 >= %s THEN 'error' ELSE 'pending' END,
                 next_at = now() + make_interval(mins => 10 * power(2, attempts)::int) WHERE tender_id = %s""",
