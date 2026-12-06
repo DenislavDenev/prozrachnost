@@ -224,10 +224,12 @@ def _finish_interrupted(conn, tool, step):
         WHERE tool = %s AND step = %s AND status = 'running' RETURNING run_id""", (tool, step)).fetchall()
 
 
-def interrupted_runs(conn):
-    """Called by danni freshness on a dedicated connection outside any run."""
+def interrupted_runs(conn, *, only_tool=None):
+    """Recover abandoned runs from a separate session that owns no run locks."""
     problems = []
-    for tool, step in conn.execute("SELECT DISTINCT tool, step FROM ops.run WHERE status = 'running' ORDER BY 1, 2").fetchall():
+    rows = conn.execute("""SELECT DISTINCT tool, step FROM ops.run WHERE status = 'running'
+        AND (%s::text IS NULL OR tool = %s) ORDER BY 1, 2""", (only_tool, only_tool)).fetchall()
+    for tool, step in rows:
         with conn.transaction():
             key = _lock_key('pz-run', tool, step)
             if conn.execute('SELECT pg_try_advisory_xact_lock(%s)', (key,)).fetchone()[0]:

@@ -23,6 +23,8 @@ MUTATIONS=[
 ]
 if os.environ.get('KONTROL_TEST_DSN'):
     MUTATIONS += [
+     ('ingest/run.py', 'pipeline.interrupted_runs(conn, only_tool=TOOL)', '[]',
+      'tests/test_store.py::test_freshness_recovers_only_disconnected_kontrol_runs', 'interrupted document run left open'),
      ('ingest/store.py',"if manifest.get('source_count') is not None and manifest['source_count'] != len(rows):",'if False:','tests/test_store.py','source reconciliation bypass'),
      ('ingest/store.py',"if not manifest.get('complete') or manifest.get('occurrence_count') != len(rows):",'if False:','tests/test_store.py','partial read stored'),
      ('ingest/store.py',"x = dict(x, eik=x['eik'] if x.get('eik') in known else None)",'x = dict(x)','tests/test_store.py','invented organisation key'),

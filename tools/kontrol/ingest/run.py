@@ -108,7 +108,8 @@ def main(argv=None):
             pipeline.require_core(conn, '0007')
             return pipeline.report({'migrations': pipeline.migrate(conn, TOOL, ROOT)})
         if a.step == 'freshness':
-            return pipeline.report({'step': 'freshness', 'problems': freshness(conn)})
+            interrupted = pipeline.interrupted_runs(conn, only_tool=TOOL)
+            return pipeline.report({'step': 'freshness', 'problems': interrupted + freshness(conn)})
         if a.step == 'summary':
             return pipeline.report(summary(conn))
         client = None
