@@ -14,10 +14,11 @@ Steps (lane):  migrate | eop, fx, normalize, derive, publish, build (all five) (
                sebra [--verify] (budget payments from data.egov.bg) (sebra) |
                daily [--final] (the D-1 chain, ingest/daily.py) | freshness | eop-audit [--full] (build) |
                eop-enqueue [--periodic] (offers-queue) | tr-rotate (seed)
-Prints one JSON line with the stats; exit code 1 on failure.
+Prints one JSON line with the stats; exit code 77 for refused access to offers, 1 for other failures.
 """
 import argparse
 import json
+import os
 import sys
 
 from . import adopt, build, daily, db, enrich, eop_offers, sebra, tr_worker
@@ -39,6 +40,7 @@ def main():
     ap.add_argument("--what", default="eop,sebra,ecb,tr,offers", help="adopt: which sources")
     ap.add_argument("--part", help="adopt: i/n, share i of n of the partidas and the procedures")
     a = ap.parse_args()
+    exit_code = 0
     out = {"step": a.step}
     try:
         if a.step == "migrate":
@@ -142,9 +144,12 @@ def main():
     except db.Busy as e:
         out.update(ok=True, skipped=str(e))
     except Exception as e:  # noqa: BLE001 - reported to n8n as JSON, non-zero exit
+        exit_code = 1
+        if a.step == "eop-offers" and isinstance(e, eop_offers.HTTPStatus) and e.status in (401, 403):
+            exit_code = os.EX_NOPERM
         out.update(ok=False, error=repr(e)[:2000])
     print(json.dumps(out, default=str, ensure_ascii=False))
-    sys.exit(0 if out["ok"] else 1)
+    sys.exit(exit_code)
 
 
 if __name__ == "__main__":
