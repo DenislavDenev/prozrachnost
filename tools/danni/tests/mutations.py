@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = [
+    ('ignore-settlement-date', 'ingest/ekatte.py', "or reported[-1]['Данните са актуални към'] != records[-1]['Данните са актуални към']",
+     "or False", 'tests/test_dimensions.py::test_settlement_export_checks_date_and_all_reported_rows'),
     ('ignore-live-run-lock', 'pipeline.py', "if conn.execute('SELECT pg_try_advisory_xact_lock(%s)', (key,)).fetchone()[0]:",
      'if True:', 'tests/test_pipeline.py::test_interrupted_runs_keep_the_live_owner_and_report_the_disconnected_one'),
     ('freshness-in-session-zone', 'pipeline.py', '{last_ok.astimezone(dt.timezone.utc):%d.%m.%Y %H:%M}', '{last_ok:%d.%m.%Y %H:%M}',
@@ -55,13 +57,13 @@ CASES = [
      'tests/test_dimensions.py::test_eik_rule_is_the_same_in_python_and_sql'),
     ('ekatte-unknown-field', 'ingest/ekatte.py', 'or row.keys() - required - optional', '',
      'tests/test_dimensions.py::test_invalid_archive_is_refused'),
-    ('ekatte-partial-not-told-apart', 'ingest/ekatte.py', "raise Partial(f'{name}: {len(rows)} реда", "raise ShapeError(f'{name}: {len(rows)} реда",
+    ('ekatte-partial-not-told-apart', 'ingest/ekatte.py', "raise error(f'{name}: {len(rows)} реда", "raise ShapeError(f'{name}: {len(rows)} реда",
      'tests/test_dimensions.py::test_settlements_cut_short_at_the_source_are_a_partial_archive'),
     ('ekatte-partial-stops-the-step', 'ingest/run.py', '            if not isinstance(e, ekatte.Partial):\n                raise', '            raise',
      'tests/test_dimensions.py::test_a_newer_archive_cut_short_is_passed_over_and_the_source_turns_stale'),
     ('ekatte-any-fault-passed-over', 'ingest/run.py', '            if not isinstance(e, ekatte.Partial):\n                raise', '            if False:\n                raise',
      'tests/test_dimensions.py::test_a_fault_other_than_a_cut_file_stops_the_step'),
-    ('ekatte-loaded-at-the-step', 'ingest/run.py', ', now=at).status', ').status',
+    ('ekatte-loaded-at-the-step', 'ingest/run.py', ', now=source_at).status', ').status',
      'tests/test_dimensions.py::test_a_newer_archive_cut_short_is_passed_over_and_the_source_turns_stale'),
     ('ekatte-rejected-every-run', 'ingest/run.py', "AND status = 'rejected' '''", "AND false '''",
      'tests/test_dimensions.py::test_a_newer_archive_cut_short_is_passed_over_and_the_source_turns_stale'),
