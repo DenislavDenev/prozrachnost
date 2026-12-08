@@ -58,10 +58,11 @@ def test_no_page_and_no_export_names_a_person(site):
                     "/export-sravnenie.csv?e=95&a=2026-09-29&b=2026-09-30", "/export-uchastnici.csv", "/sources.json", "/api/dni.json?e=79"]
     for url in urls:
         body = site.get(url).text
-        for placeholder in ("Физическо лице ", "Кандидат 1", "Лице 1"):      # how the fixtures name every person
+        for placeholder in ("Физическо лице ", "Лице 1"):      # how the fixtures name every person
             assert placeholder not in body, url
     out = rows_of(site.get("/export-dareniya.csv?e=79"))
-    assert {r["donor"] for r in out} == {"физическо лице"}
+    assert {r["donor"] for r in out} == {"Физическо ***", "сбор по получател"}
+    assert "Кандидат 1" in site.get("/izbori/79").text
 
 
 def test_the_page_the_csv_and_the_json_of_an_election_say_the_same(site):
@@ -69,9 +70,9 @@ def test_the_page_the_csv_and_the_json_of_an_election_say_the_same(site):
     assert "39 дарения" in html and "35 369,13 €" in html
     out = rows_of(site.get("/export-dareniya.csv?e=79"))
     api = site.get("/export-dareniya.json?e=79").json()
-    assert len(out) == 39 == len(api["rows"]) and list(out[0]) == api["columns"]
+    assert sum(int(r["source_rows"]) for r in out) == 39 and len(out) == len(api["rows"]) == 33 and list(out[0]) == api["columns"]
     assert sum(D(r["money_eur"]) for r in out) == D("35369.1271736296099356") == sum(D(r["money_eur"]) for r in api["rows"])      # the source's total, to the last digit
-    assert [r["id"] for r in out] == [r["id"] for r in api["rows"]] and len({r["id"] for r in out}) == 39
+    assert [r["id"] for r in out] == [r["id"] for r in api["rows"]] and len({r["id"] for r in out}) == 33
     assert api["election"]["erik_id"] == 79 and api["unit"] == "EUR" and api["source_url"].endswith("electionId=79")
     rec = rows_of(site.get("/export-poluchateli.csv?e=79"))
     assert sum(D(r["money_eur"]) for r in rec) == D("35369.1271736296099356") and sum(int(r["donations"]) for r in rec) == 39
@@ -84,7 +85,8 @@ def test_money_and_non_monetary_value_are_never_one_number(site):
     assert "3 067,75 €" in html and "1 227,10 €" in html and "4 294,85" not in html
     out = rows_of(site.get("/export-dareniya.csv?e=81"))
     assert sum(D(r["money_eur"]) for r in out) == D("3067.7512871773109115") and sum(D(r["in_kind_eur"]) for r in out) == D("1227.1005148709243646")
-    assert [r["kind"] for r in out if D(r["in_kind_eur"])] == ["in_kind"] * 3
+    assert [r["kind"] for r in out if D(r["in_kind_eur"])] == ["summary"]
+    assert sum(int(r["source_rows"]) for r in out if D(r["in_kind_eur"])) == 3
 
 
 def test_the_chosen_day_changes_the_number_the_table_the_chart_and_the_exports_alike(site):
@@ -92,9 +94,10 @@ def test_the_chosen_day_changes_the_number_the_table_the_chart_and_the_exports_a
         html = text_of(site.get(f"/izbori/95?d={day}").text)
         assert f"{n} дарения" in html and money in html
         assert f"{n} дарения" in text_of(site.get(f"/?e=95&d={day}").text)
-        assert len(rows_of(site.get(f"/export-dareniya.csv?e=95&d={day}"))) == n == len(site.get(f"/export-dareniya.json?e=95&d={day}").json()["rows"])
+        out = rows_of(site.get(f"/export-dareniya.csv?e=95&d={day}"))
+        assert sum(int(r["source_rows"]) for r in out) == n == sum(r["source_rows"] for r in site.get(f"/export-dareniya.json?e=95&d={day}").json()["rows"])
         pts = site.get(f"/api/dni.json?e=95&d={day}").json()["series"][0]["points"]
-        assert pts[-1][1] == float(money.replace(" ", "").replace(",", ".").replace("€", ""))
+        assert pts[-1][1] == float(sum(D(r["money_eur"]) for r in out if r["donation_day"]))
     assert "45 дарения" in text_of(site.get("/izbori/95").text)                  # no day: the newest read
     assert len(rows_of(site.get("/export-dareniya.csv?e=95&d=2026-09-01"))) == 0   # before the first read: nothing
 
@@ -145,7 +148,7 @@ def test_a_participant_page_adds_up_to_its_rows(site):
     html = text_of(site.get("/uchastnici/81-3-117586").text)
     assert "НИЕ ИДВАМЕ" in html and "3 дарения" in html and "0,00 € парични" in html and "1 227,10 € непарични" in html
     out = rows_of(site.get("/export-dareniya.csv?e=81&p=81-3-117586"))
-    assert len(out) == 3 and sum(D(r["in_kind_eur"]) for r in out) == D("1227.1005148709243646") and {r["participant"] for r in out} == {"81-3-117586"}
+    assert len(out) == 1 and out[0]["source_rows"] == "3" and sum(D(r["in_kind_eur"]) for r in out) == D("1227.1005148709243646") and {r["participant"] for r in out} == {"81-3-117586"}
     listed = rows_of(site.get("/export-uchastnici.csv?e=81"))
     me = next(r for r in listed if r["participant"] == "81-3-117586")
     assert D(me["donated_in_kind_eur"]) == D("1227.10") and me["registered_in"] == "ОИК"

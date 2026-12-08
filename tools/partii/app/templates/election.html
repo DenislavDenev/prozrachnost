@@ -8,7 +8,7 @@
   {% if el.candidate_rows %}Кандидатите и членовете на инициативни комитети са дали <b>{{ el.candidate_money|eur }}</b> парични и <b>{{ el.candidate_in_kind|eur }}</b> непарични.{% endif %}
   {% if el.gone_at %}<span class="warn">Изборът вече не е в регистъра от {{ el.gone_at|date }}; показваме последното прочетено.</span>{% endif %}</p>
 <details class="explain"><summary>С прости думи</summary>
-  <p>Тук е всичко, което регистърът казва за този избор: кой участник колко дарения е получил, всяко дарение поотделно (без името на дарителя, {{ help('donor', 'дарител') }}), парите на кандидатите, обявените агенции и отчетите след изборите.</p>
+  <p>Тук е всичко, което регистърът казва за този избор: кой участник колко дарения е получил, даренията според прага за този избор ( {{ help('donor', 'дарител') }}), парите на кандидатите, обявените агенции и отчетите след изборите.</p>
   <p>{% if el.threshold_shown %}За дарение от {{ el.threshold_shown|eur }} нагоре дарителят подава декларация за произхода на парите ({{ help('threshold', 'праг за декларация') }}). {% endif %}„Над прага без декларация“ ({{ help('no_decl', 'над прага без декларация') }}) показва колко такива дарения нямат декларация в регистъра в деня на четене. Това не е обвинение: декларацията може да е подадена по-късно.</p>
 </details>
 {% if moments|length > 1 %}<form class="ctl" method="get" action="/izbori/{{ el.erik_id }}"><label><span>Състояние към {{ help('as_of', 'състояние към дата') }}</span> <select name="d" aria-label="Състояние на регистъра към ден на четене"><option value="">последното четене</option>
@@ -18,22 +18,22 @@
   <section class="p s12" id="poluchateli"><h2>Получатели на дарения</h2><div class="sub">€ · парични и непарични отделно{% if d %} · към {{ d|date }}{% endif %}</div>
     {% if top %}{{ bars(top) }}{% endif %}
     <input type="search" placeholder="Търси участник" aria-label="Търси участник" data-filter="t-rec">
-    <div class="scroll"><table class="sortable" id="t-rec"><thead><tr><th>Участник</th><th>Вид</th><th class="n">Дарения, брой</th>{{ th('Парични, €', 'money', 'n') }}{{ th('Непарични, €', 'in_kind', 'n') }}{{ th('Над прага без декларация', 'no_decl', 'n') }}<th>Първо</th><th>Последно</th></tr></thead><tbody>
+    <div class="scroll"><table class="sortable" id="t-rec"><thead><tr><th>Участник</th><th>Вид</th><th class="n">Дарения, брой</th>{{ th('Парични, €', 'money', 'n') }}{{ th('Непарични, €', 'in_kind', 'n') }}{{ th('Над прага без декларация', 'no_decl', 'n') }}<th>Първа публикувана дата</th><th>Последна публикувана дата</th></tr></thead><tbody>
     {% for r in rec %}<tr><td><a class="l" href="/uchastnici/{{ r.erik_id }}-{{ r.reg_in }}-{{ r.source_id }}">{{ r.name }}</a></td><td>{{ KIND[r.kind] }}</td><td class="n">{{ r.donations }}</td>
       <td class="n num" data-v="{{ r.money }}">{{ r.money|num }}</td><td class="n num" data-v="{{ r.in_kind }}">{{ r.in_kind|num }}</td><td class="n" data-v="{{ r.over_none }}">{{ r.over_none }} от {{ r.over_threshold }}</td>
       <td data-v="{{ r.first_day or '' }}" class="nowrap">{{ r.first_day|date }}</td><td data-v="{{ r.last_day or '' }}" class="nowrap">{{ r.last_day|date }}</td></tr>
     {% else %}<tr><td colspan="8">няма дарения в регистъра</td></tr>{% endfor %}</tbody></table></div>
     {{ src(el.erik_id, [('CSV', '/export-poluchateli.csv?' ~ q), ('JSON', '/export-poluchateli.json?' ~ q)]) }}</section>
 
-  <section class="p s12" id="dareniya"><h2>Дарения {{ help('donor', 'дарител') }}</h2><div class="sub">{{ donations|length }} реда · всеки ред е едно дарение от физическо лице; името не се показва</div>
+  <section class="p s12" id="dareniya"><h2>Дарения {{ help('donor', 'дарител') }}</h2><div class="sub">{{ donations|length }} реда · малките дарения са събрани по получател</div>
     {% if donations|length > 1 %}<div class="chart" id="c-days" data-src="/api/dni.json?{{ q }}" data-digits="0" data-zero></div>{% endif %}
     <input type="search" placeholder="Търси по участник, дата или вид" aria-label="Търси в даренията" data-filter="t-don">
-    <div class="scroll tall"><table class="sortable" id="t-don"><thead><tr><th>Дата</th><th>Получател</th><th>Вид</th>{{ th('Парични, €', 'money', 'n') }}{{ th('Непарични, €', 'in_kind', 'n') }}{{ th('Декларация', 'threshold') }}</tr></thead><tbody>
-    {% for r in donations %}<tr{% if r.over_threshold and r.decl == 'none' %} class="flagged"{% endif %}><td data-v="{{ r.donation_day or '' }}" class="nowrap">{{ r.donation_day|date }}</td>
-      <td><a class="l" href="/uchastnici/{{ r.erik_id }}-{{ r.reg_in }}-{{ r.source_id }}">{{ r.recipient }}</a></td><td>{{ 'парично' if r.kind == 'money' else 'непарично' if r.kind == 'in_kind' else 'парично и непарично' }}</td>
+    <div class="scroll tall"><table class="sortable" id="t-don"><thead><tr><th>Дарител</th><th>Дата</th><th>Получател</th><th>Вид</th>{{ th('Парични, €', 'money', 'n') }}{{ th('Непарични, €', 'in_kind', 'n') }}{{ th('Декларация', 'threshold') }}</tr></thead><tbody>
+    {% for r in donations %}<tr{% if r.over_threshold and r.decl == 'none' %} class="flagged"{% endif %}><td>{{ donor_text(r) }}{% if r.kind == 'summary' %} ({{ r.source_rows }}){% endif %}</td><td data-v="{{ r.donation_day or '' }}" class="nowrap">{{ r.donation_day|date }}</td>
+      <td><a class="l" href="/uchastnici/{{ r.erik_id }}-{{ r.reg_in }}-{{ r.source_id }}">{{ r.recipient }}</a></td><td>{{ 'сбор' if r.kind == 'summary' else 'парично' if r.kind == 'money' else 'непарично' if r.kind == 'in_kind' else 'парично и непарично' }}</td>
       <td class="n num" data-v="{{ r.money }}">{{ r.money|num }}</td><td class="n num" data-v="{{ r.in_kind }}">{{ r.in_kind|num }}</td>
-      <td>{% if not r.over_threshold %}под прага{% else %}{{ DECL[r.decl] }}{% endif %}</td></tr>
-    {% else %}<tr><td colspan="6">няма дарения в регистъра</td></tr>{% endfor %}</tbody></table></div>
+      <td>{% if r.kind == 'summary' %}сбор{% elif not r.over_threshold %}под прага{% else %}{{ DECL[r.decl] }}{% endif %}</td></tr>
+    {% else %}<tr><td colspan="7">няма дарения в регистъра</td></tr>{% endfor %}</tbody></table></div>
     {{ src(el.erik_id, [('CSV', '/export-dareniya.csv?' ~ q), ('JSON', '/export-dareniya.json?' ~ q)]) }}</section>
 
   <section class="p s12" id="kandidati"><h2>Средства на кандидати и членове на инициативни комитети {{ help('candidate', 'средства на кандидати') }}</h2>
@@ -41,7 +41,7 @@
     <input type="search" placeholder="Търси участник" aria-label="Търси участник" data-filter="t-fund">
     <div class="scroll"><table class="sortable" id="t-fund"><thead><tr><th>Участник</th><th>Роля</th><th class="n">Редове</th><th class="n">Парични, €</th><th class="n">Непарични, €</th>{{ th('Над прага без декларация', 'no_decl', 'n') }}</tr></thead><tbody>
     {% for r in funds %}<tr><td>{% if r.source_id is not none %}<a class="l" href="/uchastnici/{{ r.erik_id }}-{{ r.reg_in }}-{{ r.source_id }}">{{ r.participant_label }}</a>{% else %}{{ r.participant_label }}{% endif %}</td>
-      <td>{{ r.role or 'няма данни' }}</td><td class="n">{{ r.n }}</td><td class="n num" data-v="{{ r.money }}">{{ r.money|num }}</td><td class="n num" data-v="{{ r.in_kind }}">{{ r.in_kind|num }}</td><td class="n">{{ r.over_none }}</td></tr>
+      <td>{{ r.role or 'няма данни' }}{% if r.candidate_name %} · {{ r.candidate_name }}{% endif %}</td><td class="n">{{ r.n }}</td><td class="n num" data-v="{{ r.money }}">{{ r.money|num }}</td><td class="n num" data-v="{{ r.in_kind }}">{{ r.in_kind|num }}</td><td class="n">{{ r.over_none }}</td></tr>
     {% else %}<tr><td colspan="6">{{ 'таблицата не е прочетена' if el.candidate_rows is none else 'няма такива средства в регистъра' }}</td></tr>{% endfor %}</tbody></table></div>
     {{ src(el.erik_id, [('CSV', '/export-kandidati.csv?' ~ q), ('JSON', '/export-kandidati.json?' ~ q)]) }}</section>
 

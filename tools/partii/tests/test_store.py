@@ -41,10 +41,12 @@ def test_a_donor_with_a_legal_form_is_named_and_a_person_never_is(c, tmp_path):
     root = helpers.copy(tmp_path, keep=lambda e: e["table"] == "home" or (e["erik_id"] == 96 and e["table"] != "donors"))
     d = js("donors", 96)
     d["data"][0]["fullName"] = "АЛФА КОНСУЛТ ЕООД"
+    d["data"][1]["fullName"] = "ЕТ Пример"
     add(root, DONORS.format(96), dump(d), utc(2026, 11, 8))
     helpers.build(c, root)
     assert q(c, "SELECT donor_kind, donor_name FROM partii.as_of('infinity') s JOIN partii.donation USING (load_id) WHERE s.tbl = 'donors' ORDER BY row_no") == \
-        [("legal", "АЛФА КОНСУЛТ ЕООД"), ("person", None), ("person", None)]
+        [("legal", "АЛФА КОНСУЛТ ЕООД"), ("sole_trader", None), ("person", None)]
+    assert one(c, "SELECT donor_name FROM pub_partii.donation WHERE donor_kind = 'sole_trader'") == ("ЕТ Пример",)
     with pytest.raises(Exception, match="donation_no_person_ck"):      # the table itself refuses a named person
         c.execute("UPDATE partii_src.donation SET donor_name = 'Иван Иванов' WHERE donor_kind = 'person'")
 
@@ -167,7 +169,7 @@ def test_a_broken_answer_is_recorded_and_nothing_of_it_is_written(c, tmp_path):
 
 def test_nothing_is_published_while_a_rule_fails(c, tmp_path):
     root = start(c, tmp_path)
-    state = lambda: one(c, "SELECT (SELECT max(publication_id) FROM pub.publication WHERE tool = 'partii'), (SELECT count(*) FROM pub_partii.source_state), (SELECT count(*) FROM pub_partii.donation)")
+    state = lambda: one(c, "SELECT (SELECT max(publication_id) FROM pub.publication WHERE tool = 'partii'), (SELECT count(*) FROM pub_partii.source_state), (SELECT sum(source_rows) FROM pub_partii.donation)")
     before = state()
     assert before[0] is not None and before[2] == 3
     t = utc(2026, 11, 10)
@@ -313,3 +315,28 @@ def test_an_empty_database_says_so_and_still_answers(c):
     for url in ("/", "/izbori", "/uchastnici", "/agencii", "/sources", "/how", "/healthz", "/sources.json", "/export-izbori.csv"):
         assert cl.get(url).status_code == 200, url
     assert "няма прочетени данни" in cl.get("/").text
+
+
+def test_threshold_and_unknown_threshold(c, tmp_path):
+    start(c, tmp_path, 96)
+    smallest = one(c, "SELECT min(money + in_kind) FROM partii_src.donation WHERE erik_id = 96")[0]
+    c.execute("UPDATE partii.election SET threshold_eur = %s WHERE erik_id = 96", (smallest,))
+    with pipeline.run(c, "partii", "check") as r:
+        assert run.checked(c, r, {}) == []
+    assert one(c, "SELECT count(*) FROM pub_partii.donation WHERE money + in_kind = %s AND masked IS NOT NULL", smallest)[0] > 0
+    c.execute("UPDATE partii.election SET threshold_eur = NULL WHERE erik_id = 96")
+    with pipeline.run(c, "partii", "check") as r:
+        assert run.checked(c, r, {}) == []
+    assert one(c, "SELECT count(*),sum(source_rows) FROM pub_partii.donation WHERE donor_kind = 'summary'") == (1, 3)
+
+
+def test_historical_names_are_restored_only_from_the_verified_file(c, tmp_path):
+    start(c, tmp_path, 96)
+    c.execute("UPDATE partii_src.donation SET private_name = NULL")
+    c.execute("UPDATE partii_src.answer SET names_checked = false WHERE source = 'donors'")
+    store.backfill_names(c)
+    assert one(c, "SELECT count(private_name) FROM partii_src.donation")[0] == 3
+    c.execute("UPDATE partii_src.answer SET names_checked = false WHERE source = 'donors'")
+    c.execute("UPDATE partii_src.donation SET money = money + 1")
+    with pytest.raises(parse.Mismatch, match="редовете не съвпадат"):
+        store.backfill_names(c)
