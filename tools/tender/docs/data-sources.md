@@ -25,12 +25,12 @@
 
 ## ЦАИС ЕОП: service.eop.bg (страницата на поръчката) ✔
 
-- POST JSON към `https://service.eop.bg/NX1Service.svc/<метод>` с `tenderId`, `cultureId` 3 (bg-BG); това чете
+- GET към `https://service.eop.bg/api/v1/PublishedTenders/<метод>` с `tenderId`, а за участниците и `cultureId` 3 (bg-BG); това чете
   и `app.eop.bg/today/<tenderId>`. Методите, които четем:
   `GetPublicTenderParticipation` (оферти), `GetPublishedLots`, `GetPublishedContractListItems`,
   `GetPublicTenderAnnouncementsByTenderId` (разяснения и съобщения), `GetPublishedTenderDetails` (обявления и
   решения, жалби до КЗК `CpcProcurementDossier`, документи, дати на отваряне, свързани процедури).
-- Една трайна (keep-alive) връзка, пауза 0,5 s. **Около 1 от 10 нови TLS връзки се прекъсва от сървъра**
+- Една трайна (keep-alive) връзка, пауза 1 s. **Около 1 от 10 нови TLS връзки се прекъсва от сървъра**
   (`ConnectionResetError` след 4-5 s, премерено 27.09.2026); затова връзката се пази и при прекъсване се
   отваря нова след 2 s. С нова връзка за всяка заявка четенето вървеше ~7,5 s на поръчка вместо ~2 s.
 - В офертата `OfferName` е участникът (както го показва страницата), `OrganizationName` е акаунтът, подал
@@ -109,16 +109,15 @@ geoBoundaries (обществено достояние) и GISCO беше отх
 ## Оферти: страниците на поръчките в ЦАИС ЕОП ✔ (проверено 26.09.2026)
 
 Отворените данни дават само броя оферти. Публичната страница `app.eop.bg/today/{tenderId}` показва всеки
-участник с ЕИК, час и цена; тя ги взема от `service.eop.bg/NX1Service.svc` (без вход, JSON през POST):
+участник с ЕИК, час и цена; тя ги взема от `service.eop.bg/api/v1/PublishedTenders/` (без вход, JSON през GET):
 
 - `GetPublicTenderParticipation(tenderId, cultureId=3, ianaTimeZone)`: `Rounds[].Offers[]` или
   `Lots[].Rounds[].Offers[]` с `OfferId`, `OrganizationName`, `RegistryNumber`, `Price`, `IsPriceOpened`,
-  `SubmissionDate` (`/Date(ms)/`), `ConsortiumMembers`. Цената е във валутата на поръчката (лева до 2026 г.).
+  `SubmissionDate` (ISO 8601 с часова зона, в по-стария архив `/Date(ms)/`), `ConsortiumMembers`. Цената е във валутата на поръчката (лева до 2026 г.).
 - `GetPublishedLots(tenderId)`: номер (`OrderNumber`) и заглавие на всяка позиция.
 - `GetPublicTenderAnnouncementsByTenderId(tenderId)`: „Разяснения и съобщения“ (`Id`, `CreatedDate`, `Title`,
   `Text`): разяснения, протоколи на комисията, доклади, решение за изпълнител. Пазим само заглавие и дата.
-- `GetPublishedTenderDetails` (обявленията, датата на отваряне) не се чете: около 1 MB на поръчка. Обявленията
-  идват от отворените данни.
+- `GetPublishedTenderDetails` (обявленията, датата на отваряне) допълва обявленията от отворените данни.
 - `GetPublishedContractListItems(tenderId)`: договорите по позиции; `Id` е номерът на договора в отворените
   данни. **Номерацията на позициите в отворените данни (`lotIdentifier` на договора) не винаги съвпада с тази
   на ЕОП** (напр. 00282-2026-0008: договорът на позиция 6 идва като LOT-0001), затова връзката оферта → договор
@@ -127,7 +126,7 @@ geoBoundaries (обществено достояние) и GISCO беше отх
   страницата на поръчката в ЕОП, а не към файловете.
 - `robots.txt` на app.eop.bg разрешава всичко; изрични условия за повторна употреба на публичната част не са
   намерени. Информацията е част от публичния Регистър на обществените поръчки.
-- Четене: до две заявки в секунда, една връзка, честен User-Agent, 3-4 заявки на поръчка; суровият отговор в
+- Четене: до една заявка в секунда, една връзка, честен User-Agent, 3-4 заявки на поръчка; суровият отговор в
   `data/raw/eop_svc/{id}/{ден и час}.json.gz`.
   Физически лица като участници: ЕГН/ЛНЧ никога не се пази (пази се само валиден 9/13-цифрен ЕИК).
 - Контакти на възложителя (име, имейл, телефон) от отговорите не се пазят.

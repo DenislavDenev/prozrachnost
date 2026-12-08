@@ -5,7 +5,7 @@ app.eop.bg/today/{tenderId} shows every participant with ЕИК, time and price;
 service.eop.bg (GetPublicTenderParticipation, and GetPublishedLots to number the lots). This lane
 reads that answer once per procedure after its deadline, again when the procedure gets a new record
 (a contract, a change), weekly while prices are still closed and monthly for the last 90 days. At most
-two requests per second on one kept-alive connection; every raw answer is kept gzipped in the register of raw
+one request per second on one kept-alive connection; every raw answer is kept gzipped in the register of raw
 files (ops.raw_file) and lands as one load of the shared module (pipeline.load).
 
 The participant of an offer is what the page shows (OfferName), not the account that submitted it
@@ -33,6 +33,7 @@ import http.client
 import json
 import re
 import time
+import urllib.parse
 
 from .config import DATA, USER_AGENT
 from . import db
@@ -40,9 +41,9 @@ from .db import log_change
 from .normalize import clean_name, eik_valid, name_norm
 
 HOST = "service.eop.bg"
-SVC = f"https://{HOST}/NX1Service.svc/"
+PUBLIC_PATH = "/api/v1/PublishedTenders/"
 RAW = DATA / "raw" / "eop_svc"
-PAUSE = 0.5          # seconds between requests (two per second at most, one connection)
+PAUSE = 1            # seconds between requests on the public register
 RECONNECT = 2        # seconds before a new connection when the service dropped ours (about 1 in 10 new ones)
 MAX_ATTEMPTS = 6
 CULTURE_BG = 3       # RetrieveCultures: 1 en-GB, 3 bg-BG
@@ -78,19 +79,19 @@ def _drop():
     _conn = None
 
 
-def call(method, **body):
-    """POST one service method. A dropped connection is opened again after RECONNECT seconds (the service
+def call(method, **params):
+    """Read a public procedure resource. A dropped connection is opened again after RECONNECT seconds (the service
     resets about one in ten new connections, most often the first request on it); 429/5xx wait longer."""
     global _conn
-    body.setdefault("ianaTimeZone", "Europe/Sofia")
-    data = json.dumps(body).encode()
-    headers = {"Content-Type": "application/json; charset=utf-8", "User-Agent": USER_AGENT, "Connection": "keep-alive",
+    params.setdefault("ianaTimeZone", "Europe/Sofia")
+    path = PUBLIC_PATH + method + "?" + urllib.parse.urlencode(params)
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT, "Connection": "keep-alive",
                "Origin": "https://app.eop.bg", "Referer": "https://app.eop.bg/"}
     for k in range(5):
         try:
             if _conn is None:
                 _conn = http.client.HTTPSConnection(HOST, timeout=60)
-            _conn.request("POST", "/NX1Service.svc/" + method, body=data, headers=headers)
+            _conn.request("GET", path, headers=headers)
             r = _conn.getresponse()
             raw, status, retry = r.read(), r.status, r.getheader("Retry-After")
             if r.will_close:
@@ -110,9 +111,21 @@ def call(method, **body):
 
 
 def when(v):
-    """'/Date(1749455167797)/' -> aware datetime (UTC)."""
-    m = re.fullmatch(r"/Date\((-?\d+)([+-]\d{4})?\)/", v or "")
-    return dt.datetime.fromtimestamp(int(m.group(1)) / 1000, dt.timezone.utc) if m else None
+    """Read the dated raw archive and the public API's timezone-aware ISO timestamps."""
+    if v is None or v == "":
+        return None
+    if isinstance(v, str):
+        m = re.fullmatch(r"/Date\((-?\d+)([+-]\d{4})?\)/", v)
+        if m:
+            return dt.datetime.fromtimestamp(int(m[1]) / 1000, dt.timezone.utc)
+        try:
+            t = dt.datetime.fromisoformat(v)
+        except ValueError:
+            pass
+        else:
+            if t.tzinfo is not None:
+                return t.astimezone(dt.timezone.utc)
+    raise ShapeError("unrecognised date or missing timezone")
 
 
 def eik(v):
@@ -218,7 +231,7 @@ def fetch(tender_id, contracts=True):
             lots = json.loads(call("GetPublishedLots", tenderId=tender_id) or b"[]") or []
     cl = json.loads(call("GetPublishedContractListItems", tenderId=tender_id) or b"null") if contracts else None
     ann = json.loads(call("GetPublicTenderAnnouncementsByTenderId", tenderId=tender_id) or b"[]") or []
-    det = sanitize_details(json.loads(call("GetPublishedTenderDetails", tenderId=tender_id, cultureId=CULTURE_BG) or b"null"))
+    det = sanitize_details(json.loads(call("GetPublishedTenderDetails", tenderId=tender_id) or b"null"))
     kept = {"participation": part, "lots": lots, "contracts": cl, "announcements": ann, "details": det}
     return parsed(tender_id, kept), json.dumps(kept, ensure_ascii=False).encode()
 

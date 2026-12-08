@@ -57,7 +57,7 @@ CSV на всеки списък и на всяка вградена табли�
 ```
 storage.eop.bg (дневни JSON)  ─► ingest/eop.py ─► data/raw/eop/<ден>/
 Търговски регистър (партиди) ─► ingest/tr_worker.py ─► tender_src.tr_* (опашка, партиди, роли, лица)
-app.eop.bg/today (service.eop.bg) ─► ingest/eop_offers.py ─► tender_src.eopsvc_* (оферти, позиции, съобщения,
+app.eop.bg/today (публичният API PublishedTenders) ─► ingest/eop_offers.py ─► tender_src.eopsvc_* (оферти, позиции, съобщения,
                                                               обявления, жалби, документи, дати)
 data.egov.bg, СЕБРА ─► ingest/sebra.py ─► tender_src.sebra_* (плащания)
 
