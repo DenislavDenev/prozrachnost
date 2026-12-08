@@ -96,6 +96,18 @@ def test_no_name_of_a_person_leaves_the_parser():
     assert "Лице " not in repr(parse.results(raw("results", 79)))
 
 
+@pytest.mark.parametrize("table,field,parser", [
+    ("donors", "fullName", parse.donors),
+    ("candidates", "name", parse.candidates),
+])
+def test_malformed_name_stops_the_answer_without_logging_its_contents(table, field, parser):
+    data = js(table, 79)
+    data["data"][0][field] = {"unexpected": "лична стойност"}
+    with pytest.raises(parse.ShapeError, match="името не е текст") as failure:
+        parser(dump(data))
+    assert "лична стойност" not in str(failure.value)
+
+
 def test_a_legal_entity_is_named_and_a_sole_trader_is_not():
     d = js("donors", 96)
     d["data"][0]["fullName"] = "АЛФА КОНСУЛТ ЕООД"

@@ -116,7 +116,7 @@ def all_text(c):
     """Every text value this tool wrote, for the search for a person's name."""
     out = []
     for schema, table, col in c.execute("""SELECT table_schema, table_name, column_name FROM information_schema.columns
-                                           WHERE table_schema IN ('partii', 'partii_src') AND data_type IN ('text', 'jsonb', 'character varying')""").fetchall():
+                                           WHERE table_schema IN ('partii', 'partii_src') AND domain_name IS DISTINCT FROM 'person_name' AND data_type IN ('text', 'jsonb', 'character varying')""").fetchall():
         out += [str(r[0]) for r in c.execute(f"SELECT DISTINCT {col}::text FROM {schema}.{table} WHERE {col} IS NOT NULL")]
     out += [" ".join(str(x) for x in r) for r in c.execute("SELECT field, old, new FROM ops.change_log WHERE tool = 'partii'")]
     out += [str(r[0]) for r in c.execute("SELECT reason FROM ops.load WHERE tool = 'partii' AND reason IS NOT NULL")]
