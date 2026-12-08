@@ -53,6 +53,13 @@ channel = "file"
 cadence = "всеки ден в 02:10 UTC"
 
 [[source]]
+source = "ekatte_settlements"
+title_bg = "ЕКАТТЕ (НСИ), основният файл на населените места"
+url = "https://nrnm.nsi.bg/ekatte/territorial-units/json"
+channel = "file"
+cadence = "всеки ден в 02:10 UTC"
+
+[[source]]
 source = "gtfs_sofia"
 title_bg = "GTFS на София, разписанието на градския транспорт"
 url = "https://gtfs.sofiatraffic.bg/api/v1/static"

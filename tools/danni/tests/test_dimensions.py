@@ -427,3 +427,34 @@ def test_no_name_of_a_person_reaches_the_serving_layer_without_a_decision(conn, 
     listed = tomllib.loads((Path(run.__file__).resolve().parent.parent / 'db' / 'persons.toml').read_text(encoding='utf-8'))['person']
     assert run.persons(conn) == len(listed) > 0   # the reviewed list is applied again: what is not in it loses its decision
     assert [x[0] for x in conn.execute("SELECT reason FROM core.serving_violation WHERE relation = 'pub_demo.t'")] == ['колона с име на човек без решение: mp']
+
+
+def test_settlement_export_checks_date_and_all_reported_rows():
+    with zipfile.ZipFile(FIXTURE) as z:
+        records = json.loads(z.read('ek_atte.json'))
+    partial = rezip(lambda name, rows: [rows[0], rows[-1]] if name == 'ek_atte.json' else rows)
+    def export():
+        return json.dumps(records).encode()
+    assert ekatte.parse(partial, settlements=export()) == ekatte.parse(FIXTURE.read_bytes())
+    records[0]['name'] += '!'
+    with pytest.raises(ShapeError, match='несъвпадащ запис'):
+        ekatte.parse(partial, settlements=export())
+    records[-1]['Данните са актуални към'] = '01/01/2000'
+    with pytest.raises(ShapeError, match='дата на актуалност'):
+        ekatte.parse(partial, settlements=export())
+
+
+def test_same_day_export_loads_settlements_from_their_own_original(conn, archive, tmp_path):
+    with zipfile.ZipFile(FIXTURE) as z:
+        body = z.read('ek_atte.json')
+    partial = archive / 'ekatte' / '2026-10-01.short.zip'
+    partial.write_bytes(rezip(lambda name, rows: [rows[0], rows[-1]] if name == 'ek_atte.json' else rows))
+    exports = archive / 'ekatte_settlements'
+    exports.mkdir()
+    original = exports / '2026-10-01.full.json'
+    original.write_bytes(body)
+    assert set(step(conn, archive, tmp_path).values()) == {'loaded'}
+    paths = dict(conn.execute("""SELECT ref, f.path FROM ops.load JOIN ops.raw_file f USING (raw_file_id)
+        WHERE tool='danni' AND source='ekatte' AND status='loaded'""").fetchall())
+    assert paths.pop('ek_atte.json') == str(original)
+    assert set(paths.values()) == {str(partial)}

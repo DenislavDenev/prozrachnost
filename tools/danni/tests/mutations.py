@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = [
+    ('ignore-settlement-date', 'ingest/ekatte.py', "or reported[-1]['Данните са актуални към'] != records[-1]['Данните са актуални към']",
+     "or False", 'tests/test_dimensions.py::test_settlement_export_checks_date_and_all_reported_rows'),
     ('ignore-live-run-lock', 'pipeline.py', "if conn.execute('SELECT pg_try_advisory_xact_lock(%s)', (key,)).fetchone()[0]:",
      'if True:', 'tests/test_pipeline.py::test_interrupted_runs_keep_the_live_owner_and_report_the_disconnected_one'),
     ('freshness-in-session-zone', 'pipeline.py', '{last_ok.astimezone(dt.timezone.utc):%d.%m.%Y %H:%M}', '{last_ok:%d.%m.%Y %H:%M}',
