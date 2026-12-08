@@ -12,6 +12,10 @@ root = Path(__file__).resolve().parent.parent
 
 # (file, text, replacement, the test that must fail)
 CASES = [
+    ("ingest/registers.py", "if key in rows:", "if False:", "tests/test_registers.py::test_reports_reconcile_and_reject_duplicates"),
+    ("ingest/registers.py", "if key in rows:\n            raise Mismatch(\"повторено фирмено дело", "if False:\n            raise Mismatch(\"повторено фирмено дело",
+     "tests/test_registers.py::test_court_rejects_truncation_duplicate_cases_and_shape_changes"),
+    ("ingest/registers.py", "int(m[1]) != expected", "False", "tests/test_registers.py::test_subsidy_recipients_preserve_the_published_scope"),
     # the parsers: shape, counters, totals, the two kinds of donation, names
     ("ingest/parse.py", 'if len(d["data"]) != d["recordsTotal"] or d["recordsFiltered"] != d["recordsTotal"]:', "if False:",
      "tests/test_parse.py::test_fewer_rows_than_the_counter_or_a_sum_that_differs_is_a_mismatch"),
