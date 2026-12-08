@@ -70,6 +70,7 @@ URLS = {
     "niggg": ("https://ndc.niggg.bas.bg/data.xml", "xml"),
     # НСИ: the register of places (ЕКАТТЕ), replaced on every change
     "ekatte": ("https://www.nsi.bg/nrnm/ekatte/zip/download?files_type=json", "zip"),
+    "ekatte_settlements": ("https://nrnm.nsi.bg/ekatte/territorial-units/json", "json"),
     # Столична община: the timetable of Sofia's public transport (GTFS), replaced on every change
     "gtfs_sofia": ("https://gtfs.sofiatraffic.bg/api/v1/static", "zip"),
     # Народно събрание: the members and groups of the current parliament

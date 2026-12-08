@@ -36,7 +36,11 @@ class Partial(ShapeError):
     on 15.10); the other files are whole."""
 
 
-def parse(raw):
+class ShortSettlements(Partial):
+    """The archive has a valid but incomplete settlement list with an as-of date."""
+
+
+def parse(raw, settlements=None):
     """{file name: {key: row}} for the five files. Raises Partial when a file is cut short at the source and
     ShapeError on anything else unexpected."""
     try:
@@ -58,6 +62,20 @@ def parse(raw):
         rows = {}
         if not isinstance(records, list):
             raise ShapeError(f'{name}: не е списък')
+        if name == 'ek_atte.json' and settlements is not None:
+            reported = records
+            try:
+                records = json.loads(settlements)
+            except (ValueError, UnicodeError) as e:
+                raise ShapeError('Невалиден отделен файл на ЕКАТТЕ') from e
+            if (not isinstance(records, list) or not records or not isinstance(records[-1], dict)
+                    or set(records[-1]) != FOOTER or not reported or not isinstance(reported[-1], dict)
+                    or set(reported[-1]) != FOOTER or not reported[-1]['Данните са актуални към']
+                    or reported[-1]['Данните са актуални към'] != records[-1]['Данните са актуални към']):
+                raise ShapeError('ЕКАТТЕ: различна или липсваща дата на актуалност')
+            by_code = {row['ekatte']: row for row in records if isinstance(row, dict) and isinstance(row.get('ekatte'), str)}
+            if any(by_code.get(row['ekatte']) != row for row in reported[:-1]):
+                raise ShapeError('ЕКАТТЕ: несъвпадащ запис в двата източника')
         for row in records:
             if not isinstance(row, dict):
                 raise ShapeError(f'{name}: ред, който не е запис')
@@ -74,7 +92,11 @@ def parse(raw):
                 raise ShapeError(f'{name}: дублиран ключ {row[key]!r}')
             rows[row[key]] = {k: row.get(k) for k in keep}
         if len(rows) < MINIMUM[name]:
-            raise Partial(f'{name}: {len(rows)} реда, очаквани поне {MINIMUM[name]} (непълен файл при източника)')
+            error = Partial
+            if (name == 'ek_atte.json' and settlements is None and rows and len(records) == len(rows) + 1
+                    and set(records[-1]) == FOOTER and isinstance(records[-1]['Данните са актуални към'], str)):
+                error = ShortSettlements
+            raise error(f'{name}: {len(rows)} реда, очаквани поне {MINIMUM[name]} (непълен файл при източника)')
         out[name] = rows
     municipalities, oblasts = out['ek_obst.json'], out['ek_obl.json']
     for r in out['ek_atte.json'].values():
