@@ -102,13 +102,24 @@ def newest_whole_ekatte(conn, r, archive):
         at = read_at(path)
         file, raw = pipeline.register_raw(conn, r, 'ekatte', path.name, path, media_type='application/zip', fetched_at=at)
         try:
-            return file, at, ekatte.parse(raw), passed
+            return file, at, ekatte.parse(raw), passed, None
         except ShapeError as e:
             if not conn.execute('''SELECT 1 FROM ops.load WHERE tool = %s AND source = 'ekatte' AND raw_file_id = %s
                     AND status = 'rejected' ''', (r.tool, file.raw_file_id)).fetchone():
                 pipeline.reject(conn, r, 'ekatte', 'archive', e, file.raw_file_id, now=at)
             if not isinstance(e, ekatte.Partial):
                 raise
+            if isinstance(e, ekatte.ShortSettlements):
+                day = path.name.split('.')[0]
+                candidates = (archive / 'ekatte_settlements').glob(f'{day}.*.json')
+                export = max(candidates, key=read_at, default=None)
+                if export is not None:
+                    export_at = read_at(export)
+                    original, body = pipeline.register_raw(conn, r, 'ekatte', export.name, export,
+                                                           media_type='application/json', fetched_at=export_at)
+                    parsed = ekatte.parse(raw, settlements=body)
+                    r.stats['settlement_file'] = original.path.name
+                    return file, at, parsed, passed, (original, export_at)
             passed.append(path.name)
             last = e
     raise ShapeError(f'Няма пълен архив на ЕКАТТЕ сред последните {len(passed)}: {last}')
@@ -131,7 +142,7 @@ def municipality_ref(raw):
 def place(conn, r, archive=ARCHIVE, raw_dir=RAW):
     """EKATTE and the reference of the municipalities into the landing zone, then core.*
     Every load of EKATTE carries the time of its read, so a source that stays cut short turns stale."""
-    file, at, parsed, passed = newest_whole_ekatte(conn, r, archive)
+    file, at, parsed, passed, settlements = newest_whole_ekatte(conn, r, archive)
     ref_raw = (ROOT / 'db' / 'ref' / 'municipality.csv').read_bytes()
     ref = municipality_ref(ref_raw)
     unknown = sorted(parsed['ek_obst.json'].keys() ^ ref.keys())
@@ -140,8 +151,9 @@ def place(conn, r, archive=ARCHIVE, raw_dir=RAW):
     result = {}
     for name, rows in parsed.items():
         cols = ekatte.FILES[name][3]
+        source_file, source_at = settlements if name == 'ek_atte.json' and settlements else (file, at)
         result[name] = pipeline.load(conn, r, 'ekatte', name, rows, writer(EKATTE_TABLE[name], cols),
-                                     raw_file_id=file.raw_file_id, current=reader(EKATTE_TABLE[name], cols), now=at).status
+                                     raw_file_id=source_file.raw_file_id, current=reader(EKATTE_TABLE[name], cols), now=source_at).status
     ref_file = pipeline.save_raw(conn, r, 'municipality-ref', 'municipality.csv', ref_raw, raw_dir, name='municipality.csv',
                                  media_type='text/csv')
     result['municipality.csv'] = pipeline.load(conn, r, 'municipality-ref', 'municipality.csv', ref,
