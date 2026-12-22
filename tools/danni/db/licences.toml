@@ -331,3 +331,21 @@ dataset = "sreda.air"
 checked_on = 2026-12-22
 distribute = true
 note = "data.egov.bg, terms of use 1 (CC0) or 2 (CC BY) on each of the data sets of ИАОС (organisation 76), read from the portal"
+
+[[licence]]
+dataset = "administracia.foi"
+checked_on = 2026-12-22
+display = true
+note = "public information of a state body on pitay.government.bg, no licence stated: metadata shown with a link to each application, not handed out; no request or answer text is read"
+
+[[licence]]
+dataset = "administracia.register"
+checked_on = 2026-12-22
+display = true
+note = "iisda.government.bg/legal_information: the software, design and content that is not public information are protected, no reuse licence stated: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "administracia.ombudsman"
+checked_on = 2026-12-22
+display = true
+note = "public register of the Ombudsman, no licence stated: shown as counts with a link to the source, not handed out"
