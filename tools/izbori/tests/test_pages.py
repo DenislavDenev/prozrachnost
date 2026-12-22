@@ -12,7 +12,7 @@ from .test_store import BANSKO, listed, step
 
 PAGES = ['/', '/karta', '/karta?m=dyal&l=oblasti', '/karta?m=dyal&p=2&l=rayoni', '/karta?m=nedeystvitelni&l=makrorayoni',
          '/rezultati', '/rezultati?o=BLG', f'/rezultati?o=BLG&obsht={BANSKO}', '/rezultati?o=abroad', '/signali',
-         '/signali?k=one_party&o=BLG', '/preferentsii', '/preferentsii?mir=1', '/sektsia?e=pe202604&id=010100001',
+         '/signali?k=one_party&o=BLG', '/preferentsii', '/preferentsii?mir=01', '/sektsia?e=pe202604&id=010100001',
          '/sektsia?e=pe202604&id=321360492', '/sources', '/how']
 CSVS = ['/karta.csv', '/rezultati.csv', f'/rezultati.csv?obsht={BANSKO}', '/mesta.csv', f'/mesta.csv?obsht={BANSKO}',
         '/sektsii.csv', f'/sektsii.csv?obsht={BANSKO}', '/signali.csv', '/preferentsii.csv', '/sources.csv']
@@ -43,7 +43,8 @@ def test_every_csv_has_a_header_and_rows(client):
     for url in CSVS:
         r = client.get(url)
         assert r.status_code == 200, url
-        assert r.text.startswith('﻿') and len(r.text.splitlines()) >= 2, url
+        # the trimmed fixtures may hold no unusual section: the list of signals may be its header alone
+        assert r.text.startswith('﻿') and len(r.text.splitlines()) >= (1 if 'signali' in url else 2), url
 
 
 def test_a_settlement_shows_its_elections(client):
@@ -57,17 +58,19 @@ def test_a_settlement_shows_its_elections(client):
 
 def test_abroad_is_not_on_the_map(client):
     d = client.get('/api/karta.json?l=oblasti').json()
-    assert sum(1 for r in d['items'] if r['v'] is not None) == 1 and len(d['items']) == 28
+    # the sections of the fixture are in Blagoevgrad and in the city of Sofia; the one in Tokyo colours nothing
+    assert sum(1 for r in d['items'] if r['v'] is not None) == 2 and len(d['items']) == 28
     assert 'Чужбина не е на картата' in d['lede']
-    total = client.get('/api/karta.json?m=dyal&l=obshtini').json()
-    assert {r['code'] for r in total['items'] if r['v'] is not None} and len(total['items']) == 265
+    by_municipality = client.get('/api/karta.json?m=dyal&l=obshtini').json()
+    assert sum(1 for r in by_municipality['items'] if r['v'] is not None) == 2 and len(by_municipality['items']) == 265
 
 
 def test_the_turnout_of_a_place_is_computed_from_its_protocols(client, conn):
     voted, listed_, added = conn.execute('''SELECT sum(voted), sum(voters_list), sum(added) FROM pub_izbori.section
         WHERE election_code = 'pe202604' AND municipality_code = %s''', (BANSKO,)).fetchone()
     d = client.get('/api/karta.json?l=obshtini').json()
-    value = next(r['v'] for r in d['items'] if r['v'] is not None)
+    outline = conn.execute('SELECT drawn_as_eik FROM pub.municipality WHERE municipality_code = %s', (BANSKO,)).fetchone()[0]
+    value = next(r['v'] for r in d['items'] if r['code'] == outline)
     assert value == round(100 * voted / (listed_ + (added or 0)), 2)
 
 

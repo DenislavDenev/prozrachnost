@@ -65,7 +65,7 @@ def test_an_election_reaches_the_serving_layer(conn):
     name, paper, machine = conn.execute('''SELECT p.party_name, r.paper, r.machine FROM pub_izbori.result r
         JOIN pub_izbori.party p USING (election_code, party_id) WHERE r.level = 'total' AND r.party_id = 1''').fetchone()
     assert name == 'ПРОГРЕСИВНА БЪЛГАРИЯ' and paper > 0 and machine > 0
-    assert one(conn, "SELECT candidate_name FROM pub_izbori.preference WHERE mir = '1' AND candidate_no = 101 "
+    assert one(conn, "SELECT candidate_name FROM pub_izbori.preference WHERE mir = '01' AND candidate_no = 101 "
                      "AND party_id = (SELECT party_id FROM pub_izbori.party WHERE party_name = 'ПП ИМА ТАКЪВ НАРОД')"
                ) == 'Драгомир Стефанов Петров'
     assert one(conn, 'SELECT count(*) FROM core.serving_violation') == 0
