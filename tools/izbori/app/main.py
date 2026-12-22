@@ -441,7 +441,7 @@ def section_page(request: Request, e: str, id: str, c=Depends(snap)):
     names = {p['party_id']: p['party_name'] for p in queries.parties(c, election['election_code'])}
     votes = [dict(party_name=names[int(p)], votes=v[0], paper=v[1], machine=v[2]) for p, v in row['votes'].items()]
     votes.sort(key=lambda r: (-r['votes'], r['party_name']))
-    history = queries.section_history(c, id, row['ekatte'])
+    history = queries.section_history(c, id, row['source_ekatte'])
     return render(request, c, 'sektsia.html', 'Резултати', e=election, s=row, table=party_table(votes),
                   place=queries.settlement(c, row['ekatte']) if row['ekatte'] else None,
                   history=[dict(h, turnout=turnout_of(h)) for h in history],

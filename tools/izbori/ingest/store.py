@@ -101,11 +101,20 @@ FROM izbori_src.section s CROSS JOIN jsonb_each(s.votes) e JOIN party_map m ON m
 WHERE s.load_id = %(load)s GROUP BY m.party_name
 '''
 
+# The municipality of a section is that of its settlement (ЕКАТТЕ). ЦИК writes codes of its own for the quarters of Sofia
+# and a few resorts, which the register does not have: for those it is the municipality of the other sections with the
+# same first four digits of the number (constituency and municipality), when nine of ten of them agree.
 SECTIONS = '''
-INSERT INTO izbori.section (election_code, section_id, mir, rik, area, ekatte, municipality_code, place, address, abroad,
+WITH prefix AS (
+  SELECT left(s.section_id, 4) AS prefix, t.municipality_code,
+         count(*)::numeric / sum(count(*)) OVER (PARTITION BY left(s.section_id, 4)) AS share
+  FROM izbori_src.section s JOIN core.settlement t ON t.ekatte = s.ekatte
+  WHERE s.load_id = %(load)s GROUP BY 1, 2)
+INSERT INTO izbori.section (election_code, section_id, mir, rik, area, ekatte, source_ekatte, municipality_code, place, address, abroad,
   mobile, ship, machines, form, voters_list, added, voted, invalid, none_support, valid_votes, paper_votes, machine_votes,
   votes, mismatch)
-SELECT %(code)s, s.section_id, left(s.section_id, 2), s.rik, s.area, t.ekatte, t.municipality_code, s.place, s.address,
+SELECT %(code)s, s.section_id, left(s.section_id, 2), s.rik, s.area, t.ekatte, s.ekatte,
+       coalesce(t.municipality_code, x.municipality_code), s.place, s.address,
        s.abroad, s.mobile, s.ship, s.machines, s.form, s.voters_list, s.added, s.voted,
        CASE WHEN s.invalid_paper IS NULL AND s.invalid_machine IS NULL THEN NULL
             ELSE coalesce(s.invalid_paper, 0) + coalesce(s.invalid_machine, 0) END,
@@ -114,6 +123,7 @@ SELECT %(code)s, s.section_id, left(s.section_id, 2), s.rik, s.area, t.ekatte, t
        v.total, v.paper, v.machine, v.votes, s.mismatch
 FROM izbori_src.section s
 LEFT JOIN core.settlement t ON t.ekatte = s.ekatte
+LEFT JOIN prefix x ON x.prefix = left(s.section_id, 4) AND x.share >= 0.9 AND NOT s.abroad
 CROSS JOIN LATERAL (
   SELECT coalesce(sum(x.total), 0)::int AS total, coalesce(sum(x.paper), 0)::int AS paper,
          coalesce(sum(x.machine), 0)::int AS machine,
@@ -188,13 +198,13 @@ SIGNALS = (
     # turnout 30 points higher than in the last earlier election of the same kind, for the same section number in the
     # same settlement; mobile and ship sections are not compared
     ('turnout_jump', '''WITH turnout AS (
-          SELECT s.election_code, s.section_id, s.ekatte, e.kind, e.held_on,
+          SELECT s.election_code, s.section_id, s.source_ekatte, e.kind, e.held_on,
                  s.voted::numeric / nullif(s.voters_list + coalesce(s.added, 0), 0) AS share
           FROM izbori.section s JOIN izbori.election e USING (election_code)
-          WHERE e.round = 1 AND NOT s.abroad AND NOT s.mobile AND NOT s.ship AND s.ekatte IS NOT NULL
+          WHERE e.round = 1 AND NOT s.abroad AND NOT s.mobile AND NOT s.ship AND s.source_ekatte IS NOT NULL
             AND s.voters_list + coalesce(s.added, 0) >= 100),
         pairs AS (
-          SELECT *, lag(share) OVER (PARTITION BY kind, section_id, ekatte ORDER BY held_on) AS before FROM turnout)
+          SELECT *, lag(share) OVER (PARTITION BY kind, section_id, source_ekatte ORDER BY held_on) AS before FROM turnout)
         SELECT election_code, section_id, 'turnout_jump', round(share, 6), round(before, 6) FROM pairs
         WHERE before IS NOT NULL AND share - before >= 0.3'''),
     # a party's share of the paper votes differs by 25 points or more from its share of the machine votes

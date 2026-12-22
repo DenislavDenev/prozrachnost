@@ -95,6 +95,7 @@ CREATE TABLE izbori.section (
   rik               text NOT NULL,
   area              text,
   ekatte            text,
+  source_ekatte     text,
   municipality_code text,
   place             text NOT NULL,
   address           text,
@@ -122,6 +123,7 @@ CREATE TABLE izbori.section (
 CREATE INDEX section_ekatte_idx ON izbori.section (ekatte);
 CREATE INDEX section_municipality_idx ON izbori.section (municipality_code);
 COMMENT ON TABLE izbori.section IS 'Секция в едни избори: мястото по ЕКАТТЕ, протоколът и гласовете по номер на партия в изборите [общо, хартия, машина].';
+COMMENT ON COLUMN izbori.section.source_ekatte IS 'Кодът на населеното място, както го пише ЦИК. ekatte е същият код, когато го има в регистъра (кварталите на София са с кодове, които ги няма там).';
 
 CREATE TABLE izbori.party (
   election_code text NOT NULL,

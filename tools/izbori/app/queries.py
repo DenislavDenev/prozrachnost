@@ -132,14 +132,14 @@ def section(c, election, section_id):
     return one(c, 'SELECT * FROM pub_izbori.section WHERE election_code = %s AND section_id = %s', (election, section_id))
 
 
-def section_history(c, section_id, ekatte):
+def section_history(c, section_id, source_ekatte):
     """The same section number in the same settlement in the other elections. Abroad a number is not kept, so there is
     no history there."""
-    if not ekatte:
+    if not source_ekatte:
         return []
     return rows(c, '''SELECT e.election_code, e.title_bg, e.held_on, s.voters_list, s.added, s.voted, s.valid_votes
         FROM pub_izbori.section s JOIN pub_izbori.election e USING (election_code)
-        WHERE s.section_id = %s AND s.ekatte = %s ORDER BY e.held_on DESC, e.election_code''', (section_id, ekatte))
+        WHERE s.section_id = %s AND s.source_ekatte = %s ORDER BY e.held_on DESC, e.election_code''', (section_id, source_ekatte))
 
 
 def settlement_history(c, ekatte):

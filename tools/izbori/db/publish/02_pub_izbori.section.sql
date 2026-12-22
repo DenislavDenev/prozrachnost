@@ -1,1 +1,1 @@
-SELECT election_code, section_id, mir, area, ekatte, municipality_code, place, address, abroad, mobile, ship, machines, form, voters_list, added, voted, invalid, none_support, valid_votes, paper_votes, machine_votes, votes, mismatch FROM izbori.section
+SELECT election_code, section_id, mir, area, ekatte, source_ekatte, municipality_code, place, address, abroad, mobile, ship, machines, form, voters_list, added, voted, invalid, none_support, valid_votes, paper_votes, machine_votes, votes, mismatch FROM izbori.section

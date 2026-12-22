@@ -71,6 +71,17 @@ def test_an_election_reaches_the_serving_layer(conn):
     assert one(conn, 'SELECT count(*) FROM core.serving_violation') == 0
 
 
+def test_a_code_that_the_register_lacks_gets_the_municipality_of_its_neighbours(conn):
+    def quarter(raw):
+        return b'\n'.join(line.replace(b'02676', b'97015') if line.startswith(b'010100002;') else line
+                          for line in raw.split(b'\n'))
+    raw = export('pe202604', change={'sections': quarter})
+    assert step(conn, raw)[0] == []
+    row = conn.execute("SELECT ekatte, source_ekatte, municipality_code FROM pub_izbori.section "
+                       "WHERE section_id = '010100002'").fetchone()
+    assert row == (None, '97015', BANSKO)
+
+
 def test_the_figures_of_the_clean_tables_are_those_of_the_export(conn):
     raw = export('pe202604')
     step(conn, raw)
@@ -167,7 +178,7 @@ def test_a_jump_of_turnout_compares_the_same_section_in_the_same_place(conn):
     store.signals(conn)
     assert signals(conn, 'turnout_jump') == [('pe202604', '010100001')]
     # the same number in another settlement is another section
-    conn.execute("UPDATE izbori.section SET ekatte = '68134' WHERE section_id = '010100001' AND election_code = 'ns2023'")
+    conn.execute("UPDATE izbori.section SET source_ekatte = '68134' WHERE section_id = '010100001' AND election_code = 'ns2023'")
     store.signals(conn)
     assert signals(conn, 'turnout_jump') == []
 

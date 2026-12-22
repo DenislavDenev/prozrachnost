@@ -25,6 +25,7 @@ CREATE TABLE pub_izbori.section (
   mir               text NOT NULL,
   area              text,
   ekatte            text,
+  source_ekatte     text,
   municipality_code text,
   place             text NOT NULL,
   address           text,
