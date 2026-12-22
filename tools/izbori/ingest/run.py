@@ -102,6 +102,7 @@ def read(conn, r, every=False, one=None, file=None, get=http.fetch, pause=PAUSE,
     for election in todo:
         url = election['export_url']
         if url not in got:
+            got = {}   # one archive in memory at a time; the elections of one archive follow each other in the list
             try:
                 if file:
                     raw = Path(file).read_bytes()
