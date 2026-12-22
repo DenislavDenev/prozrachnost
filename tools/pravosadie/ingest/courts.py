@@ -49,6 +49,17 @@ def registry(path=None):
         return {(r['kind'], r['place']): r['oblast_code'] for r in csv.DictReader(f)}
 
 
+_LATIN = dict(zip('абвгдежзийклмнопрстуфхцчшщъьюя', ['a', 'b', 'v', 'g', 'd', 'e', 'zh', 'z', 'i', 'y', 'k', 'l', 'm',
+                  'n', 'o', 'p', 'r', 's', 't', 'u', 'f', 'h', 'ts', 'ch', 'sh', 'sht', 'a', 'y', 'yu', 'ya']))
+
+
+def code(kind, place):
+    """The code in addresses and CSV: the kind and the town in Latin letters, for example rs-ihtiman."""
+    town = ''.join(_LATIN.get(c, c) for c in place.lower())
+    town = re.sub(r'[^a-z0-9]+', '-', town).strip('-')
+    return f'{kind}-{town}' if town else kind
+
+
 def title(kind, place):
     if kind in ('vas', 'sns', 'asns', 'sgs'):
         return KINDS[kind]

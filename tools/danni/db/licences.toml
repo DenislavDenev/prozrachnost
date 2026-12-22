@@ -331,3 +331,15 @@ dataset = "sreda.air"
 checked_on = 2026-12-22
 distribute = true
 note = "data.egov.bg, terms of use 1 (CC0) or 2 (CC BY) on each of the data sets of ИАОС (organisation 76), read from the portal"
+
+[[licence]]
+dataset = "pravosadie.vss"
+checked_on = 2026-12-22
+display = true
+note = "vss.justice.bg states all rights reserved and publishes the tables as open machine readable files: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "pravosadie.prb"
+checked_on = 2026-12-22
+display = true
+note = "open data portal of the Prosecutor's office, no licence stated: shown with a link to the source, not handed out; only totals, no persons"
