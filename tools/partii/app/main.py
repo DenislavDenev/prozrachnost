@@ -223,8 +223,8 @@ def election_page(request: Request, eid: int, d: str = None, a: str = None, b: s
 
 
 RECIPIENT_COLS = ["erik_id", "participant", "name", "kind", "donations", "money_eur", "in_kind_eur", "over_threshold", "over_threshold_no_declaration", "first_day", "last_day"]
-DONATION_COLS = ["id", "erik_id", "participant", "recipient", "recipient_kind", "donation_day", "kind", "money_eur", "in_kind_eur", "declaration", "over_threshold", "donor"]
-FUND_COLS = ["erik_id", "participant", "participant_label", "role", "rows", "money_eur", "in_kind_eur", "over_threshold_no_declaration"]
+DONATION_COLS = ["id", "erik_id", "participant", "recipient", "recipient_kind", "donation_day", "kind", "money_eur", "in_kind_eur", "declaration", "over_threshold", "donor", "source_rows"]
+FUND_COLS = ["erik_id", "participant", "participant_label", "role", "candidate_name", "rows", "money_eur", "in_kind_eur", "over_threshold_no_declaration"]
 AGENCY_COLS = ["erik_id", "election", "participant", "participant_label", "agency_name", "agency_eik", "eik_valid", "agency_kind", "description", "rows"]
 REPORT_COLS = ["erik_id", "layout", "participant", "participant_label", "currency", "income", "expense", "in_kind", "total", "income_eur", "expense_eur", "in_kind_eur",
                "total_eur", "filled_cells"]
@@ -234,7 +234,14 @@ COMPARE_COLS = ["erik_id", "participant", "name", "kind", "a", "b", "donations_a
 
 
 def donor_text(r):
-    return r["donor_name"] if r["donor_kind"] == "legal" else "физическо лице (едноличен търговец)" if r["donor_kind"] == "sole_trader" else "физическо лице"
+    if r["donor_kind"] == "summary":
+        return "сбор по получател"
+    if r["masked"]:
+        return r["masked"]
+    return r["donor_name"] or "физическо лице"
+
+
+t.env.globals["donor_text"] = donor_text
 
 
 def donation_rows(eid, d=None, p=None):
@@ -246,7 +253,7 @@ def donation_rows(eid, d=None, p=None):
 def donations_export(ext: str, e: int = None, d: str = None, p: str = None):
     el = the_election(e, d)
     return export(kind_of(ext), donation_rows(el["erik_id"], d, p), DONATION_COLS, f"partii-dareniya-{el['erik_id']}", meta(el, d, participant=p,
-                  note="Дарителите са физически лица и не се назовават. Парични и непарични са отделни колони."))
+                  note="Малките дарения са сбор по получател. Парични и непарични са отделни колони."))
 
 
 @app.get("/export-poluchateli.{ext}")

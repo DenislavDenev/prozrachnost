@@ -75,14 +75,16 @@ def test_the_same_row_has_the_same_identity_in_every_read(built):
     assert len(early) == 2 and early <= late
 
 
-def test_no_name_of_a_person_is_stored_anywhere(built):
+def test_full_names_stay_in_the_landing_zone_or_the_explicit_candidate_role(built):
     c, _ = built
     text = helpers.all_text(c)
     for placeholder in ("Физическо лице ", "Кандидат 1", "Лице 1"):      # the fixtures name every person like this
         assert placeholder not in text
     assert one(c, "SELECT count(*) FROM partii_src.donation WHERE donor_name IS NOT NULL")[0] == 0
     cols = {r[0] for r in q(c, "SELECT column_name FROM information_schema.columns WHERE table_schema IN ('partii', 'partii_src')")}
-    assert not cols & {"full_name", "candidate_name", "person", "egn", "iban", "phone", "email", "address"}
+    assert one(c, "SELECT count(*) FROM partii_src.donation WHERE private_name IS NOT NULL")[0] > 0
+    assert one(c, "SELECT count(*) FROM pub_partii.candidate_fund WHERE candidate_name IS NOT NULL AND role IS DISTINCT FROM 'Кандидат'")[0] == 0
+    assert not cols & {"full_name", "person", "egn", "iban", "phone", "email", "address"}
 
 
 def test_a_participant_that_left_the_list_is_held_then_accepted_and_stays(built):

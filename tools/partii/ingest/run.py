@@ -35,6 +35,7 @@ def erik(conn, r, any_age=False, limit=None, root=None, st=None):
 def checked(conn, r, rep):
     """The rules, and only when all of them pass, the publication of the serving layer: the pages keep the version they had
     until the new one is sound."""
+    store.backfill_names(conn)
     failed = pipeline.run_checks(conn, r)
     if failed:
         return failed

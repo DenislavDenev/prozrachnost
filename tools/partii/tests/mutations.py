@@ -36,7 +36,7 @@ CASES = [
     ("ingest/archive.py", 'if sha != entry["sha256"] or len(raw) != entry["bytes"]:', "if False:", "tests/test_parse.py::test_a_file_that_differs_from_the_index_is_refused"),
     # the landing zone: what is given to the shared module, the check inside the load, nothing is deleted, text links, currency.
     # The shared rules themselves (hold, idempotency, change log, migrations) are mutated in tools/danni.
-    ("ingest/store.py", "writer(e), raw_file_id=raw_file_id, current=current(e), now=now", "writer(e), raw_file_id=raw_file_id, current=None, now=now",
+    ("ingest/store.py", "write, raw_file_id=raw_file_id, current=current(e), now=now", "write, raw_file_id=raw_file_id, current=None, now=now",
      "tests/test_store.py::test_a_lower_total_with_the_same_number_of_rows_is_held"),
     ("ingest/store.py", "            return 1\n    return 0", "            return 0\n    return 0", "tests/test_store.py::test_a_lower_total_with_the_same_number_of_rows_is_held"),
     ("ingest/store.py", 'hold_when=smaller if e["table"] in GROWING else None', "hold_when=None",
@@ -79,7 +79,7 @@ CASES = [
      "tests/test_store.py::test_a_broken_answer_is_recorded_and_nothing_of_it_is_written"),
     # the serving layer: nothing is published while a rule fails; what is published is the accepted readings; the pages read only it
     ("ingest/run.py", "    if failed:\n        return failed", "    if False:\n        return failed", "tests/test_store.py::test_nothing_is_published_while_a_rule_fails"),
-    ("db/publish/08_pub_partii.donation.sql", "FROM partii.donation d WHERE EXISTS", "FROM partii.donation d WHERE d.row_no > 1 AND EXISTS",
+    ("db/publish/08_pub_partii.donation.sql", "FROM eligible WHERE individual", "FROM eligible WHERE individual AND row_no > 1",
      "tests/test_built.py::test_the_fixture_archive_builds_and_every_total_is_the_source_s"),
     ("app/queries.py", "FROM pub_partii.as_of(%(t)s) s JOIN pub_partii.donation d USING (load_id) JOIN pub_partii.participant p USING (participant_id)",
      "FROM partii.as_of(%(t)s) s JOIN partii.donation d USING (load_id) JOIN partii.participant p USING (participant_id)",
@@ -87,8 +87,9 @@ CASES = [
     # the pages: the same scope everywhere, no zero for what was not read
     ("app/main.py", "Q.donations(eid, d, parse_key(p)[1:] if p else None)]", "Q.donations(eid, None, parse_key(p)[1:] if p else None)]",
      "tests/test_pages.py::test_the_chosen_day_changes_the_number_the_table_the_chart_and_the_exports_alike"),
-    ("app/main.py", 'return r["donor_name"] if r["donor_kind"] == "legal" else "физическо лице (едноличен търговец)" if r["donor_kind"] == "sole_trader" else "физическо лице"',
-     'return r["row_key"]', "tests/test_pages.py::test_no_page_and_no_export_names_a_person"),
+    ("app/main.py", 'return r["masked"]', 'return r["row_key"]', "tests/test_pages.py::test_no_page_and_no_export_names_a_person"),
+    ("db/publish/08_pub_partii.donation.sql", ">= e.threshold_eur", "> e.threshold_eur",
+     "tests/test_store.py::test_threshold_and_unknown_threshold"),
     ("app/main.py", 'w.writerow(["" if r[h] is None else r[h] for h in headers])', "w.writerow([0 if r[h] is None else r[h] for h in headers])",
      "tests/test_pages.py::test_a_table_that_was_not_read_is_no_data_not_zero"),
     ("app/templates/election.html", "{% if el.donations is none %}Регистърът на дарителите още не е прочетен.{% else %}", "{% if false %}{% else %}",

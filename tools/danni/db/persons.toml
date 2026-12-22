@@ -37,14 +37,14 @@ column = "partii_src.donation.donor_name"
 kind = "not-a-person"
 shown_as = "full"
 decided_on = 2026-11-10
-basis = "holds the name only when the donor is a legal entity (constraint donation_no_person_ck); names of donors who are persons are not kept"
+basis = "holds the name only when the donor is a legal entity (constraint donation_no_person_ck)"
 
 [[person]]
 column = "pub_partii.donation.donor_name"
 kind = "not-a-person"
 shown_as = "full"
-decided_on = 2026-11-10
-basis = "holds the name only when the donor is a legal entity (constraint donation_no_person_ck); names of donors who are persons are not kept"
+decided_on = 2026-12-08
+basis = "Business name of a legal entity or an explicitly marked sole trader (donation_business_ck)."
 
 # Тендер (the move into the shared database, 10.11.2026). The roles of people come from the Trade Register.
 # Decision 2: a manager or an owner is shown in full only in a role in an entity that received public money, which
@@ -664,3 +664,31 @@ kind = "not-a-person"
 shown_as = "full"
 decided_on = 2026-11-24
 basis = "the same file name, beside a row of that file that was not valid"
+
+[[person]]
+column = "partii_src.donation.private_name"
+kind = "registered"
+shown_as = "masked"
+decided_on = 2026-12-08
+basis = "ЕРИК: физически дарител, име само в приемната зона."
+
+[[person]]
+column = "partii_src.candidate_fund.candidate_name"
+kind = "public-office"
+shown_as = "full"
+decided_on = 2026-12-08
+basis = "ЕРИК изрично посочва ролята Кандидат в същия ред."
+
+[[person]]
+column = "pub_partii.donation.masked"
+kind = "registered"
+shown_as = "masked"
+decided_on = 2026-12-08
+basis = "При достигнат праг за изборите се показва маска от core.mask_name."
+
+[[person]]
+column = "pub_partii.candidate_fund.candidate_name"
+kind = "public-office"
+shown_as = "full"
+decided_on = 2026-12-08
+basis = "Показва се само в изричната роля на същия източников ред."

@@ -128,11 +128,55 @@ name = "published_donation_rows"
 title_bg = "Публикуваните редове на дарения не са броячът на приетите четения"
 kind = "publish"
 dataset = "partii.donations"
-sql = "SELECT (SELECT coalesce(sum(records_total), 0) FROM partii.reading WHERE tbl = 'donors'), (SELECT count(*) FROM pub_partii.donation)"
+sql = "SELECT (SELECT coalesce(sum(records_total), 0) FROM partii.reading WHERE tbl = 'donors'), (SELECT coalesce(sum(source_rows),0) FROM pub_partii.donation)"
 
 [[check]]
 name = "published_no_person"
 title_bg = "Публикувано дарение с име на дарител, който не е юридическо лице"
 kind = "publish"
 dataset = "partii.donations"
-sql = "SELECT 0, count(*) FROM pub_partii.donation WHERE donor_name IS NOT NULL AND donor_kind <> 'legal'"
+sql = "SELECT 0, count(*) FROM pub_partii.donation WHERE donor_name IS NOT NULL AND donor_kind NOT IN ('legal','sole_trader')"
+
+[[check]]
+name = "published_small_donations"
+title_bg = "Дарения под прага с отделен ред или несъответстваща маска"
+kind = "publish"
+dataset = "partii.donations"
+sql = """SELECT 0, count(*) FROM pub_partii.donation p
+JOIN partii_src.donation d USING (load_id, row_no)
+JOIN partii.election e ON e.erik_id = p.erik_id
+WHERE d.donor_kind = 'person' AND (e.threshold_eur IS NULL OR d.money + d.in_kind < e.threshold_eur
+      OR p.masked IS DISTINCT FROM core.mask_name(d.private_name))"""
+
+[[check]]
+name = "published_person_readings"
+title_bg = "Четения без сверка на имената с оригиналния файл"
+kind = "publish"
+dataset = "partii.donations"
+sql = "SELECT 0, count(*) FROM partii_src.answer WHERE source IN ('donors','candidates') AND NOT names_checked"
+
+[[check]]
+name = "published_donation_groups"
+title_bg = "Групи дарения с разлика в броя, паричните или непаричните средства"
+kind = "publish"
+dataset = "partii.donations"
+sql = """WITH expected AS (
+  SELECT d.load_id, d.participant_id, count(*) AS n, sum(d.money) AS m, sum(d.in_kind) AS v
+  FROM partii.donation d JOIN partii.reading r USING (load_id) GROUP BY 1,2
+), actual AS (
+  SELECT load_id, participant_id, sum(source_rows) AS n, sum(money) AS m, sum(in_kind) AS v
+  FROM pub_partii.donation GROUP BY 1,2
+)
+SELECT 0, count(*) FROM expected e FULL JOIN actual a USING (load_id, participant_id)
+WHERE (e.n,e.m,e.v) IS DISTINCT FROM (a.n,a.m,a.v)"""
+
+[[check]]
+name = "published_candidate_role"
+title_bg = "Средства на кандидат с разлика в ролята или името спрямо източниковия ред"
+kind = "publish"
+dataset = "partii.candidates"
+sql = """WITH expected AS (
+  SELECT f.load_id, f.row_no, f.role, f.candidate_name FROM partii_src.candidate_fund f JOIN partii.reading r USING (load_id)
+)
+SELECT 0, count(*) FROM expected e FULL JOIN pub_partii.candidate_fund p USING (load_id,row_no)
+WHERE e.load_id IS NULL OR p.load_id IS NULL OR (e.role,e.candidate_name::text) IS DISTINCT FROM (p.role,p.candidate_name::text)"""
