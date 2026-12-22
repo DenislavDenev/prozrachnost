@@ -80,15 +80,14 @@ def built(conn, code):
 
 
 PARTY_MAP = '''
-CREATE TEMP TABLE party_map ON COMMIT DROP AS
+INSERT INTO party_map (rik, party_no, party_name, national_no)
 WITH used AS (SELECT DISTINCT s.rik, e.key::int AS party_no FROM izbori_src.section s, jsonb_each(s.votes) e WHERE s.load_id = %(load)s)
 SELECT u.rik, u.party_no,
        -- the national list names a party the same way everywhere; a РИК list is read for independent candidates
        CASE WHEN l.party_name IS NOT NULL AND (g.party_name IS NULL OR l.party_name LIKE 'ИК %%' OR l.party_name LIKE 'Инициативен комитет%%')
             THEN l.party_name ELSE coalesce(g.party_name, l.party_name) END AS party_name,
        CASE WHEN g.party_name IS NOT NULL AND coalesce(l.party_name, '') NOT LIKE 'ИК %%'
-                 AND coalesce(l.party_name, '') NOT LIKE 'Инициативен комитет%%' THEN u.party_no END AS national_no,
-       NULL::integer AS party_id
+                 AND coalesce(l.party_name, '') NOT LIKE 'Инициативен комитет%%' THEN u.party_no END AS national_no
 FROM used u
 LEFT JOIN izbori_src.party l ON l.load_id = %(load)s AND l.rik = u.rik AND l.party_no = u.party_no
 LEFT JOIN izbori_src.party g ON g.load_id = %(load)s AND g.rik = '' AND g.party_no = u.party_no
@@ -173,6 +172,7 @@ def build(conn, code, load_id):
     for table in ('signal', 'preference', 'result', 'turnout', 'section', 'party'):
         conn.execute(f'DELETE FROM izbori.{table} WHERE election_code = %s', (code,))
     conn.execute('DROP TABLE IF EXISTS party_map')
+    conn.execute('CREATE TEMP TABLE party_map (rik text, party_no integer, party_name text, national_no integer) ON COMMIT DROP')
     conn.execute(PARTY_MAP, args)
     conn.execute(PARTIES, args)
     conn.execute(SECTIONS, args)
@@ -207,12 +207,13 @@ SIGNALS = (
           SELECT *, lag(share) OVER (PARTITION BY kind, section_id, source_ekatte ORDER BY held_on) AS before FROM turnout)
         SELECT election_code, section_id, 'turnout_jump', round(share, 6), round(before, 6) FROM pairs
         WHERE before IS NOT NULL AND share - before >= 0.3'''),
-    # a party's share of the paper votes differs by 25 points or more from its share of the machine votes
+    # a party's share of the paper votes differs by 50 points or more from its share of the machine votes (25 points
+    # would mark a quarter of all sections in 2023: paper and machine voters differ as groups)
     ('paper_machine', '''SELECT s.election_code, s.section_id, 'paper_machine', round(x.gap, 6), NULL::numeric
         FROM izbori.section s CROSS JOIN LATERAL (
           SELECT max(abs((e.value->>1)::numeric / nullif(s.paper_votes, 0) - (e.value->>2)::numeric / nullif(s.machine_votes, 0))) AS gap
           FROM jsonb_each(s.votes) e) x
-        WHERE s.paper_votes >= 50 AND s.machine_votes >= 50 AND x.gap >= 0.25'''),
+        WHERE s.paper_votes >= 50 AND s.machine_votes >= 50 AND x.gap >= 0.5'''),
     # the protocol's own count of valid votes differs from the sum of the parties, or a row does not add up
     ('protocol', '''SELECT s.election_code, s.section_id, 'protocol',
           greatest(abs(coalesce(p.valid_paper, s.paper_votes) - s.paper_votes),
