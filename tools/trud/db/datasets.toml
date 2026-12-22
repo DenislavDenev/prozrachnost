@@ -1,0 +1,66 @@
+# The datasets and sources of Труд и пенсии. pipeline.sync_registry() loads this at `migrate`.
+# Whether a dataset may be distributed is decided only in tools/danni/db/licences.toml.
+
+[[dataset]]
+dataset = "trud.az"
+title_bg = "Регистрирана безработица по области и месеци"
+description_bg = "Приложение №1 на месечната информация: регистрирани, постъпили на работа, младежи, продължително безработни, свободни места и равнище."
+source_org = "Агенция по заетостта"
+source_url = "https://www.az.government.bg/stats/2/"
+channel = "file"
+licence = "не е посочен свободен лиценз; статистиката е обществена информация"
+licence_url = "https://www.az.government.bg/pages/yuridicheska-informatsiya"
+cadence = "месечно, около 20-о число"
+tables = ["pub_trud.unemployment", "trud.unemployment", "trud_src.az_row"]
+
+[[dataset]]
+dataset = "trud.noi"
+title_bg = "Пенсии и обезщетения по териториални поделения на НОИ"
+description_bg = "Средномесечен брой пенсии и пенсионери и брой лица с обезщетения за безработица, майчинство и временна неработоспособност, по години."
+source_org = "Национален осигурителен институт"
+source_url = "https://data.egov.bg/"
+channel = "api"
+licence = "CC0 (data.egov.bg, условия 1)"
+licence_url = "https://data.egov.bg/"
+cadence = "веднъж годишно"
+tables = ["pub_trud.noi", "trud.noi", "trud_src.noi_row", "pub_trud.source_state", "pub_trud.source_problem"]
+
+[[dataset]]
+dataset = "trud.wages"
+title_bg = "Средна годишна заплата по статистически райони и области"
+description_bg = "Средна годишна брутна заплата на наетите по трудово и служебно правоотношение, в евро."
+source_org = "Национален статистически институт"
+source_url = "https://www.nsi.bg/statistical-data/173/559"
+channel = "file"
+licence = "Лиценз на НСИ, версия 2.0: ползване с посочен източник; без производни и сборни произведения"
+licence_url = "https://www.nsi.bg/pages/licenz-za-izpolzvaneto-na-statisticheskata-informaciya-proizvejdana-i-razprostranyavana-ot-nacionalniya-statisticheski-institut-485"
+cadence = "веднъж годишно"
+tables = ["pub_trud.wage", "trud.wage", "trud_src.wage_row"]
+
+[[source]]
+source = "az"
+title_bg = "Агенция по заетостта, месечни приложения"
+url = "https://www.az.government.bg/stats/2/"
+channel = "file"
+dataset = "trud.az"
+cadence = "всеки ден"
+stale_after = "3 days"
+
+[[source]]
+source = "noi"
+title_bg = "НОИ, набори в data.egov.bg (архивът на Наблюдател)"
+url = "https://data.egov.bg/"
+channel = "api"
+dataset = "trud.noi"
+cadence = "всеки ден"
+stale_after = "3 days"
+
+[[source]]
+source = "wages"
+title_bg = "НСИ, средна годишна заплата по области"
+url = "https://www.nsi.bg/sites/default/files/files/data/timeseries/Labour_2.2.2_EUR.xlsx"
+channel = "file"
+dataset = "trud.wages"
+cadence = "веднъж седмично"
+stale_after = "20 days"
+hold_alert_after = "8 days"

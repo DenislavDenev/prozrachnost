@@ -1,0 +1,38 @@
+# The quality rules of Труд и пенсии. Each query returns one row: expected, actual. They run after every step.
+# The sums inside one file (oblasts to the country, offices to „Общо") are also checked by the parsers, which refuse it.
+
+[[check]]
+name = "az_months_complete"
+title_bg = "Всеки месец има страната и 28 области (непълни месеци)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM (SELECT month FROM trud.unemployment WHERE superseded_at IS NULL GROUP BY month HAVING count(*) <> 29) x"
+
+[[check]]
+name = "az_sums"
+title_bg = "Регистрираните по области дават реда на страната (месеци с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM (SELECT month FROM trud.unemployment WHERE superseded_at IS NULL GROUP BY month HAVING sum(registered) FILTER (WHERE place <> 'BG') IS DISTINCT FROM max(registered) FILTER (WHERE place = 'BG')) x"
+
+[[check]]
+name = "noi_totals"
+title_bg = "Редовете на НОИ дават „Общо“ (години с разлика извън означените)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM (SELECT dataset, year FROM trud.noi WHERE superseded_at IS NULL GROUP BY dataset, year HAVING max(value) FILTER (WHERE tp_no = 0) IS DISTINCT FROM sum(value) FILTER (WHERE tp_no > 0) - CASE WHEN bool_or(excludes_foreign) THEN COALESCE(max(value) FILTER (WHERE tp_no = 30), 0) ELSE 0 END) x"
+
+[[check]]
+name = "published_unemployment"
+title_bg = "Публикуваните редове за безработицата са действащите"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(registered), 0) FROM trud.unemployment WHERE superseded_at IS NULL), (SELECT COALESCE(sum(registered), 0) FROM pub_trud.unemployment)"
+
+[[check]]
+name = "published_noi"
+title_bg = "Публикуваните редове на НОИ са действащите"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(value), 0) FROM trud.noi WHERE superseded_at IS NULL), (SELECT COALESCE(sum(value), 0) FROM pub_trud.noi)"
+
+[[check]]
+name = "published_wages"
+title_bg = "Публикуваните заплати са действащите"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(wage_eur), 0) FROM trud.wage WHERE superseded_at IS NULL), (SELECT COALESCE(sum(wage_eur), 0) FROM pub_trud.wage)"
