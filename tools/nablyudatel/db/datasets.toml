@@ -1,6 +1,7 @@
-# The sources of the archive. pipeline.sync_registry() loads this at `migrate`. Every name that the archive writes in
+# The datasets and sources of Наблюдател. pipeline.sync_registry() loads this at `migrate`. The sources of the archive: Every name that the archive writes in
 # index.jsonl is a source here: a line of a source missing here cannot be registered (ops.fetch points to ops.source).
-# The archive is not shown or distributed, so it has no datasets. stale_after stays empty: the archive loads nothing
+# The archive is not shown or distributed, so it has no datasets; the two datasets below are the catalogue of the portal
+# and the freshness of our own tools. stale_after stays empty: the archive loads nothing
 # into a landing zone, and its freshness is read from ops.run (archive/run.py, the same rule as before).
 
 [[source]]
@@ -72,3 +73,46 @@ title_bg = "Народно събрание, съставът и групите"
 url = "https://www.parliament.bg/api/v1/coll-list-ns/bg"
 channel = "api"
 cadence = "всеки ден в 02:10 UTC"
+
+# ---------------------------------------------------------------- the catalogue and the pages
+
+[[dataset]]
+dataset = "nablyudatel.catalog"
+title_bg = "Каталогът на data.egov.bg: набори, организации, ресурси и промените им"
+description_bg = "Метаданните от listOrganisations и listDatasets, без имена и имейли на автори, и историята им, натрупана от Наблюдател."
+source_org = "Министерство на електронното управление (портал за отворени данни)"
+source_url = "https://data.egov.bg/"
+channel = "api"
+licence = "не е посочен за метаданните на каталога (всеки набор носи свой)"
+cadence = "всеки ден в 22:30 UTC"
+tables = ["pub_nablyudatel.sweep", "pub_nablyudatel.org", "pub_nablyudatel.dataset", "pub_nablyudatel.resource", "pub_nablyudatel.event", "nablyudatel.sweep", "nablyudatel.org", "nablyudatel.dataset", "nablyudatel.resource", "nablyudatel.event", "nablyudatel.used", "nablyudatel.copy", "nablyudatel_src.portal_dataset", "nablyudatel_src.portal_resource"]
+
+[[dataset]]
+dataset = "nablyudatel.tools"
+title_bg = "Свежестта на източниците на инструментите на Прозрачност"
+description_bg = "Какво казва всеки инструмент в /sources.json за своите източници."
+source_org = "Прозрачност"
+source_url = "https://prozrachnost.denev.work/"
+channel = "api"
+licence = "CC BY 4.0"
+cadence = "всеки час"
+tables = ["pub_nablyudatel.tool_source", "nablyudatel.tool_source"]
+
+[[source]]
+source = "catalog"
+title_bg = "data.egov.bg, каталогът на всички набори"
+url = "https://data.egov.bg/api/listDatasets"
+channel = "api"
+dataset = "nablyudatel.catalog"
+cadence = "всеки ден в 22:30 UTC"
+stale_after = "2 days"
+
+[[source]]
+source = "tools"
+title_bg = "/sources.json на инструментите"
+url = "https://prozrachnost.denev.work/tools.json"
+channel = "api"
+dataset = "nablyudatel.tools"
+cadence = "всеки час"
+stale_after = "6 hours"
+
