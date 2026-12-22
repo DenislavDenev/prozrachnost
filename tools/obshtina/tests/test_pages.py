@@ -121,5 +121,6 @@ def test_pages_read_only_the_serving_layer():
 def test_the_queries_of_the_contract_read_only_serving_layers():
     import re
     for ind in INDICATORS:
-        for schema in re.findall(r'(?:FROM|JOIN)\s+([a-z_]+)\.', ind['sql']):
+        text = re.sub(r'extract\(\w+ FROM [\w.]+\)', '', ind['sql'])
+        for schema in re.findall(r'(?:FROM|JOIN)\s+([a-z_]+)\.', text):
             assert schema == 'pub' or schema.startswith('pub_'), (ind['code'], schema)

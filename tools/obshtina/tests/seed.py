@@ -30,7 +30,9 @@ def byudzhet(c):
         ('2025-12-31', 'debt', VARNA, 'debt', 195583, 'BGN', 'BGN', 195583),
         ('2026-03-31', 'debt', VARNA, 'debt', 250000, 'EUR', 'EUR', 250000),
         ('2025-12-31', 'debt', BURGAS, 'debt', None, 'BGN', 'BGN', None),
-        ('2025-12-31', 'indicators', VARNA, 'overdue', 0, 'BGN', 'BGN', 0))
+        ('2025-12-31', 'indicators', VARNA, 'overdue', 0, 'BGN', 'BGN', 0),
+        ('2025-12-31', 'indicators', VARNA, 'liabilities', 100, 'BGN', 'BGN', 100),
+        ('2025-12-31', 'indicators', VARNA, 'commitments', 200, 'BGN', 'BGN', 200))
 
 
 def tender(c):
@@ -76,6 +78,7 @@ def obrazovanie(c):
             (year, 's1', VARNA), (year, 's2', VARNA))
         run(c, "INSERT INTO pub_obrazovanie.exam_result VALUES (%s, %s, 'БЕЛ', %s, %s, 'точки')",
             (year, 's1', 10, 40), (year, 's2', 30, 80))
+        run(c, "INSERT INTO pub_obrazovanie.exam_result VALUES (%s, %s, 'МАТ', %s, %s, 'точки')", (year, 's1', 10, 40))
     run(c, """INSERT INTO pub_obrazovanie.dzi_publication VALUES ('d', '2024/2025', 'may', 'mandatory', '2025-07-01', NULL,
               'ok', 2, 1, 0, 1, 1, '{}', 0, 0, 0)""", ())
     run(c, """INSERT INTO pub_obrazovanie.dzi_result VALUES ('d', 1, 'БЕЛ', 's1', 'У', 'Варна', 'Варна', 'Варна', 20, 4.5,

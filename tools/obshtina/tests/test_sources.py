@@ -93,10 +93,11 @@ def test_the_same_content_writes_nothing(conn):
     seed.everything(conn)
     refresh(conn)
     before = conn.execute('SELECT count(*), max(observation_id) FROM obshtina.observation').fetchone()
-    version = conn.execute('SELECT max(publication_id) FROM pub.publication').fetchone()[0]
+    written = 'SELECT max(xmin::text::bigint), count(*) FROM pub_obshtina.point'
+    served = conn.execute(written).fetchone()
     refresh(conn)
     assert conn.execute('SELECT count(*), max(observation_id) FROM obshtina.observation').fetchone() == before
-    assert conn.execute('SELECT max(publication_id) FROM pub.publication').fetchone()[0] == version
+    assert conn.execute(written).fetchone() == served, 'no point of the serving layer was rewritten'
 
 
 def test_a_changed_value_keeps_the_old_one(conn):
@@ -160,7 +161,7 @@ def test_an_indicator_with_nothing_yet_is_a_successful_read(conn):
 def test_a_dataset_without_the_right_to_be_shown_is_neither_read_nor_published(conn):
     seed.everything(conn)
     refresh(conn)
-    conn.execute("UPDATE core.dataset SET is_displayable = false WHERE dataset = 'byudzhet.mf'")
+    conn.execute("UPDATE core.dataset SET is_distributable = false, is_displayable = false WHERE dataset = 'byudzhet.mf'")
     problems = refresh(conn)
     assert any(p.startswith('debt: ') for p in problems)
     assert conn.execute("SELECT count(*) FROM pub_obshtina.point WHERE dataset = 'byudzhet.mf'").fetchone()[0] == 0

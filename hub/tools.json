@@ -125,7 +125,7 @@
      "unknowns": "Имотният регистър няма площ на имота и не казва валутата на стойността, затова показваме само брой, без цени."},
     {"slug": "ikonomika", "no": 23, "name": "Икономика", "group": "pazari", "status": "new", "url_env": "IKONOMIKA_URL", "url_default": "https://ikonomika.denev.work", "visual": "line",
      "line": "Инфлацията по групи, растежът по области, заплатите, дългът и курсовете, до България срещу ЕС.", "cta": "Отвори инструмента"},
-    {"slug": "obshtina", "no": 24, "name": "Моята община", "group": "obshti", "status": "soon", "visual": "choropleth",
+    {"slug": "obshtina", "no": 24, "name": "Моята община", "group": "obshti", "status": "new", "url_env": "OBSHTINA_URL", "url_default": "https://obshtina.denev.work", "visual": "choropleth", "cta": "Отвори инструмента",
      "line": "Всичко за една община на едно място.",
      "questions": ["Какво казват всички инструменти за една община?", "Как се сравнява тя с областта и страната?", "Как се сравняват две общини една до друга?"],
      "sources": [{"name": "Инструментите на Прозрачност", "url": "/#instrumenti"}]},
