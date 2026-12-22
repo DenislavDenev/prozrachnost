@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_m.html" import tools, help %}
+{% block title %}Сделки{% endblock %}
+{% block main %}
+<h1>Вписани актове</h1>
+<p class="lede">Брой актове по месец на вписване. Един акт се брои веднъж, колкото и имота да има.{% if oblast and not code %} При избрана област акт с имоти в две нейни общини се брои във всяка.{% endif %}</p>
+<form class="ctl" method="get" action="/sdelki">
+  <label>Област <select name="o" onchange="this.form.ob.value='';this.form.submit()"><option value="">Всички</option>{% for name, c in oblasts %}<option value="{{ c }}" {{ 'selected' if c == oblast }}>{{ name }}</option>{% endfor %}</select></label>
+  <label>Община <select name="ob" onchange="this.form.submit()"><option value="">Всички</option>{% for p in places %}<option value="{{ p.code }}" {{ 'selected' if p.code == code }}>{{ p.name }}</option>{% endfor %}</select></label>
+  <label>Вид имот {{ help('vid') }} <select name="v" onchange="this.form.submit()"><option value="">Всички</option>{% for k, x in labels.KINDS.items() %}<option value="{{ k }}" {{ 'selected' if k == kind }}>{{ x[0] }}</option>{% endfor %}</select></label>
+  <noscript><button type="submit">Покажи</button></noscript>
+</form>
+<section class="p">{{ tools('По месеци', 'months') }}<div class="scroll tall"><table id="months" class="sortable"><thead><tr><th>Месец</th>{% for k, g in labels.GROUPS.items() %}<th class="n">{{ g[0] }}</th>{% endfor %}<th class="n">Всички актове</th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-v="{{ r.month.isoformat() }}">{{ r.month|month }}</td>{% for k in labels.GROUPS %}<td class="n">{{ r[k]|num }}</td>{% endfor %}<td class="n">{{ r.total|num }}</td></tr>{% else %}<tr><td colspan="6">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">Агенция по вписванията · <a href="/sdelki.csv{{ '?' ~ query if query }}">CSV</a></div></section>
+{% if t %}<section class="p"><div class="tools"><h2>Всички видове актове в страната</h2><input type="search" data-filter="acts" aria-label="Търси вид акт" placeholder="Търси"></div>
+<form class="ctl" method="get" action="/sdelki"><label>Месец <select name="t" onchange="this.form.submit()">{% for p in periods %}<option value="{{ p }}" {{ 'selected' if p == t }}>{{ p }}</option>{% endfor %}</select></label><noscript><button type="submit">Покажи</button></noscript></form>
+<div class="scroll tall"><table id="acts" class="sortable"><thead><tr><th>Вид акт</th><th class="n">Брой</th></tr></thead><tbody>
+{% for a in acts %}<tr><td>{{ a.act_name }}</td><td class="n">{{ a.n|num }}</td></tr>{% endfor %}</tbody></table></div><div class="src">Агенция по вписванията · <a href="/aktove.csv?t={{ t }}">CSV</a></div></section>{% endif %}
+{% endblock %}

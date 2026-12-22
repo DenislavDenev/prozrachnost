@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Карта{% endblock %}
+{% block main %}
+<h1 id="k-title">{{ d.title }} по {{ d.plural | lower }}</h1>
+<p class="lede" id="k-lede">{{ d.lede }}</p>
+<div class="ctl" id="k-ctl">
+  <div class="tabs" role="group" aria-label="Ниво" id="k-level">{% for k, name in d.levels %}<a href="/karta?m={{ d.m }}&l={{ k }}" data-l="{{ k }}" {% if k == d.l %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</div>
+  <div class="tabs" role="group" aria-label="Вид акт" id="k-measure">{% for k, name in d.measures %}<a href="/karta?m={{ k }}&l={{ d.l }}" data-m="{{ k }}" {% if k == d.m %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</div>
+  <label>Месец <select id="k-year">{% for k, name in d.years %}<option value="{{ k }}" {{ 'selected' if k == d.y }}>{{ name }}</option>{% endfor %}</select></label>
+</div>
+<div class="grid">
+  <section class="p s8 stick" id="k-map"><h2 id="k-h2">{{ d.title }}{% if d.when %}, {{ d.when }}{% endif %}</h2><div class="sub" id="k-unit">{{ d.unit }}</div>
+    <div class="mapbox">
+      <svg id="k-svg" role="img" aria-label="Карта на България"><g class="world"></g><g class="layers"></g><g class="borders"></g><g class="top"></g></svg>
+      <div class="zoom" role="group" aria-label="Мащаб"><button type="button" data-z="in" aria-label="Приближи">+</button><button type="button" data-z="out" aria-label="Отдалечи">−</button><button type="button" data-z="home" aria-label="Цялата карта">⌂</button></div>
+      <div class="tip" id="k-tip" hidden></div>
+      <noscript><p>Картата има нужда от JavaScript; данните са в <a class="l" href="{{ d.csv }}">CSV</a>.</p></noscript>
+    </div>
+    <div class="src">© EuroGeographics за административните граници · <a id="k-ds" href="{{ d.url }}">{{ d.dataset }}</a> · <a id="k-csv" href="{{ d.csv }}">CSV</a></div></section>
+  <section class="p s4 fill places"><div class="tools"><h2 id="k-plural">{{ d.plural }}</h2>
+    <input type="search" placeholder="Търси" aria-label="Търси място" data-filter="k-list"></div>
+    <div class="box"><div class="scroll" id="k-box" tabindex="0" aria-label="Списък на местата">
+    <table class="sortable" id="k-list"><thead><tr><th id="k-h-name">{{ d.single }}</th><th class="n">Актове</th><th class="n">Място</th></tr></thead><tbody></tbody></table>
+    </div></div></section>
+</div>
+<script id="k-data" type="application/json">{{ d | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="/static/karta.js?v={{ v }}"></script>{% endblock %}
