@@ -238,7 +238,7 @@ def deeds(request: Request, o: str | None = None, ob: str | None = None, v: str 
     query = urlencode({k: x for k, x in [('o', oblast), ('ob', code), ('v', v)] if x})
     acts = queries.act_table(c, dt.date.fromisoformat(t + '-01')) if t else []
     return render(request, c, 'sdelki.html', 'Сделки', rows=series_of(c, bit, oblast, code)[::-1], oblasts=oblasts,
-                  places=places, oblast=oblast, code=code, v=v, t=t, periods=periods, acts=acts, query=query)
+                  places=places, oblast=oblast, code=code, kind=v, t=t, periods=periods, acts=acts, query=query)
 
 
 @app.get('/sdelki.csv')

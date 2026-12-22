@@ -6,7 +6,7 @@
 <form class="ctl" method="get" action="/sdelki">
   <label>Област <select name="o" onchange="this.form.ob.value='';this.form.submit()"><option value="">Всички</option>{% for name, c in oblasts %}<option value="{{ c }}" {{ 'selected' if c == oblast }}>{{ name }}</option>{% endfor %}</select></label>
   <label>Община <select name="ob" onchange="this.form.submit()"><option value="">Всички</option>{% for p in places %}<option value="{{ p.code }}" {{ 'selected' if p.code == code }}>{{ p.name }}</option>{% endfor %}</select></label>
-  <label>Вид имот {{ help('vid') }} <select name="v" onchange="this.form.submit()"><option value="">Всички</option>{% for k, x in labels.KINDS.items() %}<option value="{{ k }}" {{ 'selected' if k == v }}>{{ x[0] }}</option>{% endfor %}</select></label>
+  <label>Вид имот {{ help('vid') }} <select name="v" onchange="this.form.submit()"><option value="">Всички</option>{% for k, x in labels.KINDS.items() %}<option value="{{ k }}" {{ 'selected' if k == kind }}>{{ x[0] }}</option>{% endfor %}</select></label>
   <noscript><button type="submit">Покажи</button></noscript>
 </form>
 <section class="p">{{ tools('По месеци', 'months') }}<div class="scroll tall"><table id="months" class="sortable"><thead><tr><th>Месец</th>{% for k, g in labels.GROUPS.items() %}<th class="n">{{ g[0] }}</th>{% endfor %}<th class="n">Всички актове</th></tr></thead><tbody>

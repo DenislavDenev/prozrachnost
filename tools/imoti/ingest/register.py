@@ -213,8 +213,8 @@ def parse(path, month, offices_, acts, municipalities):
     if stat['in_month'] * 2 < stat['documents'] or not stat['documents']:
         raise ShapeError(f'екстрактът за {month:%m.%Y} има {stat["in_month"]} от {stat["documents"]} документа за месеца')
     rows = {'stat': dict(stat)}
-    rows.update({f'a|{a}|{k}': n for (a, k), n in national.items()})
-    rows.update({f'm|{c}|{a}|{k}': n for (c, a, k), n in places.items()})
+    rows.update({f'a|{a}|{k}': {'n': n} for (a, k), n in national.items()})
+    rows.update({f'm|{c}|{a}|{k}': {'n': n} for (c, a, k), n in places.items()})
     return rows
 
 

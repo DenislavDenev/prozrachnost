@@ -37,7 +37,7 @@ def changed(edit):
 
 
 def total(rows, prefix):
-    return sum(n for k, n in rows.items() if k.startswith(prefix))
+    return sum(row['n'] for k, row in rows.items() if k.startswith(prefix))
 
 
 def test_every_document_goes_to_exactly_one_output(tmp_path):

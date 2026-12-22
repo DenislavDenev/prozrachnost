@@ -30,11 +30,11 @@ def write_month(month, resource, now=None):
                      (load_id, month, resource, stat['documents'], stat['in_month'], stat['other_month'], stat['no_date'],
                       stat['multi_municipality'], stat['no_municipality'], stat['unmatched_municipality'], stat['identical']))
         counts = []
-        for key, n in rows.items():
+        for key, row in rows.items():
             if key == 'stat':
                 continue
             parts = key.split('|')
-            counts.append((load_id, parts[0], parts[1] if parts[0] == 'm' else '', parts[-2], int(parts[-1]), n))
+            counts.append((load_id, parts[0], parts[1] if parts[0] == 'm' else '', parts[-2], int(parts[-1]), row['n']))
         with conn.cursor() as cur:
             cur.executemany('''INSERT INTO imoti_src.act_count (load_id, scope, municipality_code, act_type_id, kinds, n)
                 VALUES (%s,%s,%s,%s,%s,%s)''', counts)
@@ -60,7 +60,7 @@ def read_month(conn, load_id):
     out = {'stat': stat}
     for scope, code, act, kinds, n in conn.execute(
             'SELECT scope, municipality_code, act_type_id, kinds, n FROM imoti_src.act_count WHERE load_id = %s', (load_id,)):
-        out[f'a|{act}|{kinds}' if scope == 'a' else f'm|{code}|{act}|{kinds}'] = n
+        out[f'a|{act}|{kinds}' if scope == 'a' else f'm|{code}|{act}|{kinds}'] = {'n': n}
     return out
 
 
