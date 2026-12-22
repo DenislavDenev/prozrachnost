@@ -118,6 +118,14 @@ def test_declared_false_is_nothing_to_declare_and_stays_apart_from_no_data():
     assert rows['t:1']['declared'] is True and len(items(rows, '1')) == 9
 
 
+def test_the_rows_of_a_table_declared_empty_are_not_read():
+    raw = (FIX / 'full-2026.xml').read_text(encoding='utf-8-sig')
+    raw = raw.replace('Description="Право на собственост и ограничени вещни права" Declared="True"',
+                      'Description="Право на собственост и ограничени вещни права" Declared="False"')
+    rows = declaration.parse(raw.encode(), PLACES)
+    assert rows['t:1']['declared'] is False and not items(rows, '1')
+
+
 def test_tables_not_filled_for_an_entry_declaration_are_marked():
     rows = read('entry-2026')
     assert rows['t:12']['disabled'] is True and not items(rows, '12')
