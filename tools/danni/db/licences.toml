@@ -337,3 +337,15 @@ dataset = "transport.gtfs"
 checked_on = 2026-12-22
 distribute = true
 note = "urbandata.sofia.bg, datasets gtfs-static and gtfs-trip-updates of Столична община: CC BY-SA (licence_id cc-by-sa, read from package_show). The derived tables and CSV carry the attribution and the same licence."
+
+[[licence]]
+dataset = "nablyudatel.catalog"
+checked_on = 2026-12-22
+display = true
+note = "metadata of the open data portal (names, dates, versions of data sets), no licence stated for the metadata: shown with a link to the source, not handed out; names and e-mails of authors are not kept"
+
+[[licence]]
+dataset = "nablyudatel.tools"
+checked_on = 2026-12-22
+distribute = true
+note = "our own tools' freshness, CC BY 4.0"

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% import "_m.html" as m %}
+{% block title %}Изчезващи{% endblock %}
+{% block main %}
+<h1>Изчезващи</h1>
+<p class="lede"><b>{{ datasets|length|num }} набора</b> са изчезнали и <b>{{ events|length|num }} ресурса</b> са махнати, откакто наблюдаваме.{{ m.help('gone') }}</p>
+<p class="asof">Копие на съдържанието пазим само за наборите, които инструментите на Прозрачност ползват. Копията не се раздават оттук.</p>
+<div class="grid">
+<section class="p s12">{{ m.tools('Изчезнали набори', 'datasets') }}{{ m.datasets(datasets, 'datasets') }}<div class="src"><a href="/izchezvashti.csv">CSV</a></div></section>
+<section class="p s12">{{ m.tools('Махнати ресурси', 'events') }}{{ m.events(events, 'events', 'Няма махнати ресурси.') }}<div class="src"><a href="/resursi-izcheznali.csv">CSV</a></div></section>
+</div>
+{% endblock %}
