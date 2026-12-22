@@ -331,3 +331,21 @@ dataset = "sreda.air"
 checked_on = 2026-12-22
 distribute = true
 note = "data.egov.bg, terms of use 1 (CC0) or 2 (CC BY) on each of the data sets of ИАОС (organisation 76), read from the portal"
+
+[[licence]]
+dataset = "zdrave.bmp"
+checked_on = 2026-12-22
+display = true
+note = "nhif.bg terms of use: all rights reserved, pages may be downloaded and printed; no open licence: shown with a link to the file, not handed out"
+
+[[licence]]
+dataset = "zdrave.sebra"
+checked_on = 2026-12-22
+display = true
+note = "nhif.bg terms of use: all rights reserved, pages may be downloaded and printed; no open licence: shown with a link to the file, not handed out"
+
+[[licence]]
+dataset = "zdrave.pls"
+checked_on = 2026-12-22
+display = true
+note = "nhif.bg terms of use: all rights reserved, pages may be downloaded and printed; no open licence: shown with a link to the file, not handed out"

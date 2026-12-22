@@ -692,3 +692,24 @@ kind = "public-office"
 shown_as = "full"
 decided_on = 2026-12-08
 basis = "Показва се само в изричната роля на същия източников ред."
+
+[[person]]
+column = "zdrave_src.pls_row.holder"
+kind = "not-a-person"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "Притежателят на разрешение за употреба на лекарство в списъка на НЗОК е дружество."
+
+[[person]]
+column = "zdrave.pls_product.holder"
+kind = "not-a-person"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "Притежателят на разрешение за употреба на лекарство в списъка на НЗОК е дружество."
+
+[[person]]
+column = "pub_zdrave.pls_change.holder"
+kind = "not-a-person"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "Притежателят на разрешение за употреба на лекарство в списъка на НЗОК е дружество."
