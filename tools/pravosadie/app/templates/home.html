@@ -8,7 +8,7 @@
 <p>Бърз съд не значи по-добър съд: видът и трудността на делата са различни. Сравнявайте съдилища от един вид.</p></details>
 {% if facts %}
 <div class="grid">
-<section class="p s12"><h2>Дела по години</h2><p class="sub">всички съдилища · брой дела · последната публикация за всяка година</p>
+<section class="p s12"><h2>Дела по години</h2><p class="sub">всички съдилища · брой дела · последната публикация за всяка година · постъпилите дела са в отчетите за 2016 г. и след това</p>
 {{ chips('cases', 'i', [('received', 'Постъпили дела'), ('finished', 'Свършени дела'), ('pending_end', 'Висящи в края на годината'), ('for_review', 'Дела за разглеждане')]) }}
 <div id="cases" class="chart" data-src="/api/series.json?k=national&i=received,finished" data-type="bar" data-digits="0"></div><div class="src">ВСС · <a href="{{ labels.SOURCES.vss[1] }}">сравнителни отчети</a> · <a href="/api/series.json?k=national">JSON</a></div></section>
 <section class="p s12"><h2>Свършени в срок до 3 месеца {{ help('share_3m') }}</h2><p class="sub">процент от свършените дела, по вид съдилища</p>
