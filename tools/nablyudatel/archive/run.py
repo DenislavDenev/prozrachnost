@@ -105,8 +105,10 @@ def check_freshness(conn, store, at=None):
         problems.append(f"register: {c['missing']} lines of the index not in ops.fetch, {c['extra']} fetches not in the index, "
                         f"{c['size_differs']} with another size")
     problems += [f"{title}: expected {e}, got {a}" for title, e, a in conn.execute(
-        "SELECT title_bg, expected, actual FROM ops.check_latest WHERE tool = %s AND gating AND ok = false ORDER BY name",
-        (register.TOOL,))]
+        "SELECT title_bg, expected, actual FROM ops.check_latest WHERE tool = %s AND gating AND ok = false "
+        "AND name = ANY(%s) ORDER BY name",
+        # the rules of the archive; those of the catalogue are reported by its own steps (ingest.run)
+        (register.TOOL, ["index_in_register", "register_in_index", "state_in_register", "freshness_same"]))]
     return problems
 
 
