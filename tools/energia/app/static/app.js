@@ -53,7 +53,7 @@ async function drawChart(el) {
     },
     xAxis: { type: 'category', data: times, boundaryGap: bar, axisLine: { lineStyle: { color: '#e1e4e8' } }, axisTick: { show: false },
       axisLabel: { color: '#69707a', ...axis(times) } },
-    yAxis: { type: 'value', minInterval: d === 0 ? 1 : 0, scale: !bar, splitLine: { lineStyle: { color: '#eceef1' } },
+    yAxis: { type: 'value', max: el.dataset.max ? +el.dataset.max : undefined, minInterval: d === 0 ? 1 : 0, scale: !bar, splitLine: { lineStyle: { color: '#eceef1' } },
       axisLabel: { color: '#69707a', formatter: (v) => num(v, Math.min(3, (String(v).split('.')[1] || '').length)) } },
     dataZoom: day ? [] : [{ type: 'slider', start, bottom: 8, height: 22, borderColor: '#e1e4e8', fillerColor: 'rgba(11,122,94,.08)',
       handleStyle: { color: '#0b7a5e' }, labelFormatter: (i) => period(times[i] || '') }],   // only the slider: an "inside" zoom takes the wheel and the finger from the page
