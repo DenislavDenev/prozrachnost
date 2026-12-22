@@ -12,7 +12,7 @@ SOURCES = 'tests/test_sources.py::'
 STORE = 'tests/test_store.py::'
 CASES = [
     ('spaced-thousands-lost', 'ingest/vss.py', "text = cell.replace('\\xa0', '').replace(' ', '')", "text = cell.split(' ')[0]",
-     STORE + 'test_the_published_figures_are_the_ones_of_the_file'),
+     STORE + 'test_a_corrected_figure_supersedes_the_old_one_and_is_logged'),
     ('cut-off-file-read', 'ingest/vss.py', "if not raw.endswith((b'\\n', b'\\r')):", 'if False:',
      STORE + 'test_a_broken_file_is_listed_and_the_figures_stay'),
     ('one-bad-file-stops-all', 'ingest/run.py', "store.list_file(conn, year, n, url, now, error=str(e)[:500])", 'raise',
