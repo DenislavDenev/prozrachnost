@@ -44,8 +44,11 @@ CREATE INDEX project_id_idx ON pub_evrofondove.project (project_id);
 CREATE TABLE pub_evrofondove.project_place (
   programme_id      bigint NOT NULL,
   project_id        text NOT NULL,
-  municipality_code text NOT NULL,
-  CONSTRAINT project_place_pk PRIMARY KEY (programme_id, project_id, municipality_code),
+  n                 integer NOT NULL,
+  oblast_code       text NOT NULL,
+  municipality_code text,
+  CONSTRAINT project_place_pk PRIMARY KEY (programme_id, project_id, n),
+  CONSTRAINT project_place_oblast_fk FOREIGN KEY (oblast_code) REFERENCES pub.oblast (oblast_code) DEFERRABLE INITIALLY DEFERRED,
   CONSTRAINT project_place_municipality_fk FOREIGN KEY (municipality_code) REFERENCES pub.municipality (municipality_code) DEFERRABLE INITIALLY DEFERRED
 );
 CREATE INDEX project_place_municipality_idx ON pub_evrofondove.project_place (municipality_code);
@@ -128,7 +131,7 @@ CREATE TABLE pub_evrofondove.source_problem (
 
 COMMENT ON TABLE pub_evrofondove.programme IS 'Програмите с прочетени проекти и собствените общи редове на ИСУН.';
 COMMENT ON TABLE pub_evrofondove.project IS 'Проектите: стойност и реално изплатено в евро.';
-COMMENT ON TABLE pub_evrofondove.project_place IS 'Общините на изпълнение на проект.';
+COMMENT ON TABLE pub_evrofondove.project_place IS 'Областите и общините на изпълнение на проект.';
 COMMENT ON TABLE pub_evrofondove.partner IS 'Партньорите по проект.';
 COMMENT ON TABLE pub_evrofondove.contract IS 'Договорите с изпълнители.';
 COMMENT ON TABLE pub_evrofondove.contract_sub IS 'Подизпълнителите по договор.';

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import help with context %}
+{% block title %}{{ roles[role][0] }}{% endblock %}
+{% block main %}
+<h1>{{ roles[role][0] }}</h1>
+<p class="lede">Само организации с валиден ЕИК {{ help('org') }}. Наличието в списъка не е обвинение: то значи само участие в проекти.</p>
+<nav class="tabs" aria-label="Роля">{% for k, r in roles.items() %}<a href="/organizatsii?role={{ k }}" {% if k == role %}aria-current="page"{% endif %}>{{ r[0] }}</a>{% endfor %}</nav>
+<form class="ctl" method="get" action="/organizatsii"><input type="hidden" name="role" value="{{ role }}"><label>Търси <input type="search" name="q" value="{{ q }}" placeholder="име или ЕИК"></label><button type="submit">Покажи</button></form>
+<section class="p"><p class="sub">Първите 200 по {{ 'брой' if not roles[role][3] else 'сума' }}; целият списък е в CSV.</p><div class="scroll"><table id="orgs" class="sortable"><thead><tr><th>Организация</th><th>ЕИК</th><th class="n">Брой {{ roles[role][1] }}</th>{% if roles[role][3] %}<th class="n">Сума, €</th>{% endif %}</tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="l" href="/organizatsii/{{ r.eik }}">{{ r.org_name }}</a></td><td>{{ r.eik }}</td><td class="n">{{ r[roles[role][2]]|num }}</td>{% if roles[role][3] %}<td class="n" data-v="{{ r[roles[role][3]] }}">{{ r[roles[role][3]]|num }}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="4">Няма намерени.</td></tr>{% endfor %}</tbody></table></div><div class="src">ИСУН · <a href="/organizatsii.csv?role={{ role }}&q={{ q|q }}">CSV</a></div></section>
+{% endblock %}
