@@ -1,6 +1,8 @@
 import datetime as dt
 import email.utils
+import ssl
 import time
+import certifi
 import httpx
 from .pipeline import network_wait, route_unavailable
 from .config import USER_AGENT
@@ -8,10 +10,22 @@ from .config import USER_AGENT
 class Failed(RuntimeError):
     pass
 
+class _NoAlpn(ssl.SSLContext):
+    """sgs.justice.bg resets the handshake when the client offers ALPN http/1.1, as httpx always does.
+    Certificates and host names are checked as before; only the optional ALPN extension is left out."""
+
+    def set_alpn_protocols(self, protocols):
+        pass
+
+def tls():
+    context = _NoAlpn(ssl.PROTOCOL_TLS_CLIENT)
+    context.load_verify_locations(certifi.where())
+    return context
+
 class Client:
     def __init__(self, transport=None, pause=1, sleep=time.sleep):
         self.client = httpx.Client(headers={'User-Agent': USER_AGENT}, timeout=90,
-                                  transport=transport, follow_redirects=False)
+                                  transport=transport, follow_redirects=False, verify=tls())
         self.pause, self.sleep, self.last = pause, sleep, 0
 
     def close(self):
