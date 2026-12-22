@@ -10,6 +10,7 @@ The archive of the sources (python -m archive.run) is apart and unchanged. The s
 nablyudatel; the pages read pub_nablyudatel, which changes only by a publication whose rules all hold.
 """
 import argparse
+import gzip
 
 from archive import register, sources
 
@@ -80,8 +81,8 @@ def read_catalog(conn, r, http=None, now=None, archive=None, raw_dir=None):
     except (ShapeError, portal.Refused) as e:
         pipeline.reject(conn, r, "catalog", "catalog", e, now=now)
         return [f"data.egov.bg: {e}"]
-    file = pipeline.save_raw(conn, r, "catalog", "catalog", portal.encode(data), raw_dir or RAW, name="catalog.json",
-                             media_type="application/json", fetched_at=now)
+    file = pipeline.save_raw(conn, r, "catalog", "catalog", gzip.compress(portal.encode(data), mtime=0), raw_dir or RAW,
+                             name="catalog.json.gz", media_type="application/gzip", fetched_at=now)
     problems, copies = [], None
     try:
         copies = archive_copies(archive or ARCHIVE)

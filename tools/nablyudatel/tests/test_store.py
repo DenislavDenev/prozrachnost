@@ -1,6 +1,7 @@
 """The store against the test database: disappearance after two reads, the hold of a large drop, rewrites, the rhythm."""
 import copy
 import datetime as dt
+import gzip
 import json
 
 import pytest
@@ -130,7 +131,7 @@ def test_the_catalogue_is_read_from_the_portal_and_the_raw_file_has_no_personal_
         assert run.read_catalog(conn, r, http=Fake(), now=T0, archive=tmp_path, raw_dir=tmp_path / "raw") == []
         pipeline.publish(conn, r, ROOT)
     path = one(conn, "SELECT f.path FROM ops.load l JOIN ops.raw_file f USING (raw_file_id) WHERE l.tool = 'nablyudatel'")[0]
-    assert "@" not in open(path, encoding="utf-8").read()
+    assert "@" not in gzip.open(path, "rt", encoding="utf-8").read()
     assert one(conn, "SELECT datasets, orgs, total_records FROM pub_nablyudatel.sweep") == (5, 3, 5)
     assert one(conn, "SELECT count(*) FROM pub_nablyudatel.resource WHERE copies = 1")[0] == 1
 
