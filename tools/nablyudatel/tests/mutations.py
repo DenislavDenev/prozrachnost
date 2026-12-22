@@ -20,6 +20,7 @@ MUTATIONS = [
     ("archive/register.py", "            missing += 1", "            pass"),                              # parity blind to a missing line
     ("archive/register.py", "max(finished_at) FILTER (WHERE status = 'failed')", "max(finished_at) FILTER (WHERE false)"),  # failed runs unseen
     ("archive/register.py", "if conn.execute(\"SELECT 1 FROM ops.run", "if False and conn.execute(\"SELECT 1 FROM ops.run"),  # state imported twice
+    ("archive/sources.py", "        except Exception as e:   # one address down", "        except (Bad, Blocked) as e:   # one address down"),
     ("archive/run.py", 'if c["missing"] or c["extra"] or c["size_differs"]:', "if False:"),            # register lag not reported
     ("archive/run.py", "                if r is not None:", "                if False:"),                 # a run's new lines not registered
     ("archive/register.py", "                    if path.stat().st_size != e[\"bytes\"]:", "                    if False:"),   # the move blind to a changed file
