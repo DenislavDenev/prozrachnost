@@ -12,6 +12,7 @@ from .conftest import FIX
 from .test_sources import edited
 
 REAL = functools.lru_cache(maxsize=None)(bmp.parse)
+MARK = b'\n%zdrave-test-variant '   # a PDF comment after the end of the file
 
 
 @pytest.fixture
@@ -20,7 +21,7 @@ def reports(monkeypatch):
     change = {}
 
     def parse(data):
-        content = data.split(b'\n#')[0]
+        content = data.split(MARK)[0]
         parsed = copy.deepcopy(REAL(content))
         if data in change:
             change[data](parsed)
@@ -36,7 +37,7 @@ def one(conn, sql, *args):
 
 def variant(fixture, mark, reports, change):
     """The same file under other bytes, saying something else."""
-    data = (FIX / 'bmp' / f'{fixture}.pdf').read_bytes() + b'\n#' + mark
+    data = (FIX / 'bmp' / f'{fixture}.pdf').read_bytes() + MARK + mark
     reports[data] = change
     return data
 
