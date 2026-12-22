@@ -29,7 +29,7 @@ def ledger(conn, step="replay"):
 def test_every_source_the_archive_writes_is_registered():
     reg = tomllib.loads((register.ROOT / "db" / "datasets.toml").read_text(encoding="utf-8"))
     names = {s["source"] for s in reg["source"]}
-    assert names == (set(sources.SOURCES) - {"urls"}) | set(sources.URLS)
+    assert names - set(register.CATALOGUE) == (set(sources.SOURCES) - {"urls"}) | set(sources.URLS)
 
 
 def test_every_line_is_registered_once_with_its_file(conn, tmp_path):

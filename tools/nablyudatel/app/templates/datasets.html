@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% import "_m.html" as m %}
+{% block title %}Набори: {{ labels.STATUS[status] }}{% endblock %}
+{% block main %}
+<h1>Набори</h1>
+<div class="ctl"><div class="tabs">{% for k, t in labels.STATUS.items() %}<a href="/nabori?s={{ k }}" {% if k == status %}aria-current="page"{% endif %}>{{ t }}</a>{% endfor %}</div></div>
+<p class="lede"><b>{{ datasets|length|num }} набора</b> са в състояние „{{ labels.STATUS[status] }}“.{{ m.help('gone' if status == 'gone' else 'stopped') }}</p>
+<section class="p">{{ m.tools('Списък', 'datasets', 'Търси организация или набор') }}{{ m.datasets(datasets, 'datasets') }}<div class="src"><a href="/nabori.csv?s={{ status }}">CSV</a></div></section>
+{% endblock %}

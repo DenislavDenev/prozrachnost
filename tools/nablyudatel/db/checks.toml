@@ -20,3 +20,36 @@ kind = "parity"
 name = "freshness_same"
 title_bg = "Свежестта от state/ и от ops.run назовава същите източници"
 kind = "parity"
+
+# The rules of the catalogue. Each query returns one row: expected, actual.
+[[check]]
+name = "catalog_matches_portal"
+title_bg = "Прочетените набори са колкото брои порталът"
+kind = "reconcile"
+tolerance = 20
+sql = "SELECT total_records, datasets FROM nablyudatel.sweep WHERE status <> 'held' ORDER BY sweep_id DESC LIMIT 1"
+
+[[check]]
+name = "catalog_current_matches_sweep"
+title_bg = "Наборите, видени в последния обход, са колкото прочетените в него"
+kind = "reconcile"
+sql = "SELECT (SELECT datasets FROM nablyudatel.sweep WHERE status <> 'held' ORDER BY sweep_id DESC LIMIT 1), count(*) FROM nablyudatel.dataset WHERE gone_at IS NULL AND missing_since IS NULL"
+
+[[check]]
+name = "gone_needs_two_reads"
+title_bg = "Никой набор не е обявен за изчезнал без второ четене (набори)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM nablyudatel.dataset WHERE gone_at IS NOT NULL AND (missing_since IS NULL OR gone_at - missing_since < interval '20 hours')"
+
+[[check]]
+name = "published_datasets"
+title_bg = "Публикуваните набори са колкото в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM nablyudatel.dataset WHERE EXISTS (SELECT FROM nablyudatel.sweep WHERE status <> 'held')), (SELECT count(*) FROM pub_nablyudatel.dataset)"
+
+[[check]]
+name = "published_events"
+title_bg = "Публикуваните събития са колкото в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM nablyudatel.event), (SELECT count(*) FROM pub_nablyudatel.event)"
+

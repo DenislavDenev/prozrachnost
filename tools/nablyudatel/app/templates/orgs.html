@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% import "_m.html" as m %}
+{% block title %}Организации{% endblock %}
+{% block main %}
+<h1>Организации</h1>
+<p class="lede">Кой публикува редовно и кой не, по собствения ритъм на всеки набор.{{ m.help('rhythm') }}</p>
+<section class="p">{{ m.tools('Всички организации', 'orgs', 'Търси организация') }}<div class="scroll tall"><table id="orgs" class="sortable"><thead><tr><th>Организация</th><th class="n">Набори</th><th class="n">Обновяват се</th><th class="n">Закъсняват</th><th class="n">Спрели</th><th class="n">Малко история</th><th class="n">Изчезнали</th></tr></thead><tbody>
+{% for o in orgs %}<tr><td><a class="l" href="/organizacii/{{ o.org_id }}">{{ o.name }}</a></td><td class="n">{{ o.datasets|num }}</td><td class="n">{{ o.ok|num }}</td><td class="n">{{ o.late|num }}</td><td class="n">{{ o.stopped|num }}</td><td class="n">{{ o.unknown|num }}</td><td class="n">{{ o.gone|num }}</td></tr>{% else %}<tr><td colspan="7">Каталогът още не е прочетен.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/organizacii.csv">CSV</a></div></section>
+{% endblock %}
