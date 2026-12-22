@@ -174,11 +174,13 @@ def test_a_day_never_read_has_no_sums(conn, archive):
 def test_old_detail_goes_and_the_sums_stay(conn, archive, tmp_path):
     evening(conn, archive, tmp_path)
     whole_day(conn)
+    # a day whose sums are not stored is kept, however old
+    assert store.retain(conn, DAY + dt.timedelta(days=91)) == 0
     store.aggregate(conn, NEXT_DAY)
     assert store.retain(conn, DAY + dt.timedelta(days=90)) == 0
     assert store.retain(conn, DAY + dt.timedelta(days=91)) == 13
     assert day_row(conn)[0] == 13
-    # days whose sums are not stored are kept
+    # the next day is not old yet
     assert conn.execute('SELECT count(*) FROM transport.trip_day WHERE service_date > %s', (DAY,)).fetchone()[0] > 0
 
 
