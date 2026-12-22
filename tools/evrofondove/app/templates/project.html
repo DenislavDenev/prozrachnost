@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_m.html" import help, party, tools with context %}
+{% block title %}{{ p.project_id }}{% endblock %}
+{% block main %}
+<h1>{{ p.name or p.project_id }}</h1>
+<p class="lede">Стойност <b>{{ p.total_eur|money }}</b>, изплатени <b>{{ p.paid_eur|money }}</b>.</p>
+<div class="grid">
+<section class="p s6"><h2>Проектът</h2><table><tbody>
+<tr><th scope="row">Номер</th><td>{{ p.project_id }}</td></tr>
+<tr><th scope="row">Програма</th><td><a class="l" href="/proekti?p={{ p.programme_id }}">{{ programme.name }}</a></td></tr>
+<tr><th scope="row">Бенефициент {{ help('org') }}</th><td>{{ party(p) }}</td></tr>
+<tr><th scope="row">Фонд</th><td>{{ p.fund or 'няма данни' }}</td></tr>
+<tr><th scope="row">Статус</th><td>{{ p.status or 'няма данни' }}</td></tr>
+<tr><th scope="row">Изпълнение</th><td>{{ p.start_date|date }} до {{ p.end_date|date }}{% if p.months is not none %}, {{ p.months }} месеца{% endif %}</td></tr>
+<tr><th scope="row">Място</th><td>{{ p.places or 'няма данни' }}</td></tr>
+<tr><th scope="row">Обща стойност, € {{ help('total') }}</th><td>{{ p.total_eur|num(2) }}</td></tr>
+<tr><th scope="row">Реално изплатени, € {{ help('paid') }}</th><td>{{ p.paid_eur|num(2) }}</td></tr>
+{% if p.partners %}<tr><th scope="row">Партньори</th><td>{% for x in p.partners %}{{ party(x) }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td></tr>{% endif %}
+</tbody></table><div class="src">ИСУН · <a href="{{ source_url }}">отворени данни</a></div></section>
+<section class="p s6"><h2>Описание</h2><p class="desc">{{ p.description or 'Няма описание за показване.' }}</p></section>
+<section class="p s12">{{ tools('Договори с изпълнители', 'contracts', 'Търси') }}<div class="scroll tall"><table id="contracts" class="sortable"><thead><tr><th>Договор {{ help('contract') }}</th><th>Изпълнител</th><th>Подизпълнители</th><th>Подписан</th><th class="n">Сума, €</th></tr></thead><tbody>
+{% for t in p.contracts %}<tr><td>{{ t.contract_id }}{% if t.description %}<details><summary>предмет</summary>{{ t.description }}</details>{% endif %}</td><td>{{ party(t) }}</td><td>{% for s in t.subs %}{{ party(s) }}{% if not loop.last %}, {% endif %}{% endfor %}</td><td data-v="{{ t.signed_on or '' }}">{{ t.signed_on|date }}</td><td class="n" data-v="{{ t.amount_eur }}">{{ t.amount_eur|num }}</td></tr>
+{% else %}<tr><td colspan="5">ИСУН не дава договори с изпълнители по този проект.</td></tr>{% endfor %}</tbody></table></div><div class="src">ИСУН · <a href="/dogovori.csv?proekt={{ p.project_id|q }}">CSV</a></div></section>
+</div>
+{% endblock %}

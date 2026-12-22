@@ -333,6 +333,12 @@ distribute = true
 note = "data.egov.bg, terms of use 1 (CC0) or 2 (CC BY) on each of the data sets of ИАОС (organisation 76), read from the portal"
 
 [[licence]]
+dataset = "evrofondove.isun"
+checked_on = 2026-12-22
+display = true
+note = "public module of ИСУН, © Council of Ministers, no licence stated on the OpenData page: shown with a link to the source, not handed out"
+
+[[licence]]
 dataset = "nablyudatel.catalog"
 checked_on = 2026-12-22
 display = true
