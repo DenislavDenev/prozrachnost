@@ -81,7 +81,9 @@ def test_the_same_answer_again_changes_nothing(conn):
     later = data()
     later['generatedAt'] = '2026-12-23T21:00:00+02:00'
     problems, published, r = step(conn, source(**{'1': body(later)}), now=NOW + dt.timedelta(days=1))
-    assert problems == [] and published.publication_id is None and r.stats['unchanged'] == 2
+    assert problems == [] and r.stats['unchanged'] == 2
+    # only the time of the read moves on; no table of data is published again
+    assert set(published.changes) <= {'pub_evrofondove.programme', 'pub_evrofondove.source_state'}
     assert one(conn, 'SELECT count(*) FROM ops.change_log WHERE tool = %s', TOOL) == changes
     assert one(conn, 'SELECT count(*) FROM evrofondove.project') == (13,)
 
