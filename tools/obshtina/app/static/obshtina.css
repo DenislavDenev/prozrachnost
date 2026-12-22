@@ -14,3 +14,6 @@ th { vertical-align: top; }
 .state-popover p { margin: 10px 0; }
 .state-popover a { color: #0b7a5e; }
 .help-close { float: right; border: 0; background: #fff; color: #0b7a5e; padding: 0; cursor: pointer; }
+.ctl label { min-width: 0; max-width: 100%; }
+select { max-width: 100%; }
+.tools form label { min-width: 0; }

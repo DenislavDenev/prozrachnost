@@ -162,9 +162,12 @@ def test_a_dataset_without_the_right_to_be_shown_is_neither_read_nor_published(c
     seed.everything(conn)
     refresh(conn)
     conn.execute("UPDATE core.dataset SET is_distributable = false, is_displayable = false WHERE dataset = 'byudzhet.mf'")
-    problems = refresh(conn)
-    assert any(p.startswith('debt: ') for p in problems)
-    assert conn.execute("SELECT count(*) FROM pub_obshtina.point WHERE dataset = 'byudzhet.mf'").fetchone()[0] == 0
+    debt = next(i for i in INDICATORS if i['code'] == 'debt')
+    with pytest.raises(store.NotShown):
+        store.read(conn, debt)
+    selected = (ROOT / 'db' / 'publish' / '01_pub_obshtina.point.sql').read_text(encoding='utf-8')
+    shown = conn.execute(f"SELECT count(*) FILTER (WHERE dataset = 'byudzhet.mf'), count(*) FROM ({selected}) s").fetchone()
+    assert shown[0] == 0 and shown[1] > 0
     assert conn.execute("SELECT count(*) FROM obshtina.observation WHERE dataset = 'byudzhet.mf' AND superseded_at IS NULL"
                         ).fetchone()[0] > 0, 'kept, not shown'
 

@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = [
     ('licence-not-checked', 'ingest/store.py', "    if not displayable(conn, ind['dataset']):", "    if False:",
      'tests/test_sources.py::test_a_dataset_without_the_right_to_be_shown_is_neither_read_nor_published'),
+    ('unlicensed-published', 'db/publish/01_pub_obshtina.point.sql', ' AND d.is_displayable', '',
+     'tests/test_sources.py::test_a_dataset_without_the_right_to_be_shown_is_neither_read_nor_published'),
     ('lost-rows-accepted', 'ingest/store.py', "hold_when=hold_when)", "hold_when=lambda old, new: 0)",
      'tests/test_sources.py::test_a_tool_that_lost_rows_is_held_and_the_old_numbers_stay'),
     ('failing-tool-stops-the-rest', 'ingest/store.py', "            continue\n        hold_when", "            raise\n        hold_when",
