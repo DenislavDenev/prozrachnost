@@ -326,7 +326,6 @@ jobs:
           ! grep -q SKIPPED "$RUNNER_TEMP/pytest.out"
       - run: python tests/mutations.py
 
-
   kontrol:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: tools/kontrol } }
@@ -352,7 +351,6 @@ jobs:
           python -m pytest -q -rs 2>&1 | tee "$RUNNER_TEMP/pytest.out"
           ! grep -q SKIPPED "$RUNNER_TEMP/pytest.out"
       - run: python tests/mutations.py
-
 
   subsidii:
     runs-on: ubuntu-latest
@@ -491,7 +489,6 @@ jobs:
           ! grep -q SKIPPED "$RUNNER_TEMP/pytest.out"
       - run: python tests/mutations.py
 
-
   api:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: tools/api } }
@@ -576,6 +573,29 @@ jobs:
   trud:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: tools/trud } }
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: trud_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TRUD_TEST_DSN: host=localhost user=postgres password=postgres dbname=trud_test
+      TRUD_DATA: /tmp/trud-data
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements.txt httpx2
+      - run: |
+          set -o pipefail
+          python -m pytest -q -rs 2>&1 | tee "$RUNNER_TEMP/pytest.out"
+          ! grep -q SKIPPED "$RUNNER_TEMP/pytest.out"
+      - run: python tests/mutations.py
+
   evrofondove:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: tools/evrofondove } }
@@ -584,14 +604,11 @@ jobs:
         image: postgres:17
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: trud_test
           POSTGRES_DB: evrofondove_test
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      TRUD_TEST_DSN: host=localhost user=postgres password=postgres dbname=trud_test
-      TRUD_DATA: /tmp/trud-data
       EVROFONDOVE_TEST_DSN: host=localhost user=postgres password=postgres dbname=evrofondove_test
       EVROFONDOVE_DATA: /tmp/evrofondove-data
     steps:
@@ -607,8 +624,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [shared, hub, patna-obstanovka, tender, ikonomika, parlament, nablyudatel, danni, naselenie, obrazovanie, byudzhet, pazar, sobstvenost, kontrol, subsidii, zakoni, sigurnost, partii, api, sreda, imoti, trud]
-    needs: [shared, hub, patna-obstanovka, tender, ikonomika, parlament, nablyudatel, danni, naselenie, obrazovanie, byudzhet, pazar, sobstvenost, kontrol, subsidii, zakoni, sigurnost, partii, api, sreda, imoti, evrofondove]
+    needs: [shared, hub, patna-obstanovka, tender, ikonomika, parlament, nablyudatel, danni, naselenie, obrazovanie, byudzhet, pazar, sobstvenost, kontrol, subsidii, zakoni, sigurnost, partii, api, sreda, imoti, trud, evrofondove]
     runs-on: ubuntu-latest
     steps:
       - run: |
