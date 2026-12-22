@@ -1,6 +1,7 @@
 """The parsers on real answers: ЕСО load from the archive of Наблюдател (read 07.10-22.12.2026), the production pages of
 ЕСО and the price table of „Булгаргаз“ (read 22.12.2026). Values were compared by hand with the files."""
 import datetime as dt
+import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -100,7 +101,9 @@ def test_production_on_the_days_the_clock_moves():
 
 
 def test_24_values_are_not_a_day_of_25_hours():
-    raw = gen_of(dt.date(2026, 12, 20)).replace(b'20.12.2026', b'25.10.2026')
+    # the real page of 25.10 with the last value of every series cut off; its axis stays whole
+    raw, cut = re.subn(rb',[-0-9.]+\], color', b'], color', gen_of(dt.date(2026, 10, 25)))
+    assert cut == 10
     with pytest.raises(ShapeError):
         eso_gen.parse(raw, dt.date(2026, 10, 25))
 

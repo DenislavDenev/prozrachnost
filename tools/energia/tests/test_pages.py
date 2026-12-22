@@ -80,7 +80,7 @@ def test_no_value_is_not_zero(client):
     rows = client.get('/proizvodstvo.csv?v=chasove&d=2026-12-17').text.split('\r\n')
     head = rows[0].lstrip(chr(0xfeff))
     ten = next(r for r in rows if r.startswith('2026-12-17 10:00')).split(',')
-    assert 'ФЕЦ' in head and '' in ten
+    assert head.split(',"')[8].startswith('Слънчеви') and ten[8] == '' and ten[1] != ''
 
 
 def test_the_impossible_value_is_shown_marked_and_left_out_of_the_chart(client):

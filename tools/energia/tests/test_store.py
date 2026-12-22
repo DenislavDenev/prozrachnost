@@ -1,10 +1,10 @@
 """The steps against a real database: what is stored, what a correction keeps, what waits, what reaches the pages."""
 import datetime as dt
-import shutil
+from decimal import Decimal
 
 import pytest
 
-from ingest import pipeline, run
+from ingest import gas, pipeline, run
 from ingest.config import ROOT
 
 from tests.conftest import FIX
@@ -91,7 +91,7 @@ def test_production_is_stored_by_the_hour_and_day(conn):
     problems, _ = gen_step(conn, {day: page(day)}, today=dt.date(2026, 12, 21))
     assert [p for p in problems if '20.12' in p] == []
     assert one(conn, 'SELECT count(*) FROM pub_energia.gen_hour') == (240,)
-    assert one(conn, "SELECT mw FROM pub_energia.gen_hour WHERE fuel = 'solar' AND day = %s AND hour = 13", day)[0] == pytest.approx(2687.91, abs=0.001)
+    assert one(conn, "SELECT mw FROM pub_energia.gen_hour WHERE fuel = 'solar' AND day = %s AND hour = 13", day)[0] == Decimal('2687.91')
     hours, mwh = one(conn, "SELECT hours, mwh FROM pub_energia.gen_day WHERE fuel = 'nuclear' AND day = %s", day)
     assert hours == 24 and 48000 < mwh < 50000      # MWh, the sum of 24 hours of about 2 038 MW
 
@@ -139,9 +139,9 @@ def test_gas_prices_are_stored_and_a_shorter_table_waits(conn):
     assert gas_step(conn)[0] == []
     assert one(conn, 'SELECT count(*), max(month) FROM pub_energia.gas_price') == (83, dt.date(2026, 11, 1))
     raw = (FIX / 'gas' / 'regulated-prices.html').read_bytes()
-    cut = raw[:raw.index('Ноември 2026'.encode()) - 40]
-    start = cut.rindex(b'<tr')
-    rest = raw[raw.index(b'</tr>', raw.index('Ноември 2026'.encode())) + 5:]
-    gas_step(conn, raw[:start] + rest)
+    row = rb'<tr>(?:(?!</tr>).)*?' + 'Ноември 2026'.encode() + rb'(?:(?!</tr>).)*</tr>'
+    shorter, cut = re.subn(row, b'', raw, count=1, flags=re.S)
+    assert cut == 1 and len(gas.parse(shorter)) == 82
+    gas_step(conn, shorter)
     assert one(conn, 'SELECT count(*) FROM pub_energia.gas_price') == (83,)
     assert one(conn, "SELECT status FROM ops.load WHERE source = 'gas' ORDER BY load_id DESC LIMIT 1") == ('held',)
