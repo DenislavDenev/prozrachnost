@@ -188,3 +188,31 @@ def test_a_daily_step_compares_only_the_sittings_it_read(loaded):
     assert one("SELECT text FROM pub_parlament.speech WHERE sitting = 11159 AND no = 3") != "друг текст"
     assert run.publish(loaded) == []
     assert one("SELECT text FROM pub_parlament.speech WHERE sitting = 11159 AND no = 3") == "друг текст"
+
+
+# the lists whose rows can be equal in everything the reader sees: a namesake, two votes of one minute
+TIES = ["/", "/glasuvaniya", "/deputati", "/grupi", "/grupa/52/ПБ", "/glasuvane/11174/2", "/deputati/52/3839", "/sources",
+        "/zakonoproekti", "/zakonoproekt/167546", "/chovek/5237", "/sabraniya", "/csv/deputati-52.csv",
+        "/csv/glasuvane-11174-2.csv", "/api/glasuvane/11174/2.json", "/api/grupa/52/ПБ.json"]
+
+
+def reverse_rows(conn):
+    """Every serving table written again, the last row first: what a rebuild of the layer may do."""
+    from tests.conftest import SERVING
+    for t in SERVING:
+        conn.execute(f"CREATE TEMP TABLE keep AS SELECT * FROM pub_parlament.{t}")
+        conn.execute(f"TRUNCATE pub_parlament.{t}")
+        conn.execute(f"INSERT INTO pub_parlament.{t} SELECT * FROM keep ORDER BY ctid DESC")
+        conn.execute("DROP TABLE keep")
+
+
+def test_the_order_does_not_depend_on_where_the_rows_lie(client, loaded, monkeypatch):
+    # read in the order of the table, not of an index: the sort alone decides between equal rows
+    monkeypatch.setenv("PGOPTIONS", "-c enable_indexscan=off -c enable_indexonlyscan=off")
+    loaded.execute("UPDATE pub_parlament.mp SET name = 'Иван Иванов Иванов'")
+    loaded.execute("UPDATE pub_parlament.mp_stat SET name = 'Иван Иванов Иванов'")
+    loaded.execute("UPDATE pub_parlament.item SET at = date_trunc('day', at)")
+    before = {p: client.get(p).text for p in TIES}
+    reverse_rows(loaded)
+    after = {p: client.get(p).text for p in TIES}
+    assert [p for p in TIES if before[p] != after[p]] == []
