@@ -33,16 +33,16 @@ templates = Jinja2Templates(directory=ROOT / 'templates')
 HELP = {
     'total': {'title': 'Обща стойност', 'text': 'Цялата стойност на проекта по ИСУН: европейското и националното '
               'финансиране и собственият принос.', 'example': 'Проект за 100 000 € може да получи 85 000 € безвъзмездно.',
-              'source': 'ИСУН, TotalValue'},
+              'source': SOURCE_URL},
     'paid': {'title': 'Реално изплатени суми', 'text': 'Колко е платено по проекта досега. „Няма данни“ значи, че ИСУН '
              'не дава нито едно плащане, а не че платеното е нула.', 'example': 'Стойност 100 000 €, изплатени 40 000 €: '
-             'проектът върви или чака отчет.', 'source': 'ИСУН, ActuallyPaidAmounts'},
+             'проектът върви или чака отчет.', 'source': SOURCE_URL},
     'org': {'title': 'Кой е показан с име', 'text': 'Само организация с валиден ЕИК. Физическите лица и номерата, които '
             'не са ЕИК, са без име и без номер.', 'example': 'Земеделски производител, записан с имената си, се вижда като „физическо лице“.',
-            'source': 'ИСУН, Entities'},
+            'source': SOURCE_URL},
     'contract': {'title': 'Договор с изпълнител', 'text': 'Договор, сключен по проекта с фирма или лице, което изпълнява '
                  'част от него. Сумата е тази, финансирана по проекта.', 'example': 'Община получава проект и наема фирма за ремонта: фирмата е изпълнител.',
-                 'source': 'ИСУН, Contracts'},
+                 'source': SOURCE_URL},
 }
 LEVELS = [('obshtini', 'Общини'), ('oblasti', 'Области'), ('rayoni', 'Райони'), ('makrorayoni', 'Макрорайони')]
 NUTS = {'obshtini': (4, 'Община'), 'oblasti': (3, 'Област'), 'rayoni': (2, 'Район'), 'makrorayoni': (1, 'Макрорайон')}
@@ -284,13 +284,14 @@ def mapdata(c, l='obshtini', p=None):
     if l not in NUTS:
         raise HTTPException(400, 'Невалидно ниво')
     oblasts, regions, municipalities = queries.places(c)
-    if l == 'obshtini':
-        names = {m['municipality_code']: m['name_bg'] for m in municipalities}
+    found = queries.projects_by_place(c, l, p)
+    if l == 'obshtini':   # the outlines of the municipalities are keyed by their EIK
+        names = {m['eik']: m['name_bg'] for m in municipalities}
+        found = {m['eik']: found.get(m['municipality_code'], 0) for m in municipalities}
     elif l == 'oblasti':
         names = {o['nuts3_code']: o['label_bg'] for o in oblasts}
     else:
         names = {o['nuts2' if l == 'rayoni' else 'nuts1']: regions[o['nuts2' if l == 'rayoni' else 'nuts1']] for o in oblasts}
-    found = queries.projects_by_place(c, l, p)
     items = sorted((dict(code=code, name=name, v=found.get(code, 0)) for code, name in names.items()),
                    key=lambda r: (-r['v'], r['name']))
     for rank, item in enumerate(items, 1):

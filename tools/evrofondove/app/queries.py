@@ -83,7 +83,7 @@ def places(c):
         FROM pub.oblast o JOIN pub.nuts n3 ON n3.nuts_code = o.nuts3_code
         JOIN pub.nuts n2 ON n2.nuts_code = n3.parent_code ORDER BY o.label_bg''')
     regions = dict(c.execute('SELECT nuts_code, label_bg FROM pub.nuts WHERE level IN (1, 2)'))
-    municipalities = rows(c, 'SELECT municipality_code, name_bg, oblast_code FROM pub.municipality ORDER BY name_bg')
+    municipalities = rows(c, 'SELECT municipality_code, eik, name_bg, oblast_code FROM pub.municipality ORDER BY name_bg')
     return oblasts, regions, municipalities
 
 

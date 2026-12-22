@@ -3,6 +3,7 @@ to the table and the CSV, and nothing of a person is shown."""
 import csv
 import io
 import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -70,7 +71,13 @@ def test_the_map_counts_projects_once_in_each_area(client):
     assert len(towns) == 265 and sum(towns.values()) > 0
     oblasts = client.get('/api/karta.json?l=oblasti').json()['items']
     assert len(oblasts) == 28
-    assert client.get('/api/obshtini/SOF46.json').json()['projects'] == towns['SOF46']
+    assert client.get('/api/obshtini/SOF46.json').json()['projects'] == towns['000696327']
+    # every code of every level has its outline, or the area would be in the list and missing from the map
+    static = Path(__file__).resolve().parent.parent / 'app' / 'static'
+    shapes = json.loads((static / 'europe.json').read_text(encoding='utf-8'))['bg']
+    shapes['4'] = json.loads((static / 'bg-municipalities.json').read_text(encoding='utf-8'))['shapes']
+    for level, depth in (('obshtini', '4'), ('oblasti', '3'), ('rayoni', '2'), ('makrorayoni', '1')):
+        assert {i['code'] for i in client.get(f'/api/karta.json?l={level}').json()['items']} <= set(shapes[depth]), level
     assert len(rows(client.get('/karta.csv?l=oblasti'))) == 28
 
 
