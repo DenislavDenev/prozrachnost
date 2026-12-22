@@ -3,6 +3,8 @@
 {% block main %}
 <h1>Набори</h1>
 <div class="ctl"><div class="tabs">{% for k, t in labels.STATUS.items() %}<a href="/nabori?s={{ k }}" {% if k == status %}aria-current="page"{% endif %}>{{ t }}</a>{% endfor %}</div></div>
-<p class="lede"><b>{{ datasets|length|num }} набора</b> са в състояние „{{ labels.STATUS[status] }}“.{{ m.help('gone' if status == 'gone' else 'stopped') }}</p>
-<section class="p">{{ m.tools('Списък', 'datasets', 'Търси организация или набор') }}{{ m.datasets(datasets, 'datasets') }}<div class="src"><a href="/nabori.csv?s={{ status }}">CSV</a></div></section>
+<p class="lede"><b>{{ total|num }} набора</b> са в състояние „{{ labels.STATUS[status] }}“{% if q %} и съдържат „{{ q }}“{% endif %}.{{ m.help('gone' if status == 'gone' else 'stopped') }}</p>
+<form class="ctl" action="/nabori" method="get"><input type="hidden" name="s" value="{{ status }}"><input type="search" name="q" value="{{ q }}" aria-label="Организация или набор във всички" placeholder="Организация или набор"><button type="submit">Търси</button></form>
+{% if total > datasets|length %}<p class="asof">Показани са първите {{ datasets|length|num }}. Търсенето по-горе е във всички; полето над таблицата търси само в показаните. CSV има всичките.</p>{% endif %}
+<section class="p">{{ m.tools('Списък', 'datasets', 'Търси организация или набор') }}{{ m.datasets(datasets, 'datasets') }}<div class="src"><a href="/nabori.csv?{{ csv_query }}">CSV</a></div></section>
 {% endblock %}

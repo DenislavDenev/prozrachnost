@@ -193,3 +193,4 @@ th.n .sort { flex-direction: row-reverse; }
 .tabs[hidden], .ctl label[hidden] { display: none; }
 /* long names of data sets and organisations never widen the page */
 h1, .lede, .asof, td { overflow-wrap: anywhere; }
+.ctl button[type=submit] { font: 500 14.5px var(--font-body); height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); cursor: pointer; }

@@ -49,6 +49,15 @@ def test_every_table_has_a_csv_and_the_json_of_the_sources(client):
     assert series[0]["points"] == [["2026-12-25", 1]]
 
 
+def test_the_search_by_state_narrows_the_page_and_the_csv_alike(client, monkeypatch):
+    assert "made-194" in client.get("/nabori?s=gone").text
+    monkeypatch.setattr(main, "SHOWN", 1)
+    assert "Показани са първите 1" in client.get("/nabori?s=unknown").text
+    name = data()["datasets"][0]["name"]
+    assert len(client.get("/nabori.csv", params={"s": "gone", "q": name[:20].upper()}).text.splitlines()) == 2
+    assert len(client.get("/nabori.csv", params={"s": "gone", "q": "няма такова"}).text.splitlines()) == 1
+
+
 def test_a_formula_in_a_name_stays_text():
     assert main.cell("=1+1") == "'=1+1"
 

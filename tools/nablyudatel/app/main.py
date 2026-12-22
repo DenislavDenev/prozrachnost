@@ -19,6 +19,7 @@ from . import feedback, labels, queries
 ROOT = Path(__file__).resolve().parent
 SOFIA = ZoneInfo('Europe/Sofia')
 NBSP = chr(0xa0)
+SHOWN = 1000   # rows of the list by state on the page; the CSV has all
 
 app = FastAPI(title='Наблюдател на данните', docs_url=None, redoc_url=None)
 app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
@@ -176,17 +177,20 @@ def organisation_csv(org_id: int, c=Depends(snap)):
 
 
 @app.get('/nabori', response_class=HTMLResponse)
-def datasets_page(request: Request, s: str = 'stopped', c=Depends(snap)):
+def datasets_page(request: Request, s: str = 'stopped', q: str = '', c=Depends(snap)):
     if s not in labels.STATUS:
         raise HTTPException(404)
-    return render(request, c, 'datasets.html', 'Набори', status=s, datasets=queries.by_status(c, s))
+    q = q.strip()[:100]
+    found = queries.by_status(c, s, q)
+    return render(request, c, 'datasets.html', 'Набори', status=s, q=q, total=len(found), datasets=found[:SHOWN],
+                  csv_query=urlencode({'s': s, 'q': q} if q else {'s': s}))
 
 
 @app.get('/nabori.csv')
-def datasets_csv(s: str = 'stopped', c=Depends(snap)):
+def datasets_csv(s: str = 'stopped', q: str = '', c=Depends(snap)):
     if s not in labels.STATUS:
         raise HTTPException(404)
-    return csv_response(f'nablyudatel-nabori-{s}', DATASET_HEAD, dataset_rows(queries.by_status(c, s)))
+    return csv_response(f'nablyudatel-nabori-{s}', DATASET_HEAD, dataset_rows(queries.by_status(c, s, q.strip()[:100])))
 
 
 def found_dataset(c, uri):

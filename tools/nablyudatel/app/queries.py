@@ -52,8 +52,13 @@ def org_datasets(c, org_id):
     return rows(c, DATASETS + ' WHERE d.org_id = %s ORDER BY d.name, d.uri', (org_id,))
 
 
-def by_status(c, status):
-    return rows(c, DATASETS + ' WHERE d.status = %s ORDER BY d.last_update DESC NULLS LAST, d.name, d.uri', (status,))
+def by_status(c, status, q=''):
+    """The data sets in a state; `q` narrows by a part of the name of the set or of the organisation."""
+    sql, params = DATASETS + ' WHERE d.status = %s', [status]
+    if q:
+        sql += ' AND (strpos(lower(d.name), lower(%s)) > 0 OR strpos(lower(o.name), lower(%s)) > 0)'
+        params += [q, q]
+    return rows(c, sql + ' ORDER BY d.last_update DESC NULLS LAST, d.name, d.uri', params)
 
 
 def used_datasets(c):
