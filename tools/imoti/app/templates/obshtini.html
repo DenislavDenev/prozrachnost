@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_m.html" import tools %}
+{% block title %}Общини{% endblock %}
+{% block main %}
+<h1>Общини</h1>
+<p class="lede">{% if last %}Вписани актове през {{ last.month|month }} г. по общини. Акт с имоти в две общини се брои във всяка.{% else %}Още няма данни.{% endif %}</p>
+<section class="p">{{ tools('Общини', 'places', 'Търси община или област') }}<div class="scroll tall"><table id="places" class="sortable"><thead><tr><th>Община</th><th>Област</th>{% for k, g in labels.GROUPS.items() %}<th class="n">{{ g[0] }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="l" href="/obshtini/{{ r.code }}">{{ r.name }}</a></td><td>{{ r.oblast }}</td>{% for k in labels.GROUPS %}<td class="n">{{ r['values'].get(k)|num }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="6">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">Агенция по вписванията · <a href="/karta">на карта</a></div></section>
+{% endblock %}

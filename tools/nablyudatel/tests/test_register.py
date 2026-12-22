@@ -29,7 +29,7 @@ def ledger(conn, step="replay"):
 def test_every_source_the_archive_writes_is_registered():
     reg = tomllib.loads((register.ROOT / "db" / "datasets.toml").read_text(encoding="utf-8"))
     names = {s["source"] for s in reg["source"]}
-    assert names == (set(sources.SOURCES) - {"urls"}) | set(sources.URLS)
+    assert names - set(register.CATALOGUE) == (set(sources.SOURCES) - {"urls"}) | set(sources.URLS)
 
 
 def test_every_line_is_registered_once_with_its_file(conn, tmp_path):
@@ -148,7 +148,7 @@ def test_parity_holds_after_the_replay_and_names_every_difference(conn, tmp_path
     put(st, "ekatte", "latest", b"PK", ext="zip")
     assert runmod.main(["replay"]) == 0
     assert runmod.main(["parity"]) == 0
-    latest = dict(conn.execute("SELECT name, ok FROM ops.check_latest WHERE tool = 'nablyudatel'").fetchall())
+    latest = dict(conn.execute("SELECT name, ok FROM ops.check_latest WHERE tool = 'nablyudatel' AND ok IS NOT NULL").fetchall())
     assert latest == {"index_in_register": True, "register_in_index": True, "state_in_register": True, "freshness_same": True}
     conn.execute("DELETE FROM ops.fetch WHERE fetch_id = (SELECT max(fetch_id) FROM ops.fetch WHERE tool = 'nablyudatel')")
     ok, out = runmod.parity(conn, st)

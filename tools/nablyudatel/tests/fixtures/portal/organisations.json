@@ -1,0 +1,74 @@
+{
+ "success": true,
+ "organisations": [
+  {
+   "id": 656,
+   "name": "Община Георги Дамяново",
+   "description": null,
+   "locale": "bg",
+   "uri": "a59e1204-2b9b-4d25-ab34-f0d84dd89752",
+   "type": 2,
+   "logo": null,
+   "activity_info": null,
+   "contacts": null,
+   "parent_org_id": null,
+   "approved": 1,
+   "active": 1,
+   "custom_fields": [],
+   "datasets_count": 0,
+   "followers_count": 0,
+   "created_at": "2020-10-07 16:57:02",
+   "updated_at": "2020-10-07 16:57:02",
+   "created_by": 947,
+   "updated_by": null
+  },
+  {
+   "id": 655,
+   "name": "Община Бяла-обл. Варна",
+   "description": null,
+   "locale": "bg",
+   "uri": "d3595dba-3911-4652-8502-38511c5eb486",
+   "type": 2,
+   "logo": null,
+   "activity_info": null,
+   "contacts": null,
+   "parent_org_id": null,
+   "approved": 1,
+   "active": 1,
+   "custom_fields": [
+    {
+     "key": "",
+     "value": ""
+    }
+   ],
+   "datasets_count": 0,
+   "followers_count": 0,
+   "created_at": "2020-10-07 16:49:29",
+   "updated_at": "2020-10-07 16:52:03",
+   "created_by": 947,
+   "updated_by": 947
+  },
+  {
+   "id": 654,
+   "name": "Община Брегово",
+   "description": null,
+   "locale": "bg",
+   "uri": "5f0cb254-2eb2-4f8f-b6f0-5ad6b0ed33f2",
+   "type": 2,
+   "logo": null,
+   "activity_info": null,
+   "contacts": null,
+   "parent_org_id": null,
+   "approved": 1,
+   "active": 1,
+   "custom_fields": [],
+   "datasets_count": 0,
+   "followers_count": 0,
+   "created_at": "2020-10-07 16:44:09",
+   "updated_at": "2020-10-07 16:44:09",
+   "created_by": 947,
+   "updated_by": null
+  }
+ ],
+ "total_records": 3
+}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_m.html" import tools %}
+{% block title %}{{ place.name }}{% endblock %}
+{% block main %}
+<h1>Община {{ place.name }}</h1>
+<p class="lede">{% set r = rows|selectattr('has_data')|first %}{% if r %}Област {{ place.oblast }}. През {{ r.month|month }} г.: <b>{{ r.prodazhbi|num }} покупко-продажби</b> и <b>{{ r.ipoteki|num }} ипотеки</b> с имот в общината.{% else %}Още няма данни.{% endif %}</p>
+<section class="p"><h2>Вписани актове по месеци</h2><div class="chart" data-src="/api/series.json?k=acts&ob={{ place.code }}&g=prodazhbi,ipoteki,vazbrani" data-digits="0"></div><div class="src">Агенция по вписванията · <a href="/sdelki.csv?ob={{ place.code }}">CSV</a></div></section>
+<section class="p">{{ tools('По месеци', 'months') }}<div class="scroll tall"><table id="months" class="sortable"><thead><tr><th>Месец</th>{% for k, g in labels.GROUPS.items() %}<th class="n">{{ g[0] }}</th>{% endfor %}<th class="n">Всички актове</th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-v="{{ r.month.isoformat() }}">{{ r.month|month }}</td>{% for k in labels.GROUPS %}<td class="n">{{ r[k]|num }}</td>{% endfor %}<td class="n">{{ r.total|num }}</td></tr>{% else %}<tr><td colspan="6">Няма данни.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
