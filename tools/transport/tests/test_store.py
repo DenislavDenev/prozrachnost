@@ -16,7 +16,13 @@ def static_step(conn, archive, now=NOW):
         return run.read_static(conn, r, root=archive.root, now=now)
 
 
-def reading(conn, clock, answers, tmp_path):
+def planned_step(conn, archive, now=NOW):
+    """The cut timetable has no trip on 24.12, the third day asked for: that one is named, nothing else."""
+    problems = static_step(conn, archive, now)
+    assert len(problems) == 1 and '24.12.2026' in problems[0], problems
+
+
+def reading(conn, answers, tmp_path):
     """A reader fed with the given (time, bytes) answers; returns it after flushing."""
     queue = list(answers)
     reader = service.Reader(conn, get=lambda: queue[0][1], clock=lambda: queue[0][0], raw_dir=tmp_path / 'rt')
@@ -30,8 +36,8 @@ def reading(conn, clock, answers, tmp_path):
 
 def evening(conn, archive, tmp_path):
     archive.timetable()
-    assert static_step(conn, archive) == []
-    return reading(conn, None, [(FIRST_AT, rt_bytes('first')), (SECOND_AT, rt_bytes('second'))], tmp_path)
+    planned_step(conn, archive)
+    return reading(conn, [(FIRST_AT, rt_bytes('first')), (SECOND_AT, rt_bytes('second'))], tmp_path)
 
 
 def delays(conn, trip=TRIP):
@@ -42,13 +48,13 @@ def delays(conn, trip=TRIP):
 
 def test_the_timetable_becomes_planned_trips(conn, archive):
     archive.timetable()
-    assert static_step(conn, archive) == []
+    planned_step(conn, archive)
     assert conn.execute('SELECT count(*) FROM transport.route').fetchone()[0] == 3
     assert conn.execute('SELECT count(*) FROM transport.stop').fetchone()[0] == 129
     assert conn.execute('SELECT count(*) FROM transport.trip_day WHERE service_date = %s', (DAY,)).fetchone()[0] == 13
     # the second run of the same file writes no new load and no new trip
     before = conn.execute('SELECT count(*) FROM transport.trip_day').fetchone()[0]
-    assert static_step(conn, archive) == []
+    planned_step(conn, archive)
     assert conn.execute('SELECT count(*) FROM transport.trip_day').fetchone()[0] == before
     assert conn.execute("SELECT count(*) FROM ops.change_log WHERE tool = 'transport' AND cause <> 'new-record'").fetchone()[0] == 0
 
@@ -88,7 +94,7 @@ def test_the_raw_sample_is_one_an_hour(conn, archive, tmp_path):
 
 def test_a_break_in_the_reading_is_a_gap_and_not_a_missed_trip(conn, archive, tmp_path):
     evening(conn, archive, tmp_path)
-    reader = service.Reader(conn, get=lambda: b'<html>', clock=lambda: SECOND_AT + 30, raw_dir=None)
+    reader = service.Reader(conn, get=lambda: b'<html>', clock=lambda: SECOND_AT + 30, raw_dir=tmp_path / 'bad')
     assert not reader.poll() and reader.window['polls_failed'] == 1
     assert store.last_ok(conn) == dt.datetime.fromtimestamp(SECOND_AT, dt.timezone.utc)
     later = SECOND_AT + 1200

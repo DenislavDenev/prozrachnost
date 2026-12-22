@@ -55,7 +55,7 @@ def test_the_numbers_on_the_pages_and_in_the_csv(client):
     csv = client.get('/linii.csv').text.splitlines()
     assert len(csv) == 4 and all('CC BY-SA' in line for line in csv[1:])
     spirki = client.get('/spirki.csv').text
-    assert 'A0795' not in spirki and ',123,' not in spirki.split('\n')[0]
+    assert any(',0795,' in line and ',1,1,123,' in line for line in spirki.splitlines())
     assert '2,0' in client.get('/spirki/A0795').text     # 123 s is 2,0 minutes
     features = client.get('/api/spirki.json').json()['features']
     a0795 = next(f for f in features if f['properties']['id'] == 'A0795')
