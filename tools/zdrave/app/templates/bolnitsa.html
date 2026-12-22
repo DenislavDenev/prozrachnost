@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_m.html" import help %}
+{% block title %}{{ h.name }}{% endblock %}
+{% block main %}
+<h1>{{ h.name }}</h1>
+<p class="lede">Област <a class="l" href="/bolnici?o={{ h.oblast_code }}">{{ h.oblast }}</a>{% if h.numbered %} · рег. № {{ h.reg_no }} {{ help('reg_no') }}{% else %} · в отчета е без рег. №{% endif %}. В отчетите на НЗОК от {{ h.first_year }} до {{ h.last_year }} г.</p>
+<div class="grid">
+<section class="p s12"><h2>Изплатено по месеци</h2><p class="sub">хиляди евро</p><div class="chart" data-src="/api/series.json?k=hospital&r={{ h.reg_no|q }}" data-type="line" data-digits="0"></div><div class="src">НЗОК · <a href="{{ labels.PAYMENTS }}">отчети</a> · <a href="/bolnitsa.csv?r={{ h.reg_no|q }}">CSV</a></div></section>
+<section class="p s12"><h2>По години</h2><p class="sub">евро, от 1 януари до датата на последния отчет за годината; до 2025 г. касата отчита в левове (1 € = 1,95583 лв.)</p>
+<div class="scroll"><table class="sortable"><thead><tr><th>Година</th>{% for k, n in labels.CATEGORIES.items() %}<th class="n">{{ n }} {{ help(k) }}</th>{% endfor %}<th>До дата</th></tr></thead><tbody>
+{% for year, found in table %}<tr><td>{{ year }}</td>{% for k in labels.CATEGORIES %}<td class="n" data-v="{{ found[k].amount_eur if k in found else '' }}">{{ found[k].amount_eur|num if k in found else 'няма данни' }}</td>{% endfor %}<td>{% for k in labels.CATEGORIES if k in found %}{% if loop.first %}{{ found[k].as_of|date }}{% endif %}{% endfor %}</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="p s12"><h2>Поправки назад {{ help('correction') }}</h2>
+<div class="scroll"><table class="sortable"><thead><tr><th>Към месец</th><th>Вид плащане</th><th class="n">Разлика, €</th></tr></thead><tbody>
+{% for x in corrections %}<tr><td data-v="{{ x.month }}">{{ x.month|month }}</td><td>{{ labels.CATEGORIES[x.category] }}</td><td class="n" data-v="{{ x.difference_eur }}">{{ x.difference_eur|num }}</td></tr>
+{% else %}<tr><td colspan="3">В прочетените отчети няма разлика.</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+{% endblock %}

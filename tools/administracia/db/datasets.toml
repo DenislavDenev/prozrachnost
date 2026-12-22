@@ -1,0 +1,92 @@
+# The datasets and sources of Администрация и ЗДОИ. pipeline.sync_registry() loads this at `migrate`.
+# Whether a dataset may be distributed is decided only in tools/danni/db/licences.toml.
+
+[[dataset]]
+dataset = "administracia.foi"
+title_bg = "Заявления за достъп до обществена информация (метаданни)"
+description_bg = "Институция, вид заявител, дати, срок и статус на заявленията в Платформата за достъп до обществена информация. Текстовете на заявленията и решенията не се четат в базата."
+source_org = "Министерски съвет, Платформа за достъп до обществена информация"
+source_url = "https://pitay.government.bg/"
+channel = "html"
+licence = "не е посочен (обществена информация)"
+cadence = "новите всеки час, всички в рамките на седмица"
+tables = ["pub_administracia.request", "pub_administracia.institution", "pub_administracia.counter", "administracia.application", "administracia.listed", "administracia.stat", "administracia.counter", "administracia_src.pitay_application", "administracia_src.pitay_list_row", "administracia_src.pitay_stat", "administracia_src.pitay_counter", "pub_administracia.source_state", "pub_administracia.source_problem"]
+
+[[dataset]]
+dataset = "administracia.register"
+title_bg = "Административни структури и щатна численост"
+description_bg = "Структурите от Административния регистър (ИИСДА) с щатна численост и незаети бройки. Без имена на служители."
+source_org = "Администрация на Министерския съвет, ИИСДА"
+source_url = "https://iisda.government.bg/ras/adm_structures"
+channel = "html"
+licence = "не е посочен (обществена информация; софтуерът и оформлението са защитени)"
+cadence = "всеки месец"
+tables = ["pub_administracia.structure", "administracia.structure", "administracia_src.iisda_structure"]
+
+[[dataset]]
+dataset = "administracia.ombudsman"
+title_bg = "Жалби и сигнали до Омбудсмана"
+description_bg = "Публичният регистър на жалбите: година, вид орган, засегнато право и състояние. Регистърът не съдържа имена."
+source_org = "Омбудсман на Република България"
+source_url = "https://www.ombudsman.bg/?go=page&pageId=46"
+channel = "html"
+licence = "не е посочен"
+cadence = "всяка седмица"
+tables = ["pub_administracia.complaint", "administracia.complaint", "administracia_src.ombudsman_row"]
+
+[[source]]
+source = "foi-rss"
+title_bg = "ЗДОИ: емисията с новите заявления"
+url = "https://pitay.government.bg/applications.rss"
+channel = "file"
+dataset = "administracia.foi"
+cadence = "на всеки час"
+stale_after = "6 hours"
+
+[[source]]
+source = "foi-detail"
+title_bg = "ЗДОИ: страниците на заявленията"
+url = "https://pitay.government.bg/application"
+channel = "html"
+dataset = "administracia.foi"
+cadence = "всяка нощ по част"
+stale_after = "2 days"
+
+[[source]]
+source = "foi-list"
+title_bg = "ЗДОИ: списъкът на всички заявления"
+url = "https://pitay.government.bg/application"
+channel = "html"
+dataset = "administracia.foi"
+cadence = "всяка седмица"
+stale_after = "9 days"
+hold_alert_after = "8 days"
+
+[[source]]
+source = "foi-stats"
+title_bg = "ЗДОИ: статистиката и броячите на платформата"
+url = "https://pitay.government.bg/statistic"
+channel = "html"
+dataset = "administracia.foi"
+cadence = "всеки ден"
+stale_after = "2 days"
+
+[[source]]
+source = "iisda"
+title_bg = "Административен регистър (ИИСДА)"
+url = "https://iisda.government.bg/ras/adm_structures"
+channel = "html"
+dataset = "administracia.register"
+cadence = "всеки месец"
+stale_after = "35 days"
+hold_alert_after = "32 days"
+
+[[source]]
+source = "ombudsman"
+title_bg = "Омбудсман: регистър на жалбите"
+url = "https://www.ombudsman.bg/?go=page&pageId=46"
+channel = "html"
+dataset = "administracia.ombudsman"
+cadence = "всяка седмица"
+stale_after = "9 days"
+hold_alert_after = "8 days"

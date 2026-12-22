@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Лекарства{% endblock %}
+{% block main %}
+<h1>Лекарства</h1>
+<p class="lede">{% if chosen and chosen.previous %}Списъкът в сила от {{ chosen.effective|date }} спрямо този от {{ chosen.previous|date }}: <b>{{ chosen.added|count('продукт влиза', 'продукта влизат') }}</b> и <b>{{ chosen.removed|count('продукт излиза', 'продукта излизат') }}</b>.{% elif chosen %}Прочетен е един списък, в сила от {{ chosen.effective|date }}, с <b>{{ chosen.products|count('продукт', 'продукта') }}</b>. Промените се виждат от следващия.{% else %}Източникът още не е прочетен.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Касата плаща само лекарства от списъка {{ help('pls') }} и го обновява два пъти в месеца. Тук се вижда кои опаковки са добавени и кои са отпаднали. Един продукт с променена опаковка се вижда като отпаднал и добавен.</p></details>
+<form class="ctl" method="get" action="/lekarstva"><label>Списък в сила от <select name="t">{% for f in files %}<option value="{{ f.effective }}" {% if chosen and f.effective == chosen.effective %}selected{% endif %}>{{ f.effective|date }}</option>{% endfor %}</select></label><button type="submit">Покажи</button></form>
+<section class="p">{{ tools('Промени', 'changes', 'Търси вещество или продукт') }}<div class="scroll tall"><table id="changes" class="sortable"><thead><tr><th>Промяна</th><th>Вещество {{ help('inn') }}</th><th>Продукт</th><th>Форма</th><th>Количество</th><th>Опаковка</th><th>Притежател</th></tr></thead><tbody>
+{% for r in changes %}<tr><td>{{ CHANGES[r.change] }}</td><td>{{ r.inn }}</td><td>{{ r.product }}</td><td>{{ r.form }}</td><td>{{ r.strength }} {{ r.unit }}</td><td>{{ r.pack }}</td><td>{{ r.holder }}</td></tr>
+{% else %}<tr><td colspan="7">{% if chosen and chosen.previous %}Няма влезли или излезли продукти.{% else %}Няма с какво да се сравни.{% endif %}</td></tr>{% endfor %}</tbody></table></div><div class="src">{% if chosen %}НЗОК · <a href="{{ chosen.url }}">файлът от {{ chosen.effective|date }}</a> · <a href="/lekarstva.csv?t={{ chosen.effective }}">CSV</a>{% endif %}</div></section>
+{% endblock %}

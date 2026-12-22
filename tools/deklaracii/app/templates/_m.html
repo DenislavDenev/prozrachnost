@@ -1,0 +1,3 @@
+{% macro tools(title, id, placeholder) %}<div class="tools"><h2>{{ title }}</h2><input type="search" data-filter="{{ id }}" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}"></div>{% endmacro %}
+{% macro year_select(stats, year) %}<label>Година на списъка <select name="godina" onchange="this.form.submit()">{% for s in stats %}<option value="{{ s.year }}" {% if year and s.year == year.year %}selected{% endif %}>{{ s.year }}</option>{% endfor %}</select></label>{% endmacro %}
+{% macro person(r, year) %}{% if r.xml_file %}<a class="l" href="/deklaracii/{{ year }}/{{ r.xml_file|q }}">{{ r.declarant }}</a>{% else %}{{ r.declarant }}{% endif %}{% endmacro %}

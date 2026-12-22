@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_m.html" import help, party with context %}
+{% block title %}Проекти{% endblock %}
+{% block main %}
+<h1>{{ chosen.name if chosen else 'Проекти' }}</h1>
+<p class="lede"><b>{{ total[0]|num }} проекта</b> на обща стойност <b>{{ total[1]|money }}</b>, изплатени <b>{{ total[2]|money }}</b>.</p>
+<form class="ctl" method="get" action="/proekti">
+  <label>Програма <select name="p"><option value="">всички</option>{% for g in programmes if g.projects %}<option value="{{ g.programme_id }}" {% if keep.p == g.programme_id|string %}selected{% endif %}>{{ g.name }}</option>{% endfor %}</select></label>
+  <label>Статус <select name="status"><option value="">всички</option>{% for s in statuses %}<option {% if s == keep.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Област <select name="oblast" id="f-oblast"><option value="">всички</option>{% for o in oblasts %}<option value="{{ o.oblast_code }}" {% if o.oblast_code == keep.oblast %}selected{% endif %}>{{ o.label_bg }}</option>{% endfor %}</select></label>
+  <label>Община <select name="obshtina" id="f-obshtina"><option value="">всички</option>{% for m in municipalities %}<option value="{{ m.municipality_code }}" data-oblast="{{ m.oblast_code }}" {% if m.municipality_code == keep.obshtina %}selected{% endif %} {% if m.oblast_code != keep.oblast %}hidden disabled{% endif %}>{{ m.name_bg }}</option>{% endfor %}</select></label>
+  <label>Подредба <select name="sort">{% for k, n in [('total', 'по стойност'), ('paid', 'по изплатени'), ('new', 'най-нови'), ('name', 'по име')] %}<option value="{{ k }}" {% if k == keep.sort %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+  <label>Търси <input type="search" name="q" value="{{ keep.q }}" placeholder="име, номер, ЕИК"></label>
+  <button type="submit">Покажи</button>
+</form>
+<section class="p"><div class="scroll"><table id="projects" class="sortable"><thead><tr><th>Проект</th><th>Бенефициент {{ help('org') }}</th><th>Статус</th><th class="n">Стойност, €</th><th class="n">Изплатени, €</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="l" href="/proekt/{{ r.project_id }}">{{ r.name or r.project_id }}</a></td><td>{{ party(r) }}</td><td>{{ r.status or 'няма данни' }}</td><td class="n" data-v="{{ r.total_eur }}">{{ r.total_eur|num }}</td><td class="n" data-v="{{ r.paid_eur if r.paid_eur is not none else '' }}">{{ r.paid_eur|num }}</td></tr>
+{% else %}<tr><td colspan="5">Няма проекти по тези условия.</td></tr>{% endfor %}</tbody></table></div>
+{% if pages > 1 %}<p class="pager">{% if page > 1 %}<a class="l" href="/proekti?{{ query }}&page={{ page - 1 }}">← предишна</a>{% endif %} страница {{ page }} от {{ pages|num }} {% if page < pages %}<a class="l" href="/proekti?{{ query }}&page={{ page + 1 }}">следваща →</a>{% endif %}. Сортирането по колона подрежда само тази страница.</p>{% endif %}
+<div class="src">ИСУН · <a href="{{ source_url }}">отворени данни</a> · <a href="/proekti.csv?{{ query }}">CSV на всички намерени</a></div></section>
+{% endblock %}
+{% block scripts %}<script src="/static/filters.js?v={{ v }}"></script>{% endblock %}

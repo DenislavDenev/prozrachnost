@@ -1,0 +1,73 @@
+# The quality rules of Здравни пари. Each query returns one row: expected, actual. They run after every step.
+# A file is checked against its own totals by the parsers, which refuse it; here the stored tables are checked.
+
+[[check]]
+name = "report_current_unique"
+title_bg = "Всеки отчет има един действащ запис"
+kind = "unique"
+sql = "SELECT count(DISTINCT (category, as_of)), count(*) FROM zdrave.report WHERE superseded_at IS NULL"
+
+[[check]]
+name = "report_rows_complete"
+title_bg = "Всеки отчет има толкова реда за заведения, колкото е прочел (отчети с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM zdrave.report r WHERE r.superseded_at IS NULL AND r.hospitals <> (SELECT count(*) FROM zdrave.report_row w WHERE w.superseded_at IS NULL AND w.category = r.category AND w.as_of = r.as_of)"
+
+[[check]]
+name = "report_rows_sum"
+title_bg = "Редовете на заведенията дават общата сума на отчета (отчети с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM zdrave.report r WHERE r.superseded_at IS NULL AND abs(r.stated_total - (SELECT COALESCE(sum(total), 0) FROM zdrave.report_row w WHERE w.superseded_at IS NULL AND w.category = r.category AND w.as_of = r.as_of)) > (r.hospitals + 1) / 2.0"
+
+[[check]]
+name = "pls_products_complete"
+title_bg = "Всеки лекарствен списък има толкова продукта, колкото е прочел (списъци с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM zdrave.pls_file f WHERE f.superseded_at IS NULL AND f.products <> (SELECT count(*) FROM zdrave.pls_product p WHERE p.superseded_at IS NULL AND p.effective = f.effective)"
+
+# the source publishes the files of a month until about the 25th of the next one
+[[check]]
+name = "bmp_fresh"
+title_bg = "Има отчет за болнична помощ за последния очакван месец (липсващи)"
+kind = "reconcile"
+sql = "SELECT 0, CASE WHEN COALESCE((SELECT max(as_of) FROM zdrave.report WHERE superseded_at IS NULL AND category = 'care'), date '2000-01-01') < date_trunc('month', current_date - 25)::date - 1 THEN 1 ELSE 0 END"
+gating = false
+
+[[check]]
+name = "sebra_fresh"
+title_bg = "СЕБРА има ден от последните 45 дни (липсващи)"
+kind = "reconcile"
+sql = "SELECT 0, CASE WHEN COALESCE((SELECT max(day) FROM zdrave.sebra WHERE superseded_at IS NULL), date '2000-01-01') < current_date - 45 THEN 1 ELSE 0 END"
+gating = false
+
+[[check]]
+name = "pls_fresh"
+title_bg = "Има лекарствен списък, в сила от последните 30 дни (липсващи)"
+kind = "reconcile"
+sql = "SELECT 0, CASE WHEN COALESCE((SELECT max(effective) FROM zdrave.pls_file WHERE superseded_at IS NULL), date '2000-01-01') < current_date - 30 THEN 1 ELSE 0 END"
+gating = false
+
+# Judged inside the transaction of a publication, against the new content of the serving layer.
+[[check]]
+name = "published_reports"
+title_bg = "Публикуваните отчети са колкото действащите"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM zdrave.report WHERE superseded_at IS NULL), (SELECT count(*) FROM pub_zdrave.report)"
+
+[[check]]
+name = "published_year_amounts"
+title_bg = "Публикуваните годишни суми са тези на най-новия отчет за годината"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(w.total), 0) FROM (SELECT DISTINCT ON (category, year) category, as_of FROM zdrave.report WHERE superseded_at IS NULL ORDER BY category, year, as_of DESC) l JOIN zdrave.report_row w ON w.superseded_at IS NULL AND w.category = l.category AND w.as_of = l.as_of), (SELECT COALESCE(sum(amount_original), 0) FROM pub_zdrave.year_total)"
+
+[[check]]
+name = "published_sebra_count"
+title_bg = "Публикуваните плащания в СЕБРА са колкото действащите"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(count), 0) FROM zdrave.sebra WHERE superseded_at IS NULL), (SELECT COALESCE(sum(count), 0) FROM pub_zdrave.sebra)"
+
+[[check]]
+name = "published_pls_files"
+title_bg = "Публикуваните лекарствени списъци са колкото прочетените"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM zdrave.pls_file WHERE superseded_at IS NULL), (SELECT count(*) FROM pub_zdrave.pls_file)"

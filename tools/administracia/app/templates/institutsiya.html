@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}{{ i.institution }}{% endblock %}
+{% block main %}
+<h1>{{ i.institution }}</h1>
+<p class="lede">Платформата брои <b>{{ i.total|count('заявление', 'заявления') }}</b> до тази институция: <b>{{ i.approved|num }}</b> одобрени, <b>{{ i.refused|num }}</b> неодобрени и <b>{{ i.no_decision|num }}</b> непроизнесени в срок {{ help('overdue') }}.
+{% if t.on_time + t.late %}От прочетените с дата на решение <b>{{ share(t.on_time, t.on_time + t.late)|num }}%</b> са решени в срок {{ help('ontime') }}.{% endif %}</p>
+<section class="p"><h2>Заявления по месеци</h2><div class="chart" data-src="/api/series.json?k=requests-month&i={{ i.institution|q }}" data-type="bar" data-digits="0"></div><div class="src"><a href="{{ labels.PITAY }}">Платформа за достъп до обществена информация</a> · <a href="/zdoi/institutsiya.csv?i={{ i.institution|q }}">CSV</a></div></section>
+<section class="p">{{ tools('Заявления', 'apps', 'Търси по номер, дата или статус') }}<p class="sub">{% if rows|length == shown %}Показани са последните {{ shown }}; всички са в CSV.{% endif %}</p><div class="scroll tall"><table id="apps" class="sortable"><thead><tr><th>Номер</th><th>Подадено</th><th>Срок</th><th>Решение</th><th>Статус</th><th>Заявител</th><th>Спазен срок</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="l" href="{{ labels.PITAY }}application/{{ r.app_id }}/view">{{ r.app_id }}</a></td><td data-v="{{ r.submitted.isoformat() }}">{{ r.submitted|date }}</td><td data-v="{{ r.deadline.isoformat() if r.deadline else '' }}">{{ r.deadline|date }}</td><td data-v="{{ r.decided.isoformat() if r.decided else '' }}">{{ r.decided|date }}</td><td>{{ labels.STATUSES[r.status] }}</td><td>{{ labels.KINDS[r.kind] }}</td><td>{{ labels.OUTCOMES[r.outcome] if r.outcome else 'няма данни' }}</td></tr>
+{% else %}<tr><td colspan="7">Заявленията до тази институция още не са прочетени.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

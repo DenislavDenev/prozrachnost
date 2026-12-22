@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_m.html" import help %}
+{% block main %}
+<h1>Здравни пари</h1>
+<p class="lede">{% if total is not none %}От 1 януари до {{ parts[0].as_of|date }} НЗОК е платила на лечебните заведения <b>{{ total|money }}</b>: {% for p in parts %}<b>{{ p.total_eur|money }}</b> за {{ p.name|lower }}{{ ', ' if not loop.last else '.' }}{% endfor %}
+{% elif parts %}{% for p in parts %}{{ p.name }} от 1 януари до {{ p.as_of|date }}: <b>{{ p.total_eur|money }}</b>. {% endfor %}
+{% else %}Източниците още не са прочетени.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Здравната каса събира здравните вноски и с тях плаща на болниците. Тук се вижда колко пари е получила всяка болница {{ help('paid') }}, за лечение {{ help('care') }}, за лекарства {{ help('drugs') }} и за изделия {{ help('devices') }}.</p>
+<p>Пример: ако за болница пише 7 млн. € за периода януари до август, това са преводите на касата към нея за тези осем месеца, не целият ѝ приход и не печалбата ѝ. По-голяма сума не значи по-добра или по-лоша болница.</p></details>
+<div class="grid">
+<section class="p s12"><h2>Изплатено по месеци</h2><p class="sub">милиони евро · сборът на редовете на всички лечебни заведения</p><div class="chart" data-src="/api/series.json?k=months" data-type="line" data-digits="1"></div><div class="src">НЗОК · <a href="{{ labels.PAYMENTS }}">отчети по лечебни заведения</a> · <a href="/otcheti.csv">CSV</a></div></section>
+<section class="p s6"><h2>Най-много изплатено{% if year %}, {{ year }} г.{% endif %}</h2><p class="sub">трите вида плащане заедно{% if period[0] %}, до {{ period[0]|date }}{% endif %}</p>
+<div class="scroll short"><table class="sortable"><thead><tr><th>Лечебно заведение</th><th>Област</th><th class="n">Изплатено</th></tr></thead><tbody>
+{% for r in top %}<tr><td><a class="l" href="/bolnitsa?r={{ r.reg_no|q }}">{{ r.name }}</a></td><td>{{ r.oblast }}</td><td class="n" data-v="{{ r.amount }}">{{ r.amount|money }}</td></tr>
+{% else %}<tr><td colspan="3">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">НЗОК · <a href="/bolnici">всички лечебни заведения</a> · <a href="/bolnici.csv">CSV</a></div></section>
+<section class="p s6"><h2>Плащания в СЕБРА {{ help('sebra') }}</h2><p class="sub">милиони евро по месеци, всички кодове</p><div class="chart" data-src="/api/series.json?k=sebra" data-type="bar" data-digits="0"></div><div class="src">НЗОК · <a href="/sebra">по кодове</a> · <a href="/sebra.csv">CSV</a></div></section>
+<section class="p s12"><h2>Лекарствен списък {{ help('pls') }}</h2>
+<div class="scroll short"><table class="sortable"><thead><tr><th>В сила от</th><th class="n">Продукти</th><th class="n">Влизат</th><th class="n">Излизат</th></tr></thead><tbody>
+{% for f in lists %}<tr><td data-v="{{ f.effective }}"><a class="l" href="/lekarstva?t={{ f.effective }}">{{ f.effective|date }}</a></td><td class="n">{{ f.products|num }}</td><td class="n">{{ f.added|num if f.previous else 'няма данни' }}</td><td class="n">{{ f.removed|num if f.previous else 'няма данни' }}</td></tr>
+{% else %}<tr><td colspan="4">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">НЗОК · <a href="/lekarstva">промените по продукти</a> · <a href="/lekarstva.csv">CSV</a></div></section>
+</div>
+{% endblock %}

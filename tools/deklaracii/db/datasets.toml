@@ -1,0 +1,36 @@
+# The datasets and sources of Декларации. pipeline.sync_registry() loads this at `migrate`.
+# Whether a dataset may be distributed is decided only in tools/danni/db/licences.toml.
+
+[[dataset]]
+dataset = "deklaracii.register"
+title_bg = "Декларациите на лицата, заемащи публични длъжности"
+description_bg = "Годишните списъци на регистъра и декларациите в тях: имущество, доходи, задължения и интереси."
+source_org = "Регистър на лицата, заемащи публични длъжности (register.cacbg.bg)"
+source_url = "https://register.cacbg.bg/"
+channel = "file"
+licence = "не е посочен (публичен регистър по закон)"
+cadence = "веднъж седмично; нова годишна вълна през август и септември"
+tables = [
+  "pub_deklaracii.entry", "pub_deklaracii.declaration", "pub_deklaracii.tbl", "pub_deklaracii.item",
+  "pub_deklaracii.year_stat", "pub_deklaracii.category_stat", "pub_deklaracii.source_state", "pub_deklaracii.source_problem",
+  "deklaracii.entry", "deklaracii.declaration", "deklaracii.decl_table", "deklaracii.item",
+  "deklaracii_src.list_entry", "deklaracii_src.declaration", "deklaracii_src.decl_table", "deklaracii_src.item",
+]
+
+[[source]]
+source = "list"
+title_bg = "Годишните списъци (list.xml)"
+url = "https://register.cacbg.bg/"
+channel = "file"
+dataset = "deklaracii.register"
+cadence = "неделя"
+stale_after = "10 days"
+hold_alert_after = "8 days"
+
+[[source]]
+source = "decl"
+title_bg = "Декларациите (XML)"
+url = "https://register.cacbg.bg/"
+channel = "file"
+dataset = "deklaracii.register"
+cadence = "новите файлове, веднъж седмично"

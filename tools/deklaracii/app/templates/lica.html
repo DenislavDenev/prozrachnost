@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_m.html" import tools, year_select, person %}
+{% block title %}Лица{% endblock %}
+{% block main %}
+<h1>Лица и декларации</h1>
+<p class="lede">Редовете са от годишните списъци на регистъра. Хора с еднакви имена не се свързват: всеки ред е отделен.</p>
+<form class="ctl" method="get" action="/lica">{{ year_select(stats, year) }}
+<label>Категория <select name="k"><option value="">всички</option>{% for x in categories %}<option value="{{ x }}" {% if x == k %}selected{% endif %}>{{ x|truncate(80) }}</option>{% endfor %}</select></label>
+<label>Име, институция или длъжност <input type="search" name="q" value="{{ q }}"></label><button>Покажи</button></form>
+<section class="p">{{ tools('Резултат', 'people', 'Търси в показаните') }}
+<p class="sub">{% if total > rows|length %}Показани са първите {{ rows|length|num }} от {{ total|num }}; CSV дава всички.{% else %}{{ total|num }} реда.{% endif %}</p>
+<div class="scroll"><table id="people" class="sortable"><thead><tr><th>Име</th><th>Длъжност</th><th>Институция</th><th>Декларация</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ person(r, year.year) }}</td><td>{{ r.position }}</td><td>{{ r.institution }}<div class="mut">{{ r.category|truncate(90) }}</div></td><td>{% if r.read %}прочетена{% elif r.failed %}не е разчетена{% elif r.xml_file %}още не е прочетена{% else %}<span class="nodata">няма файл в списъка</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4">Няма намерени редове.</td></tr>{% endfor %}</tbody></table></div>
+{% if year %}<div class="src">register.cacbg.bg · списък {{ year.year }} · <a href="/lica.csv?{{ urlencode({'godina': year.year, 'k': k, 'q': q}) }}">CSV</a> · <a href="/lica.json?{{ urlencode({'godina': year.year, 'k': k, 'q': q}) }}">JSON</a></div>{% endif %}</section>
+{% endblock %}

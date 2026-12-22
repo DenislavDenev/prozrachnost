@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Болници{% endblock %}
+{% block main %}
+<h1>Болници</h1>
+<p class="lede">{% if year %}{% if oblast %}Област {{ oblast.label_bg }}{% else %}Цялата страна{% endif %}, {{ year }} г. (до {{ period[0]|month }}): <b>{{ rows|length|count('лечебно заведение', 'лечебни заведения') }}</b>, изплатени <b>{{ total|money }}</b>{% if category %} за {{ labels.CATEGORIES[category]|lower }}{% endif %}.{% if period[1] %} Видовете плащане свършват в различни месеци.{% endif %}{% else %}Източниците още не са прочетени.{% endif %}</p>
+<form class="ctl" method="get" action="/bolnici">
+  <label>Година <select name="y">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+  <label>Вид плащане <select name="k"><option value="">Всички</option>{% for k, n in labels.CATEGORIES.items() %}<option value="{{ k }}" {% if k == category %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+  <label>Област <select name="o"><option value="">Всички</option>{% for o in oblasts %}<option value="{{ o.oblast_code }}" {% if oblast and o.oblast_code == oblast.oblast_code %}selected{% endif %}>{{ o.label_bg }}</option>{% endfor %}</select></label>
+  <button type="submit">Покажи</button>
+</form>
+<section class="p">{{ tools('Лечебни заведения', 'hospitals', 'Търси по име или номер') }}<div class="scroll tall"><table id="hospitals" class="sortable"><thead><tr><th>Лечебно заведение</th><th>Рег. № {{ help('reg_no') }}</th><th>Област</th><th class="n">Изплатено, € {{ help('paid') }}</th><th class="n">Година по-рано, € {{ help('previous') }}</th><th class="n">Промяна</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="l" href="/bolnitsa?r={{ r.reg_no|q }}">{{ r.name }}</a></td><td>{{ r.reg_no if r.numbered else 'без номер' }}</td><td>{{ r.oblast }}</td><td class="n" data-v="{{ r.amount }}">{{ r.amount|num }}</td><td class="n" data-v="{{ r.previous if r.previous is not none else '' }}">{{ r.previous|num }}</td>{% set g = change(r.amount, r.previous) %}<td class="n" data-v="{{ g if g is not none else '' }}">{{ g|pct }}</td></tr>
+{% else %}<tr><td colspan="6">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">НЗОК · <a href="{{ labels.PAYMENTS }}">отчети по лечебни заведения</a> · <a href="/bolnici.csv?{{ query }}">CSV</a> · търсенето стеснява само таблицата</div></section>
+{% endblock %}

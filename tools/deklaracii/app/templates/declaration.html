@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Декларация{% endblock %}
+{% block main %}
+<h1>{{ d.declarant if d else listed[0].declarant }}</h1>
+<p class="lede">{% if d %}{{ labels.FORMS[d.form] }}{% if d.decl_type %}, {{ labels.TYPES[d.decl_type] }}{% endif %}{% if d.decl_year %} за <b>{{ d.decl_year }} г.</b>{% endif %}{% if d.position %} · {{ d.position }}{% endif %}{% if d.work %}, {{ d.work }}{% endif %}{% if d.reversal %} <span class="flag">поправителна</span>{% endif %}
+{% elif listed[0].failed %}Тази декларация не е разчетена. Виж оригинала при източника.{% else %}Тази декларация още не е прочетена. Виж оригинала при източника.{% endif %}</p>
+<p class="asof">{% if d %}Подадена на {{ d.decl_date|date }}{% if d.entry_number %}, входящ номер {{ d.entry_number }} от {{ d.entry_date|date }}{% endif %}. Прочетена на {{ d.read_at|date }}. {% endif %}<a class="l" href="{{ source }}" rel="noopener">Оригиналът в регистъра ↗</a>{% if d %} · <a class="l" href="/deklaracii/{{ year }}/{{ xml_file|q }}.csv">CSV</a>{% endif %}</p>
+<section class="p"><h2>В списъка на регистъра за {{ year }} г.</h2><ul>{% for e in listed %}<li>{{ e.category }} · {{ e.institution }} · {{ e.position }}</li>{% else %}<li>Файлът вече не е в списъка.</li>{% endfor %}</ul></section>
+{% if d %}<p class="sub">Имената на съпруг, партньор, деца и трети лица, адресите и номерата не се показват. Марки, видове и основания са обобщени до общи думи; пълният текст е в оригинала.</p>{% endif %}
+{% for t in tables %}{% if not t.disabled %}
+<section class="p"><h2>{{ labels.SECTIONS[t.section] }}</h2><p class="sub">Таблица {{ t.table_num }}: {{ t.description }}</p>
+{% if not t.declared %}<p>Няма нищо за деклариране.</p>
+{% elif not t.rows %}<p class="nodata">Отбелязано е, че има нещо за деклариране, но в таблицата няма попълнени стойности.</p>
+{% else %}{% set cols = columns(t.rows) %}<div class="scroll"><table class="sortable"><thead><tr>{% for f, title in cols %}<th class="{{ 'n' if f in labels.NUMERIC }}">{{ title }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in t.rows %}<tr>{% for f, title in cols %}<td class="{{ 'n' if f in labels.NUMERIC }}">{% if f == 'company_name' and r.declared_eik %}<a class="l" href="{{ TENDER }}/companies/{{ r.declared_eik }}" rel="noopener">{{ r.company_name or 'ЕИК ' ~ r.declared_eik }}</a>{% else %}{{ cell(r, f) }}{% endif %}{% if loop.first and r.group_label %}<div class="mut">{{ r.group_label }}</div>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% if t.rows|selectattr('unreadable')|list %}<p class="mut">Някои стойности не са записани като число в декларацията и не са показани.</p>{% endif %}{% endif %}</section>
+{% endif %}{% endfor %}
+{% endblock %}

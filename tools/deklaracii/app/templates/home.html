@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_m.html" import tools, year_select %}
+{% block main %}
+<h1>Декларации</h1>
+{% if year %}
+<p class="lede">В списъка на регистъра за {{ year.year }} г. са вписани <b>{{ year.persons|num }} лица</b> в <b>{{ year.institutions|num }} институции</b>. Прочетени са <b>{{ year.files_read|num }} от {{ year.files|num }} декларации</b>.</p>
+<p class="asof">Списъкът е прочетен на {{ year.list_read_at|date }}. Лицата се броят по редовете в списъка: едно лице в две институции е два пъти.</p>
+{% if year.files_read < year.files %}<p class="warn">Декларациите се четат постепенно. Докато не са всички, броят на имотите и задълженията по категории не е пълен.{% if year.files_failed %} {{ year.files_failed|num }} файла не са разчетени.{% endif %}</p>{% endif %}
+{% else %}<p class="lede">Източникът още не е прочетен.</p>{% endif %}
+<details class="explain"><summary>С прости думи</summary>
+<p>Хората на висши и много други публични длъжности подават декларация: какви имоти, коли, пари в банка, заеми и дялове във фирми имат, и какви доходи са получили. Регистърът ги публикува по години.</p>
+<p>Пример: ред „апартамент, Пловдив, 76 кв.м, 1/2, член на семейството“ значи, че половината апартамент е на съпруг, партньор или дете на декларатора. Имената им не се показват.</p>
+<p>Числата тук не са оценка за никого. Цената на имот е тази при придобиването му, не пазарната днес.</p></details>
+<form class="ctl" method="get" action="/">{% if stats %}{{ year_select(stats, year) }}<noscript><button>Покажи</button></noscript>{% endif %}</form>
+<form class="ctl" method="get" action="/lica"><label>Търси по име, институция или длъжност <input type="search" name="q"></label><button>Търси</button></form>
+<section class="p">{{ tools('Категории', 'categories', 'Търси категория') }}<div class="scroll tall"><table id="categories" class="sortable"><thead><tr><th>Категория</th><th class="n">Декларации в списъка</th><th class="n">Прочетени</th><th class="n">С имоти</th><th class="n">С превозни средства</th><th class="n">Със задължения</th><th class="n">С дружества</th></tr></thead><tbody>
+{% for r in categories %}<tr><td><a class="l" href="/kategorii?godina={{ r.year }}&amp;k={{ r.category|q }}">{{ r.category }}</a></td><td class="n">{{ r.declarations|num }}</td><td class="n">{{ r.files_read|num }}</td>{% for f in ('with_property', 'with_vehicle', 'with_debt', 'with_company') %}<td class="n">{% if r.files_read %}{{ r[f]|num }}{% else %}<span class="nodata">няма данни</span>{% endif %}</td>{% endfor %}</tr>
+{% else %}<tr><td colspan="7">Няма данни.</td></tr>{% endfor %}</tbody></table></div>
+<div class="src">Регистър на лицата, заемащи публични длъжности · <a href="https://register.cacbg.bg/">register.cacbg.bg</a>{% if year %} · <a href="/index.csv?godina={{ year.year }}">CSV</a>{% endif %}</div></section>
+<section class="p"><h2>Декларации с несъответствие</h2>
+<p>Регистърът публикува отделни списъци на проверките, приключили с несъответствие. Тук те още не са прочетени; виж ги при източника: {% for y, url in labels.MISMATCH %}<a class="l" href="{{ url }}" rel="noopener">{{ y }} ↗</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p></section>
+{% endblock %}

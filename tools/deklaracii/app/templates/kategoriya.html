@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_m.html" import tools, year_select, person %}
+{% block title %}Категория{% endblock %}
+{% block main %}
+<h1>{{ k }}</h1>
+<p class="lede">Колко реда има в декларацията на всеки от категорията. Броят не е стойност и не е класация: един имот може да е на един ред, а дяловете в него на няколко.</p>
+<form class="ctl" method="get" action="/kategorii"><input type="hidden" name="k" value="{{ k }}">{{ year_select(stats, year) }}<noscript><button>Покажи</button></noscript></form>
+<section class="p">{{ tools('По декларации', 'category', 'Търси име или институция') }}<div class="scroll"><table id="category" class="sortable"><thead><tr><th>Име</th><th>Институция</th><th class="n">Имоти, реда</th><th class="n">Превозни средства</th><th class="n">Задължения</th><th class="n">Дружества</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ person(r, year.year) }}<div class="mut">{{ r.position }}</div></td><td>{{ r.institution }}</td>{% for f in ('property', 'vehicle', 'debt', 'company') %}<td class="n">{% if r.read %}{{ (r[f] or 0)|num }}{% else %}<span class="nodata">няма данни</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<div class="src">register.cacbg.bg · списък {{ year.year }} · <a href="/kategorii.csv?{{ urlencode({'godina': year.year, 'k': k}) }}">CSV</a></div></section>
+{% endblock %}
