@@ -277,6 +277,9 @@ def prosecution_table(c, r, m=0):
         if row['indicator'].startswith(prefix):
             name = row['indicator'][len(prefix):]
             table.setdefault(name, dict(name=name, key=row['indicator'], values={}))['values'][row['year']] = row
+    for row in table.values():   # a row of shares, not of counts: «Съотношение на общо решени към наблюдавани преписки»
+        values = [v['value'] for v in row['values'].values() if v['value'] is not None]
+        row['percent'] = bool(values) and 0 < max(values) <= 1
     return sorted({row['year'] for row in found}), list(table.values())
 
 

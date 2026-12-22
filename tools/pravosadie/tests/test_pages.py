@@ -53,6 +53,13 @@ def test_the_start_page_says_the_figures_of_the_report(client):
     assert 'През 2025 г.' in lede and '544 035' in lede and 'спрямо 2024 г.' in lede
 
 
+def test_a_row_of_shares_is_shown_as_percentages_and_not_charted(client):
+    text = client.get('/prokuratura?r=1').text
+    row = re.search(r'<tr><td>Съотношение[^<]*</td>.*?</tr>', text, re.S)[0]
+    assert '%' in row
+    assert 'value="Съотношение' not in text
+
+
 def test_csv_has_the_same_courts_as_the_page(client):
     text = client.get('/sadilishta?y=2025&k=as').text
     on_page = re.findall(r'href="/sadilishta/(as-[a-z-]+)"', text)
