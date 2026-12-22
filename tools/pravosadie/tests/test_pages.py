@@ -65,7 +65,7 @@ def test_csv_has_the_same_courts_as_the_page(client):
     on_page = re.findall(r'href="/sadilishta/(as-[a-z-]+)"', text)
     csv_rows = client.get('/sadilishta.csv?y=2025&k=as').text.strip().splitlines()
     assert csv_rows[0].startswith(chr(0xfeff) + 'Година')
-    assert len(csv_rows) - 1 == len(on_page) == 6
+    assert len(csv_rows) - 1 == len(on_page) == 5
     assert all(any(f',{code},' in line for line in csv_rows[1:]) for code in on_page)
     data = client.get('/api/sadilishta.json?y=2025&k=as').json()
     assert sorted(c['court_code'] for c in data['courts']) == sorted(on_page)

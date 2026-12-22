@@ -76,7 +76,7 @@ def test_the_published_figures_are_the_ones_of_the_file(conn):
     assert one(conn, 'SELECT count(*), sum(finished) FROM pub_pravosadie.court_year') == (178, 544035)
     # an appellate court of the movement file carries its time and pending cases beside its workload
     assert one(conn, '''SELECT count(*) FROM pub_pravosadie.court_year y JOIN pub_pravosadie.court c USING (court_code)
-        WHERE c.kind = 'as' AND y.within_3m IS NOT NULL AND y.pending_end IS NOT NULL''') == (6,)
+        WHERE c.kind IN ('as', 'vas') AND y.within_3m IS NOT NULL AND y.pending_end IS NOT NULL''') == (6,)
     # no movement read for a district court: no figure, not zero
     assert one(conn, '''SELECT count(*) FROM pub_pravosadie.court_year y JOIN pub_pravosadie.court c USING (court_code)
         WHERE c.kind = 'rs' AND y.within_3m IS NOT NULL''') == (0,)
@@ -99,10 +99,10 @@ def test_a_corrected_figure_supersedes_the_old_one_and_is_logged(conn):
 def test_a_later_publication_revises_the_year_instead_of_adding_it(conn):
     data = vss('2025_01')
     assert read(conn, 2025, 1, data) is None
-    assert read(conn, 2026, 1, data.replace('551 304'.encode('cp1251'), '551 300'.encode('cp1251'), 1)) is None
+    assert read(conn, 2026, 1, data.replace('23 284,90'.encode('cp1251'), '23 200,00'.encode('cp1251'), 1)) is None
     publish(conn)
     assert one(conn, '''SELECT count(*), min(value), min(year_file), bool_and(revised) FROM pub_pravosadie.national
-        WHERE grp = 'all' AND indicator = 'finished' AND year = 2024''') == (1, 551300, 2026, True)
+        WHERE grp = 'all' AND indicator = 'man_months' AND year = 2024''') == (1, 23200, 2026, True)
     assert one(conn, '''SELECT revised FROM pub_pravosadie.national
         WHERE grp = 'all' AND indicator = 'finished' AND year = 2025''') == (False,)
 
