@@ -1,6 +1,6 @@
-// Околна среда: the interactive map (AGENTS.md 7). One SVG on the common plane (EPSG:3035, Eurostat GISCO): Bulgaria
-// with the neighbouring countries grey around it. Fires colour the oblasts, regions or macro-regions; earthquakes are
-// circles, larger for a larger magnitude. Data from /api/karta.json, kept until the page is left.
+// Труд и пенсии: the interactive map (AGENTS.md 7). One SVG on the common plane (EPSG:3035, Eurostat GISCO): Bulgaria
+// with the neighbouring countries grey around it; oblasts, regions or macro-regions are coloured by one value, linear for
+// a rate and logarithmic for money and counts. Data from /api/karta.json, kept until the page is left.
 //   zoom: the buttons, Ctrl + wheel, double click, two fingers; move: drag (the wheel and one finger scroll the page)
 //   hover: the place is outlined and its value shown; click (on the map or the list): it is selected, its borders drawn
 //   clearly and its row marked in the list, which scrolls inside itself; the map does not move
@@ -31,15 +31,10 @@
   svg.style.aspectRatio = `${ASPECT}`;
   const b = bbox(G.bg['0'].BG);
   const grow = (f) => { const w = Math.max(b.w * f, b.h * f * ASPECT), h = w / ASPECT; return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h }; };
-  const HOMES = { fire: grow(1.16), quake: grow(2.2) };
-  const home = () => (d.m === 'zemetreseniya' ? HOMES.quake : HOMES.fire);
+  const home = () => grow(1.16);
   const setView = (v) => {
     view = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
-    for (const c of points.querySelectorAll('circle')) c.setAttribute('r', radius(+c.dataset.v));
-    for (const c of top.querySelectorAll('circle')) c.setAttribute('r', radius(+c.dataset.v) + view.w / 250);
   };
-  // the circles keep their size on the screen at any zoom: a share of the width of the view
-  const radius = (mag) => view.w * (0.0022 + Math.max(0, mag - 1) * 0.0028);
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   function fly(to, ms) {
     const from = view, t0 = performance.now();
@@ -58,9 +53,10 @@
   for (const [c, dd] of Object.entries(G.world)) world.append(pathEl(dd, { 'data-code': c, class: c === 'BG' ? 'ctx' : 'far' }));
   borders.append(pathEl(G.bg['0'].BG, { class: 'bgline' }));
   function colours(data) {   // one continuous gradient of the accent, log scale
+    const scale = data.linear ? (v) => v : Math.log1p;
     const vals = data.items.map((it) => it.v).filter((v) => v != null && v > 0).sort((a, z) => a - z);
-    const lo = Math.log1p(vals[0] || 0), hi = Math.log1p(vals[vals.length - 1] || 0), L = hi - lo || 1;
-    return (v) => (v == null ? 'var(--line-2)' : v <= 0 ? '#fff' : `color-mix(in srgb, var(--accent) ${Math.round(8 + ((Math.log1p(v) - lo) / L) * 92)}%, #fff)`);
+    const lo = scale(vals[0] || 0), hi = scale(vals[vals.length - 1] || 0), L = hi - lo || 1;
+    return (v) => (v == null ? 'var(--line-2)' : v <= 0 ? '#fff' : `color-mix(in srgb, var(--accent) ${Math.round(8 + ((scale(v) - lo) / L) * 92)}%, #fff)`);
   }
   function areaLayer(data) {
     if (!layerCache.has(data.l)) {
@@ -73,39 +69,22 @@
     for (const p of g.children) p.style.fill = fill(values.get(p.dataset.code) ?? null);
     return g;
   }
-  function plainLayer() {   // under the earthquakes: the municipalities as light ground
-    if (!layerCache.has('plain')) {
-      const g = document.createElementNS(NS, 'g');
-      for (const s of Object.values(M.shapes)) g.append(pathEl(s.d, { class: 'plain' }));
-      layerCache.set('plain', g);
-    }
-    return layerCache.get('plain');
-  }
   function draw(data) {
-    const quake = data.m === 'zemetreseniya';
-    layers.replaceChildren(quake ? plainLayer() : areaLayer(data));
-    // one circle per event, made once; the larger ones are drawn first so the small ones stay reachable
-    points.replaceChildren(...(quake ? [...data.items].sort((a, z) => z.v - a.v).map((it) => {
-      let c = circles.get(it.code);
-      if (!c) { c = document.createElementNS(NS, 'circle'); c.dataset.code = it.code; circles.set(it.code, c); }
-      c.setAttribute('cx', it.x); c.setAttribute('cy', it.y); c.dataset.v = it.v; c.setAttribute('r', radius(it.v));
-      return c;
-    }) : []));
+    layers.replaceChildren(areaLayer(data));
   }
 
   // ---------- the text, the controls and the list ----------
-  const digits = () => (d.m === 'zemetreseniya' ? 1 : 0);
+  const digits = () => d.digits;
   function texts(data) {
-    $('k-h2').textContent = data.m === 'zemetreseniya' ? `Земетресения${data.latest ? ' до ' + data.latest : ''}`
-      : `${data.title} по ${data.plural.toLowerCase()}${data.y ? ', ' + data.y : ''}`;
+    $('k-h2').textContent = `${data.title} по ${data.plural.toLowerCase()}${data.y ? ', ' + data.years.find((p) => p[0] === data.y)[1] : ''}`;
     $('k-lede').textContent = data.lede;
     $('k-plural').textContent = data.plural;
     $('k-h-name').querySelector('.sort').textContent = data.single;
     $('k-h-unit').querySelector('.sort').textContent = data.unit;
     $('k-ds').textContent = data.dataset; $('k-ds').href = data.source; $('k-csv').href = data.csv;
-    $('k-year').innerHTML = data.years.map((y) => `<option value="${y}"${y === data.y ? ' selected' : ''}>${y}</option>`).join('');
+    $('k-year').innerHTML = data.years.map(([v, t]) => `<option value="${v}"${v === data.y ? ' selected' : ''}>${t}</option>`).join('');
     $('k-year-box').hidden = !data.years.length;
-    $('k-level').hidden = !data.levels.length;
+    $('k-level').hidden = data.levels.length < 2;
     $('k-level').innerHTML = data.levels.map(([k, n]) => `<a href="/karta?m=${data.m}&l=${k}" data-l="${k}"${k === data.l ? ' aria-current="page"' : ''}>${n}</a>`).join('');
     $('k-measure').querySelectorAll('a').forEach((a) => (a.dataset.m === data.m ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     const q = new URLSearchParams({ m: data.m, l: data.l }); if (data.y) q.set('y', data.y);
@@ -120,12 +99,11 @@
   }
 
   // ---------- hover, tooltip, selection ----------
-  const shape = (code) => points.querySelector(`[data-code="${code}"]`) || layers.querySelector(`[data-code="${code}"]`);
+  const shape = (code) => layers.querySelector(`[data-code="${code}"]`);
   function showTip(e, code) {
     const it = byCode.get(code), r = svg.parentElement.getBoundingClientRect();
     if (!it) { tip.hidden = true; return; }
-    const what = d.m === 'zemetreseniya' ? `Магнитуд ${fmt(it.v, 1)}, дълбочина ${fmt(it.depth, 0)} km`
-      : it.v == null ? 'няма данни' : `${fmt(it.v)} ${esc(d.unit)}${it.rank ? ` · ${it.rank}-о място` : ''}`;
+    const what = it.v == null ? 'няма данни' : `${fmt(it.v, digits())} ${esc(d.unit)}${it.rank ? ` · ${it.rank}-о място` : ''}`;
     tip.innerHTML = `<b>${esc(it.name)}</b><br>${what}`;
     tip.hidden = false;
     const x = e.clientX - r.left, y = e.clientY - r.top;
@@ -141,9 +119,8 @@
     // the borders of the selection on top of everything: a white halo and a dark line
     if (src) {
       for (const cls of ['halo', 'line']) {
-        const el = src.tagName === 'circle' ? src.cloneNode() : pathEl(src.getAttribute('d'), {});
+        const el = pathEl(src.getAttribute('d'), {});
         el.setAttribute('class', cls);
-        if (src.tagName === 'circle') { el.removeAttribute('data-code'); el.setAttribute('r', radius(+el.dataset.v) + view.w / 250); }
         top.append(el);
       }
     }
@@ -159,7 +136,7 @@
   svg.addEventListener('pointerleave', () => { tip.hidden = true; });
   svg.addEventListener('click', (e) => {
     if (moved) return;
-    const p = e.target.closest('.area, circle[data-code]');
+    const p = e.target.closest('.area');
     if (p) select(p.dataset.code);
   });
   tbody.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-code]'); if (tr && !e.target.closest('a')) select(tr.dataset.code); });
@@ -229,10 +206,9 @@
         answers.set(q, await res.json());
       }
       if (id !== requestId) return;   // a later choice has been made
-      const next = answers.get(q), flight = next.m === 'zemetreseniya' !== (d.m === 'zemetreseniya');
+      const next = answers.get(q);
       d = next; sel = null; top.replaceChildren(); tip.hidden = true;
       draw(next); texts(next); list(next);
-      if (flight) fly(home(), 700);
       document.querySelector('[data-filter="k-list"]').dispatchEvent(new Event('input'));
     } catch (_) { $('k-lede').textContent = 'Не успяхме да прочетем данните. Показани са последните заредени стойности.'; }
   }

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}{{ oblast.label_bg }}{% endblock %}
+{% block main %}
+<h1>{{ oblast.label_bg }}</h1>
+<p class="lede">{% if latest %}Регистрирана безработица за {{ latest.month|month }} г.: <b>{{ latest.rate|num(2) }}%</b> (<b>{{ latest.registered|num }} души</b>). {% endif %}{% if noi and noi[0][1].get('pensioners') is not none %}Пенсионери през {{ noi[0][0] }} г.: <b>{{ noi[0][1].pensioners|num }} души</b>. {% endif %}{% if wages %}Средна годишна заплата за {{ wages[-1].year }} г.: <b>{{ wages[-1].wage_eur|money }}</b>.{% endif %}{% if not (latest or noi or wages) %}Още няма данни.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>Три източника за една област. Безработицата е месечна {{ help('rate') }}, пенсиите и обезщетенията са по поделението на НОИ {{ help('tp') }}, заплатата е за година {{ help('wage') }}.</p></details>
+<section class="p"><h2>Равнище на безработица, %</h2><div class="chart" data-src="/api/series.json?k=rate&o={{ oblast.oblast_code }}" data-digits="2"></div><div class="src">Агенция по заетостта · <a href="{{ source }}">месечни бюлетини</a> · <a href="/bezrabotica.csv?o={{ oblast.oblast_code }}">CSV</a></div></section>
+<div class="grid">
+<section class="p s6"><h2>Средна годишна заплата, €</h2><div class="chart" data-src="/api/series.json?k=wage&s={{ oblast.oblast_code }}" data-type="bar" data-digits="0"></div><div class="src">НСИ · <a href="{{ nsi }}">таблица</a> · <a href="/zaplati.csv?o={{ oblast.oblast_code }}">CSV</a></div></section>
+<section class="p s6"><h2>Пенсионери</h2><div class="chart" data-src="/api/series.json?k=noi&d=pensioners&o={{ oblast.oblast_code }}" data-type="bar" data-digits="0"></div><div class="src">НОИ · <a href="/pensii">по поделения</a></div></section>
+</div>
+<section class="p">{{ tools('Пенсии и обезщетения по години', 'noi', 'Търси година') }}<div class="scroll"><table id="noi" class="sortable"><thead><tr><th>Година</th>{% for k, v in labels.NOI.items() %}<th class="n">{{ v[0] }}</th>{% endfor %}</tr></thead><tbody>
+{% for year, values in noi %}<tr><td>{{ year }}</td>{% for k in labels.NOI %}<td class="n" data-v="{{ values[k] if values.get(k) is not none else '' }}">{{ values.get(k)|num }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="7">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">НОИ · <a href="{{ noi_source }}">data.egov.bg</a></div></section>
+{% endblock %}

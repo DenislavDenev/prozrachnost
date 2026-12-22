@@ -191,3 +191,6 @@ th.n .sort { flex-direction: row-reverse; }
 .top circle.halo { stroke: #fff; stroke-width: 6; }
 .layers path.plain { fill: #e9f1ee; stroke: #fff; cursor: default; }
 .tabs[hidden], .ctl label[hidden] { display: none; }
+
+/* the rows that sum up */
+tr.total td, tfoot td { background: var(--surface-2); font-weight: 600; }
