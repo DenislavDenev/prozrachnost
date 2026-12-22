@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Администрации{% endblock %}
+{% block main %}
+<h1>Администрации</h1>
+<p class="lede">Структурите от Административния регистър с обявения щат {{ help('staff') }} и незаетите места {{ help('vacant') }} към датата на четене.</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Щатът е колко длъжности има по разписание, не колко души работят в момента. Пример: щат 40 с 4 незаети значи 36 заети. Съветите и комисиите без обявен щат са с „няма данни“, не с нула.</p></details>
+<section class="p">{{ tools('По видове структури', 'cats', 'Търси вид') }}<div class="scroll"><table id="cats" class="sortable"><thead><tr><th>Вид</th><th class="n">Структури</th><th class="n">С обявен щат</th><th class="n">Щат</th><th class="n">Незаети</th><th>Прочетено</th></tr></thead><tbody>
+{% for r in cats %}<tr><td><a class="l" href="/administracii?k={{ r.category }}">{{ labels.CATEGORIES[r.category] }}</a></td><td class="n">{{ r.structures|num }}</td><td class="n">{{ r.with_staff|num }}</td><td class="n">{{ r.staff|pos }}</td><td class="n">{{ r.vacant|pos }}</td><td data-v="{{ r.read_on.isoformat() }}">{{ r.read_on|date }}</td></tr>
+{% else %}<tr><td colspan="6">Регистърът още не е прочетен.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="{{ labels.IISDA }}">ИИСДА</a></div></section>
+<form class="ctl" method="get" action="/administracii">
+  <label>Вид <select name="k" onchange="this.form.submit()"><option value="">всички</option>{% for key, n in labels.CATEGORIES.items() %}<option value="{{ key }}" {% if key == k %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+  <label>Област <select name="o" onchange="this.form.m.value='';this.form.submit()"><option value="">всички</option>{% for x in districts %}<option value="{{ x }}" {% if x == o %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+  <label>Община <select name="m" onchange="this.form.submit()"><option value="">всички</option>{% for code, n in municipalities %}<option value="{{ code }}" {% if code == m %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+  <noscript><button type="submit">Покажи</button></noscript>
+</form>
+<section class="p">{{ tools('Структури', 'str', 'Търси структура') }}<div class="scroll tall"><table id="str" class="sortable"><thead><tr><th>Структура</th><th>Област</th><th class="n">Щат</th><th class="n">Служебни</th><th class="n">Трудови</th><th class="n">Незаети</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{% if r.iisda_id is not none %}<a class="l" href="{{ labels.IISDA }}/{{ r.category }}{% if r.category != 'administration_council_of_ministers' %}/{{ r.iisda_id }}{% endif %}">{{ r.name }}</a>{% else %}{{ r.name }}{% endif %}</td><td>{{ r.district or 'няма данни' }}</td><td class="n">{{ r.staff_total|pos }}</td><td class="n">{{ r.staff_civil|pos }}</td><td class="n">{{ r.staff_labour|pos }}</td><td class="n">{{ r.vacant_total|pos }}</td></tr>
+{% else %}<tr><td colspan="6">Няма структури за този избор.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="{{ labels.IISDA }}">ИИСДА</a> · <a href="/administracii.csv?{{ urlencode({'k': k or '', 'o': o or '', 'm': m or ''}) }}">CSV</a></div></section>
+{% endblock %}

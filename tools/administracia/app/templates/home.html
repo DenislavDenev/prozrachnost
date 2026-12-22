@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_m.html" import help %}
+{% block main %}
+<h1>Администрация и ЗДОИ</h1>
+<p class="lede">{% if counter %}През платформата за достъп до обществена информация са подадени <b>{{ counter.filed|count('заявление', 'заявления') }}</b>, от тях <b>{{ counter.overdue|num }}</b> са непроизнесени в срок. {% endif %}
+{% if staff is not none %}Администрацията има <b>{{ staff|count('щатна бройка', 'щатни бройки') }}</b> в структурите с обявен щат. {% endif %}
+{% if complaints %}През {{ complaints[-1].year }} г. регистърът на Омбудсмана показва <b>{{ complaints[-1].n|count('жалба', 'жалби') }}</b>.{% endif %}
+{% if not (counter or staff is not none or complaints) %}Източниците още не са прочетени.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Всеки може да поиска информация от държавна или общинска институция. Законът дава срок за отговор. Тук се вижда колко заявления получава всяка институция и колко остават без отговор в срока {{ help('overdue') }}.</p>
+<p>Пример: институция със 100 заявления и 20 непроизнесени в срок е закъсняла по всяко пето. Това не казва защо и не значи, че информацията е отказана.</p>
+<p>Отделно са щатът на администрацията {{ help('staff') }} и жалбите, подадени до Омбудсмана.</p></details>
+<div class="grid">
+<section class="p s3"><h2>Заявления по месеци</h2><p class="sub">{% if t.total %}По датата на подаване, за {{ t.total|count('заявление', 'заявления') }} от платформата.{% else %}Списъкът още не е прочетен.{% endif %}</p>
+<div class="chart" data-src="/api/series.json?k=requests-month" data-type="bar" data-digits="0"></div><div class="src"><a href="{{ labels.PITAY }}">Платформа за достъп до обществена информация</a> · <a href="/zdoi.csv">CSV</a></div></section>
+<section class="p s6"><h2>Най-много непроизнесени в срок {{ help('overdue') }}</h2>
+<div class="scroll short"><table class="sortable"><thead><tr><th>Институция</th><th class="n">Непроизнесени</th><th class="n">Всички</th></tr></thead><tbody>
+{% for i in worst %}<tr><td><a class="l" href="/zdoi/institutsiya?i={{ i.institution|q }}">{{ i.institution }}</a></td><td class="n">{{ i.no_decision|num }}</td><td class="n">{{ i.total|num }}</td></tr>
+{% else %}<tr><td colspan="3">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">Статистика на платформата · <a href="/zdoi">всички институции</a></div></section>
+<section class="p s6"><h2>Най-питани институции</h2>
+<div class="scroll short"><table class="sortable"><thead><tr><th>Институция</th><th class="n">Заявления</th><th class="n">Одобрени</th></tr></thead><tbody>
+{% for i in most %}<tr><td><a class="l" href="/zdoi/institutsiya?i={{ i.institution|q }}">{{ i.institution }}</a></td><td class="n">{{ i.total|num }}</td><td class="n">{{ i.approved|num }}</td></tr>
+{% else %}<tr><td colspan="3">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">Статистика на платформата · <a href="/zdoi.csv">CSV</a></div></section>
+<section class="p s3"><h2>Жалби до Омбудсмана по години</h2><p class="sub">Текущата година е неприключила.</p>
+<div class="chart" data-src="/api/series.json?k=complaints-year" data-type="bar" data-digits="0"></div><div class="src"><a href="{{ labels.OMBUDSMAN }}">Омбудсман на Република България</a> · <a href="/ombudsman.csv">CSV</a></div></section>
+</div>
+{% endblock %}
