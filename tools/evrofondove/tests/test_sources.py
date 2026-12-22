@@ -153,3 +153,24 @@ def test_the_totals_of_the_source_must_agree_or_be_the_pinned_difference():
     assert run.difference(rows, (n - 2, total - 500, paid - 20), known)
     # the source repaired itself: taken in with no difference
     assert run.agreement(rows, (n, total, paid), known) == run.SAME
+
+
+def test_a_contract_without_a_contractor_is_kept_and_an_unknown_one_stops_the_read():
+    d = answer()
+    d['contracts'][0]['entityId'] = ''
+    rows = read(d)
+    assert rows['e:'] == {'kind': 'other', 'eik': None, 'name': None, 'city': None, 'municipality': None, 'district': None}
+    assert rows['#']['entities'] == len(d['entities']) + 1
+    d['contracts'][0]['entityId'] = 'nobody'
+    with pytest.raises(ShapeError):
+        read(d)
+    d = answer()
+    d['projects'][0]['projectBeneficiary']['entityId'] = ''
+    with pytest.raises(ShapeError):
+        read(d)
+
+
+def test_a_programme_with_missing_projects_is_never_pinned():
+    # a pinned difference may say that the API has more than the totals table, never that projects or money are missing
+    for projects, total, paid in run.differences().values():
+        assert projects >= 0 and total >= 0 and paid >= 0

@@ -250,6 +250,10 @@ def programme(stream):
         versions.sort(key=lambda v: json.dumps(v, sort_keys=True, ensure_ascii=False))
         for n, data in enumerate(versions, 1):
             rows[f'c:{key}#{n}'] = data
+    # a contract may name no contractor at all (an empty entityId, seen in the rural development programme): it keeps
+    # its amount and points at a participant with nothing known about it
+    if any(k[0] == 'c' and v['entity'] == '' for k, v in rows.items()):
+        rows.setdefault('e:', {'kind': 'other', **dict.fromkeys(('eik', 'name', 'city', 'municipality', 'district'))})
     unknown = set()
     for key, data in rows.items():
         if key[0] == 'p':
@@ -261,7 +265,8 @@ def programme(stream):
         unknown.update(r for r in refs if f'e:{r}' not in rows)
     if unknown:
         raise ShapeError(f'{len(unknown)} субекта се споменават, но ги няма в списъка, напр. {sorted(unknown)[0]}')
-    rows['#'] = {'projects': seen['projects'], 'contracts': seen['contracts'], 'entities': seen['entities']}
+    rows['#'] = {'projects': seen['projects'], 'contracts': seen['contracts'],
+                 'entities': sum(k.startswith('e:') for k in rows)}
     return rows
 
 
