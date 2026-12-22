@@ -1,4 +1,4 @@
-// Околна среда: charts from /api/series.json (ECharts, local), sortable and filterable tables, the "?" hints.
+// Енергия: charts from /api/series.json (ECharts, local), sortable and filterable tables, the "?" hints.
 // Everything else is server HTML.
 const MONTHS = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
 const PALETTE = ['#0b7a5e', '#121417', '#8a5cb8', '#c2587a', '#7a8b2c'];
@@ -25,14 +25,17 @@ async function drawChart(el) {
   const series = j.series.filter((s) => s.points.length);
   const old = echarts.getInstanceByDom(el);
   if (!series.length) { if (old) old.dispose(); el.textContent = 'Няма данни.'; return; }
-  const d = +(el.dataset.digits ?? 1), bar = el.dataset.type === 'bar';
-  const times = [...new Set(series.flatMap((s) => s.points.map((p) => p[0])))].sort();
+  const d = +(el.dataset.digits ?? 1), bar = el.dataset.type === 'bar' || series.some((s) => s.type === 'bar');
+  const color = (s, i) => s.color || PALETTE[i % PALETTE.length];
+  // the server gives every series in the order of time; the hour that comes twice in autumn keeps its place
+  const times = [...new Set(series.flatMap((s) => s.points.map((p) => p[0])))];
+  if (!times.every((t) => t.includes(':'))) times.sort();
   const byT = series.map((s) => new Map(s.points.map((p) => [p[0], p[1]])));
   let leg = el.previousElementSibling;
   if (!leg || !leg.classList.contains('legend')) { leg = document.createElement('div'); leg.className = 'legend'; el.before(leg); }
   leg.replaceChildren(...(series.length > 1 ? series.map((s, i) => {
     const item = document.createElement('span'), mark = document.createElement('i');
-    mark.style.background = PALETTE[i % PALETTE.length]; item.append(mark, s.name); return item;
+    mark.style.background = color(s, i); item.append(mark, s.name); return item;
   }) : []));
   if (!old) el.textContent = '';
   const start = Math.max(0, times.indexOf(times.find((t) => t >= ZOOM_FROM))) / Math.max(1, times.length - 1) * 100;
@@ -53,7 +56,8 @@ async function drawChart(el) {
     dataZoom: [{ type: 'slider', start, bottom: 8, height: 22, borderColor: '#e1e4e8', fillerColor: 'rgba(11,122,94,.08)',
       handleStyle: { color: '#0b7a5e' }, labelFormatter: (i) => period(times[i] || '') }],   // only the slider: an "inside" zoom takes the wheel and the finger from the page
     series: series.map((s, i) => ({
-      name: s.name, type: bar ? 'bar' : 'line', color: PALETTE[i % PALETTE.length], showSymbol: times.length < 40,
+      name: s.name, type: s.type || (bar ? 'bar' : 'line'), stack: s.stack ? 'all' : undefined, color: color(s, i),
+      showSymbol: times.length < 40,
       connectNulls: false, data: times.map((t) => byT[i].get(t) ?? null),
     })),
   }, true);
