@@ -44,7 +44,7 @@ CASES = [
      "WHEN r.status = 'no_decision' THEN 'open'", STORE + 'test_the_deadline_of_the_platform_decides'),
     ('gone-published', 'db/publish/01_pub_administracia.request.sql', 'WHERE gone_at IS NULL', '',
      STORE + 'test_a_list_that_lost_applications_is_held_until_a_day_later'),
-    ('pages-read-the-clean-tables', 'app/queries.py', 'FROM pub_administracia.structure', 'FROM administracia.structure',
+    ('pages-read-the-clean-tables', 'app/queries.py', 'FROM pub_administracia.counter ORDER BY', 'FROM administracia.counter ORDER BY',
      'tests/test_pages.py::test_pages_read_only_the_serving_layer'),
     ('no-data-as-zero', 'app/main.py', "    if v is None:\n        return 'няма данни'\n    q = Decimal",
      "    if v is None:\n        return '0'\n    q = Decimal", 'tests/test_pages.py::test_no_value_is_not_zero'),

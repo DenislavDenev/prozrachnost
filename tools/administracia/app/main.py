@@ -163,6 +163,8 @@ def mapdata(c, m='shtat', l='obshtini'):
         else:
             code, name, href = p['nuts3_code'], p['oblast'], None
         g = groups.setdefault(code, dict(code=code, name=name, href=href, staff=None, vacant=None, total=None, no_decision=None))
+        if l == 'obshtini' and name not in g['name'].split(' и '):   # a municipality younger than the outlines
+            g['name'] += f' и {name}'
         for key in ('staff', 'vacant', 'total', 'no_decision'):
             if p[key] is not None:
                 g[key] = (g[key] or 0) + p[key]

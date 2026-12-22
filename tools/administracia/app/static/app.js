@@ -1,4 +1,4 @@
-// Околна среда: charts from /api/series.json (ECharts, local), sortable and filterable tables, the "?" hints.
+// Администрация и ЗДОИ: charts from /api/series.json (ECharts, local), sortable and filterable tables, the "?" hints.
 // Everything else is server HTML.
 const MONTHS = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
 const PALETTE = ['#0b7a5e', '#121417', '#8a5cb8', '#c2587a', '#7a8b2c'];

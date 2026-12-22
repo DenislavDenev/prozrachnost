@@ -116,6 +116,7 @@ def places(c):
                s.staff, s.vacant, i.total, i.no_decision
         FROM pub.municipality m JOIN pub.oblast o ON o.oblast_code = m.oblast_code
         LEFT JOIN s USING (municipality_code) LEFT JOIN i USING (municipality_code)
+        WHERE NOT m.is_gone
         ORDER BY m.name_bg''')
 
 
