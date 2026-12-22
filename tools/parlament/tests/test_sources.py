@@ -308,6 +308,25 @@ def test_two_more_sheets_of_the_wide_roll_call():
     assert votes[0][:4] == (334, "АЛЕКСАНДЪР РУМЕНОВ НЕНКОВ", "ГЕРБ", 1) and votes[0][4] == "П"
 
 
+def test_the_online_votes_of_2020_are_votes_and_the_second_block_is_the_item():
+    """19.11.2020: the file by group has two blocks per item, the hall alone ("Общо:" 110 for) and the hall with those
+    who voted online ("Общо: система за гласуване + онлайн" 119 for, ГЕРБ "80+6"). The roll call writes an online vote
+    as "онлайн +": it is a vote, and the second block is what it adds up to."""
+    items, votes = parse.groups(parse.sheet(raw("gv191120.xlsx"))), parse.rollcall(parse.sheet(raw("iv191120.xlsx")))
+    assert len(items) == 43 and items[2]["total"] == (119, 8, 1, 128) and items[2]["groups"]["ГЕРБ"] == (86, 0, 0, 86)
+    assert sum(1 for v in votes if v[3] == 2 and v[4] == "+") == 119
+    assert parse.check(items, votes)[0] == []
+
+
+def test_the_ways_the_online_sittings_of_2020_and_2021_are_typed():
+    """Cells as they stand in the files: "онлайн+" (20.11.2020), "он лайн" (28.01.2021), a Latin O (21.04.2021),
+    "1 онлайн" as a count (23.04 and 20.08.2021), an item titled "ОНЛАЙН на" (18.11.2020)."""
+    typed = ("онлайн +", "онлайн+", "онлайн -", "онлайн =", "онлайн", "он лайн", "O", "P")
+    assert [parse._one("1245", "А", "ДПС", "1", c)[4] for c in typed] == ["+", "+", "-", "=", "Д", "Д", "О", "Р"]
+    assert parse._count("1 онлайн", "ДПС") == 1
+    assert parse.ITEM.match("Номер (1) РЕГИСТРАЦИЯ ОНЛАЙН на 18-11-2020 09:03").group(2) == "РЕГИСТРАЦИЯ"
+
+
 def test_a_bill_and_the_short_title_of_its_votes():
     from ingest import bills
     b = parse.bill(raw("bill-166636.json"))
