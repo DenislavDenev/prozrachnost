@@ -1,0 +1,16 @@
+/* What only Моята община has; the rest is the shared app.css. */
+.search { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 16px 0; }
+.search input { flex: 1 1 220px; max-width: 420px; }
+.search button { font: 600 14.5px var(--font-body); height: 36px; padding: 0 16px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent); color: #fff; cursor: pointer; }
+.wrap > .p { margin-top: 16px; }
+.p h3 { font-size: 15px; margin: 18px 0 8px; }
+td small, th small { display: block; font-weight: 400; font-size: 11.5px; }
+th { vertical-align: top; }
+.scroll.list { max-height: 320px; overflow-y: auto; }
+.help-trigger { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; line-height: 1; border: 1px solid #d6e4df; border-radius: 50%; background: #fff; color: #0b7a5e; font-size: 11px; font-weight: 600; vertical-align: middle; cursor: help; }
+.help-trigger:focus-visible { outline: 2px solid #0b7a5e; outline-offset: 2px; }
+.state-popover { position: fixed; z-index: 1000; width: 360px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 16px); overflow: auto; padding: 16px; border: 1px solid #0b7a5e; border-radius: 6px; background: #fff; font-size: 13px; line-height: 1.5; box-sizing: border-box; }
+.state-popover[hidden] { display: none; }
+.state-popover p { margin: 10px 0; }
+.state-popover a { color: #0b7a5e; }
+.help-close { float: right; border: 0; background: #fff; color: #0b7a5e; padding: 0; cursor: pointer; }

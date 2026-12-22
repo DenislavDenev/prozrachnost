@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Сравнение{% endblock %}
+{% block main %}
+<h1>Две общини една до друга</h1>
+<p class="lede">Всяко число носи своя период; различни периоди не се изваждат едно от друго.</p>
+<form class="search" method="get" action="/sravni">
+  <label for="a">Първа</label><input type="search" id="a" name="a" list="places" value="{{ a }}" placeholder="Община" autocomplete="off">
+  <label for="b">Втора</label><input type="search" id="b" name="b" list="places" value="{{ b }}" placeholder="Община" autocomplete="off">
+  <datalist id="places">{% for l in labels %}<option value="{{ l }}">{% endfor %}</datalist>
+  <button type="submit">Сравни</button>
+</form>
+{% if chosen[0] or chosen[1] %}
+<section class="p"><div class="tools"><h2>Показатели</h2><input type="search" data-filter="cmp" aria-label="Търси показател" placeholder="Търси показател"></div>
+<div class="scroll"><table id="cmp" class="sortable"><thead><tr><th>Показател</th>{% for p in chosen %}<th class="n">{% if p %}<a class="l" href="/obshtini/{{ p.eik }}">{{ p.name }}</a><small class="mut">област {{ p.oblast }}</small>{% else %}не е избрана{% endif %}</th>{% endfor %}</tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.ind.title }}{% if r.per %} на човек{% endif %}{% if r.ind.scope == 'oblast' %}<small class="mut">за областта</small>{% endif %}</td>
+  {% for cell in r.cells %}<td class="n" data-v="{{ cell[0] if cell else '' }}">{% if cell %}{{ figure(cell[0], r.unit, r.digits) }}<small class="mut">{{ cell[1] }}</small>{% else %}няма данни{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+<div class="src">Инструментите на Прозрачност · <a href="/sources">източници</a> · <a href="/sravni.csv?{{ query }}">CSV</a></div></section>
+{% endif %}
+{% endblock %}

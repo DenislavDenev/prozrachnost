@@ -1,0 +1,6 @@
+<form class="search" action="/nameri" method="get" role="search">
+  <label for="q">Намери общината си</label>
+  <input type="search" id="q" name="q" list="places" value="{{ q|default('') }}" placeholder="Име на община" autocomplete="off" required>
+  <datalist id="places">{% for l in labels %}<option value="{{ l }}">{% endfor %}</datalist>
+  <button type="submit">Покажи</button>
+</form>

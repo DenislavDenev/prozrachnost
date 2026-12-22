@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Източници{% endblock %}
+{% block main %}
+<h1>Източници</h1>
+<p class="lede">Моята община не чете нищо сама от държавата: взема публикуваното от другите инструменти. Всеки показател се чете отделно; при неуспех или по-малко редове остава запазеното.</p>
+<section class="p"><div class="tools"><h2>Показатели</h2><input type="search" data-filter="src" aria-label="Търси" placeholder="Търси"></div>
+<div class="scroll"><table id="src" class="sortable"><thead><tr><th>Инструмент</th><th>Показател</th><th>Набор</th><th>Състояние</th><th>Последно успешно четене</th><th>Данни към</th><th class="n">Редове</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="l" href="{{ r.url }}" rel="noopener">{{ r.tool }}</a></td><td>{{ r.title }}</td><td>{{ r.dataset }}</td><td>{{ r.state }}</td><td>{{ r.last_ok|date }}</td><td>{{ r.as_of|date }}</td><td class="n" data-v="{{ r.rows if r.rows is not none else '' }}">{{ r.rows|num }}</td></tr>{% endfor %}
+</tbody></table></div><div class="src">Условията за ползване на всеки набор са на страницата „Източници“ на инструмента · <a href="/sources.csv">CSV</a></div></section>
+{% endblock %}
