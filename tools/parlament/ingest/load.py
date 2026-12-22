@@ -192,7 +192,7 @@ def sitting(conn, sid, get):
         state(conn, ref, status="no-votes", error="; ".join(why) or None, last_ok="now", rows=0)
         return "no-votes", assembly
     s["assembly"] = assembly
-    found = {"gv": {}, "iv": {}}
+    found, unread = {"gv": {}, "iv": {}}, []
     for path in sorted(s["files"], reverse=True):              # the newest upload first (the name starts with its time)
         named = parse.file_date(path)
         if named not in (None, s["date"]):
@@ -208,11 +208,18 @@ def sitting(conn, sid, get):
             why.append(f"{path.rsplit('/', 1)[-1]}: {reason}")
             continue
         if k == "gv":
-            days = {it["at"].date() for it in parse.groups(body).values()}
+            try:
+                days = {it["at"].date() for it in parse.groups(body).values()}
+            except parse.ShapeError as e:      # another file by group of the sitting may read (03.04.2020)
+                unread.append(f"{path.rsplit('/', 1)[-1]}: {e}")
+                continue
             if days != {s["date"]}:
                 why.append(f"{path.rsplit('/', 1)[-1]}: гласуванията в него са от {', '.join(f'{d:%d.%m.%Y}' for d in sorted(days))}")
                 continue
         found[k].setdefault(hashlib.sha256(body).hexdigest(), (path, body))
+    if unread and not found["gv"]:      # none reads: refused and reported, not a sitting without files
+        raise parse.ShapeError("; ".join(unread + why))
+    why += unread
     if not (found["gv"] and found["iv"]):
         missing = " и ".join(x for x, k in (("по групи", "gv"), ("поименно", "iv")) if not found[k])
         state(conn, ref, status="no-files", error="; ".join([f"няма четим файл {missing}", *why])[:2000], last_ok="now", rows=0)
@@ -223,9 +230,12 @@ def sitting(conn, sid, get):
             if conn.execute("SELECT 1 FROM parlament.sitting WHERE id = %s AND gv_sha = %s AND iv_sha = %s", (sid, gsha, isha)).fetchone():
                 state(conn, ref, status="ok", error=None, last_ok="now")
                 return "unchanged", s["assembly"]
-            items = parse.groups(gv)
-            votes, aside = parse.split_shifted(items, parse.rollcall(iv))
-            bad, notes = parse.check(items, votes, {mp: g for mp, (_, g) in aside.items()})
+            try:
+                items = parse.groups(gv)
+                votes, aside = parse.split_shifted(items, parse.rollcall(iv))
+                bad, notes = parse.check(items, votes, {mp: g for mp, (_, g) in aside.items()})
+            except parse.ShapeError as e:      # a file of this pair cannot be read: the next pair
+                bad = [str(e)]
             tried.append(bad)
             if not bad:
                 break
