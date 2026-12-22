@@ -1,6 +1,7 @@
 """The steps of the tool against the test database: from the archive and from the answers of the sources to the
 serving layer. Nothing is deleted, a suspicious read waits, and the pages change only with a publication."""
 import datetime as dt
+import json
 from decimal import Decimal
 
 import pytest
@@ -223,9 +224,10 @@ def test_a_corrected_bulletin_keeps_the_earlier_rows(conn, archive):
 
 
 def test_an_unknown_column_stops_that_table_only(conn, archive):
-    bad = (FIX / 'air' / 'quarter-pm10.json').read_text(encoding='utf-8')
-    bad = bad.replace('Средна за периода', 'Медиана за периода').encode()
-    archive.air(changed={'quarter-pm10': bad})
+    table = json.loads((FIX / 'air' / 'quarter-pm10.json').read_bytes())
+    head = table['data'][1]
+    head[head.index('Средна за периода')] = 'Медиана за периода'
+    archive.air(changed={'quarter-pm10': json.dumps(table).encode()})
     problems, stats = air_step(conn, archive)
     assert len(problems) == 1 and stats['rejected'] == 1
     assert one(conn, "SELECT count(*) FROM pub_sreda.air_stat WHERE pollutant = 'PM10'") == 0
