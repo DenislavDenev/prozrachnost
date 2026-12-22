@@ -17,3 +17,7 @@ th { vertical-align: top; }
 .ctl label { min-width: 0; max-width: 100%; }
 select { max-width: 100%; }
 .tools form label { min-width: 0; }
+th .sort:has(small) { flex-wrap: wrap; text-align: left; }
+th .sort small { flex-basis: 100%; order: 2; }
+th.n .sort { text-align: right; }
+#all td:first-child, #all td:nth-child(2) { white-space: nowrap; }

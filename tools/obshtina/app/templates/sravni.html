@@ -10,7 +10,8 @@
 </form>
 {% if chosen[0] or chosen[1] %}
 <section class="p"><div class="tools"><h2>Показатели</h2><input type="search" data-filter="cmp" aria-label="Търси показател" placeholder="Търси показател"></div>
-<div class="scroll"><table id="cmp" class="sortable"><thead><tr><th>Показател</th>{% for p in chosen %}<th class="n">{% if p %}<a class="l" href="/obshtini/{{ p.eik }}">{{ p.name }}</a><small class="mut">област {{ p.oblast }}</small>{% else %}не е избрана{% endif %}</th>{% endfor %}</tr></thead><tbody>
+<p class="sub">{% for p in chosen if p %}<a class="l" href="/obshtini/{{ p.eik }}">Всичко за {{ p.name }}, област {{ p.oblast }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<div class="scroll"><table id="cmp" class="sortable"><thead><tr><th>Показател</th>{% for p in chosen %}<th class="n">{% if p %}{{ p.name }}<small class="mut">област {{ p.oblast }}</small>{% else %}не е избрана{% endif %}</th>{% endfor %}</tr></thead><tbody>
 {% for r in rows %}<tr><td>{{ r.ind.title }}{% if r.per %} на човек{% endif %}{% if r.ind.scope == 'oblast' %}<small class="mut">за областта</small>{% endif %}</td>
   {% for cell in r.cells %}<td class="n" data-v="{{ cell[0] if cell else '' }}">{% if cell %}{{ figure(cell[0], r.unit, r.digits) }}<small class="mut">{{ cell[1] }}</small>{% else %}няма данни{% endif %}</td>{% endfor %}</tr>{% endfor %}
 </tbody></table></div>
