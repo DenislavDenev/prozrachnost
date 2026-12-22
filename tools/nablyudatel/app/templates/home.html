@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% import "_m.html" as m %}
+{% block main %}
+<h1>Наблюдател на данните</h1>
+{% if sweep %}
+<p class="lede">На {{ sweep.read_at|date }} в портала за отворени данни има <b>{{ totals.datasets|num }} набора</b> на <b>{{ totals.orgs|num }} организации</b>. По нашата мярка са спрели <b>{{ totals.stopped|num }} набора</b>{{ m.help('stopped') }} и закъсняват <b>{{ totals.late|num }}</b>.</p>
+<p class="asof">С прости думи: държавата не съобщава, когато спре да обновява някой набор. Сравняваме колко често се е обновявал досега с времето от последното обновяване{{ m.help('rhythm') }}. Наблюдаваме от {{ sweep.first_read_at|date }}, затова изчезналите и пренаписаните преди тази дата не се виждат.</p>
+{% if sweep.held_at %}<p class="asof">Обходът от {{ sweep.held_at|date }} е задържан: наборите са паднали с над 1% и чакаме второ четене.</p>{% endif %}
+<div class="grid">
+  <div class="p kpi s3"><div class="n">{{ totals.ok|num }}</div><div class="t"><a class="l" href="/nabori?s=ok">обновяват се</a></div></div>
+  <div class="p kpi s3"><div class="n">{{ totals.stopped|num }}</div><div class="t"><a class="l" href="/nabori?s=stopped">спрели</a></div></div>
+  <div class="p kpi s3"><div class="n">{{ totals.unknown|num }}</div><div class="t"><a class="l" href="/nabori?s=unknown">с твърде малко история</a></div></div>
+  <div class="p kpi s3"><div class="n">{{ totals.gone|num }}</div><div class="t"><a class="l" href="/izchezvashti">изчезнали</a>{{ m.help('gone') }}</div></div>
+  {% if has_events %}<section class="p s12"><h2>Изчезнали и пренаписани по дни</h2><div class="chart" data-src="/api/series.json" data-type="bar" data-digits="0"></div><div class="src">Източник · <a href="{{ labels.PORTAL }}">data.egov.bg</a> · <a href="/events.csv">CSV</a></div></section>{% endif %}
+  <section class="p s12">{{ m.tools('Последни промени', 'events') }}{{ m.events(events, 'events', 'Още няма изчезнали или пренаписани набори.') }}<div class="src"><a href="/events.csv">CSV на всички събития</a></div></section>
+  <section class="p s12">{{ m.tools('Организации с най-много спрели набори', 'top') }}<div class="scroll"><table id="top" class="sortable"><thead><tr><th>Организация</th><th class="n">Спрели</th><th class="n">Набори</th></tr></thead><tbody>
+  {% for o in orgs %}<tr><td><a class="l" href="/organizacii/{{ o.org_id }}">{{ o.name }}</a></td><td class="n">{{ o.stopped|num }}</td><td class="n">{{ o.datasets|num }}</td></tr>{% else %}<tr><td colspan="3">Няма спрели набори.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/organizacii.csv">CSV на всички организации</a></div></section>
+</div>
+{% else %}<p class="lede">Каталогът още не е прочетен.</p>{% endif %}
+{% endblock %}

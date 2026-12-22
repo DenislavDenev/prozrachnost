@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% import "_m.html" as m %}
+{% block title %}{{ d.name }}{% endblock %}
+{% block main %}
+<h1>{{ d.name }}</h1>
+<p class="lede"><a class="l" href="/organizacii/{{ d.org_id }}">{{ d.org_name }}</a>. Състояние: <b>{{ labels.STATUS[d.status] }}</b>{% if d.gone_at %} от <b>{{ d.gone_at|date }}</b>{% endif %}. {% if d.median_days is not none %}Обичайно се обновява през <b>{{ d.median_days|days }} дни</b>{{ m.help('rhythm') }}, {% endif %}последно на {{ d.last_update|date }}.</p>
+<p class="asof"><a class="l" href="{{ labels.DATASET_URL }}{{ d.uri }}" rel="noopener">Виж набора в data.egov.bg ↗</a> · Условия за ползване: {{ labels.TERMS.get(d.terms_id, 'не са посочени') }} · Дни с обновяване: {{ d.updates|num }} · Виждаме го от {{ d.first_seen_at|date }}{% if d.used_by %} · Ползваме го: {{ d.used_by }}{% endif %}{% if d.reported %} · Има сигнал от потребител (виж в портала){% endif %}</p>
+<div class="grid">
+<section class="p s12">{{ m.tools('Ресурси', 'resources', 'Търси ресурс') }}<div class="scroll tall"><table id="resources" class="sortable"><thead><tr><th>Ресурс</th><th>Версия</th><th>Добавен</th><th>Сменен</th><th class="n">Копия в архива</th></tr></thead><tbody>
+{% for r in resources %}<tr><td><a class="l" href="{{ labels.PORTAL }}data/resourceView/{{ r.uri }}" rel="noopener">{{ r.name or r.uri }}</a>{% if r.gone_at %}<div class="mut">изчезнал на {{ r.gone_at|date }}</div>{% endif %}</td><td>{{ r.version or 'няма данни' }}</td><td data-v="{{ r.created_at.isoformat() if r.created_at else '' }}">{{ r.created_at|date }}</td><td data-v="{{ r.updated_at.isoformat() if r.updated_at else '' }}">{{ r.updated_at|date }}</td><td class="n">{% if r.copies %}{{ r.copies|num }}, последно {{ r.copy_at|date }}{% else %}не се архивира{% endif %}</td></tr>{% else %}<tr><td colspan="5">Наборът няма ресурси.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/nabori/{{ d.uri }}/resursi.csv">CSV</a></div></section>
+<section class="p s12">{{ m.tools('Промени от началото на наблюдението', 'events') }}{{ m.events(events, 'events', 'Не сме видели промени.') }}</section>
+</div>
+{% endblock %}

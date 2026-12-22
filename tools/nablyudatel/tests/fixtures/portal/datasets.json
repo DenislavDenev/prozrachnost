@@ -1,0 +1,402 @@
+{
+ "success": true,
+ "total_records": 5,
+ "datasets": [
+  {
+   "id": 24250,
+   "uri": "5d6a1858-d317-4430-9e97-5ecf17a17458",
+   "org_id": 358,
+   "name": "Информация за броя на регистрираната на територията  на ОДЗ - Добрич земеделска и горска техника",
+   "descript": "Описание",
+   "locale": "bg",
+   "category_id": 1,
+   "terms_of_use_id": 1,
+   "visibility": 1,
+   "source": "ОД \"Земеделие\" Добрич",
+   "version": "2.1",
+   "author_name": "Примерно Лице",
+   "author_email": "lice@example.org",
+   "support_name": "Примерно Лице",
+   "support_email": "lice@example.org",
+   "sla": "",
+   "status": 2,
+   "forum_link": null,
+   "followers_count": 0,
+   "reported": 0,
+   "created_at": "2026-12-22 14:47:18",
+   "updated_at": "2026-12-22 16:23:26",
+   "created_by": 271,
+   "updated_by": 3358,
+   "resource": {
+    "ac5aeb39-d3c7-47ac-9ab5-8273bda1a6b2": {
+     "id": 133758,
+     "data_set_id": 24250,
+     "name": "Информация за броя на регистрираната на територията  на ОДЗ - Добрич земеделска и горска техника",
+     "descript": 333378,
+     "uri": "ac5aeb39-d3c7-47ac-9ab5-8273bda1a6b2",
+     "version": "1",
+     "resource_type": 1,
+     "file_format": 1,
+     "resource_url": null,
+     "http_rq_type": null,
+     "authentication": null,
+     "post_data": null,
+     "http_headers": null,
+     "schema_descript": null,
+     "schema_url": null,
+     "is_reported": 0,
+     "created_at": "2026-12-22 14:53:58",
+     "updated_at": "2026-12-22 14:53:58",
+     "updated_by": null,
+     "created_by": 271,
+     "deleted_by": null,
+     "deleted_at": null,
+     "upl_freq": null,
+     "upl_freq_type": null,
+     "is_migrated": null
+    }
+   },
+   "formats": [
+    "CSV"
+   ],
+   "tags": [
+    {
+     "id": 305,
+     "name": "горска техника"
+    },
+    {
+     "id": 398,
+     "name": "добрич"
+    },
+    {
+     "id": 581,
+     "name": "земеделска техника"
+    },
+    {
+     "id": 2107,
+     "name": "техника"
+    }
+   ]
+  },
+  {
+   "id": 24249,
+   "uri": "7b25fcd4-acba-4c83-8428-43db13123dca",
+   "org_id": 358,
+   "name": "Информация за броя на регистрираната на територията  на ОДЗ - Добрич земеделска и горска техника",
+   "descript": "Описание",
+   "locale": "bg",
+   "category_id": 1,
+   "terms_of_use_id": 1,
+   "visibility": 1,
+   "source": "ОД \"Земеделие\" Добрич",
+   "version": "2.1",
+   "author_name": "Примерно Лице",
+   "author_email": "lice@example.org",
+   "support_name": "Примерно Лице",
+   "support_email": "lice@example.org",
+   "sla": "",
+   "status": 2,
+   "forum_link": null,
+   "followers_count": 0,
+   "reported": 0,
+   "created_at": "2026-12-22 14:23:24",
+   "updated_at": "2026-12-22 16:25:55",
+   "created_by": 271,
+   "updated_by": 3358,
+   "resource": {
+    "4cd4ea7f-0898-49df-965a-fe160c66b2e1": {
+     "id": 133761,
+     "data_set_id": 24249,
+     "name": "Информация за броя на регистрираната на територията  на ОДЗ - Добрич земеделска и горска техника",
+     "descript": 333384,
+     "uri": "4cd4ea7f-0898-49df-965a-fe160c66b2e1",
+     "version": "1",
+     "resource_type": 1,
+     "file_format": 1,
+     "resource_url": null,
+     "http_rq_type": null,
+     "authentication": null,
+     "post_data": null,
+     "http_headers": null,
+     "schema_descript": null,
+     "schema_url": null,
+     "is_reported": 0,
+     "created_at": "2026-12-22 16:23:37",
+     "updated_at": "2026-12-22 16:23:37",
+     "updated_by": null,
+     "created_by": 271,
+     "deleted_by": null,
+     "deleted_at": null,
+     "upl_freq": null,
+     "upl_freq_type": null,
+     "is_migrated": null
+    }
+   },
+   "formats": [
+    "CSV"
+   ],
+   "tags": [
+    {
+     "id": 305,
+     "name": "горска техника"
+    },
+    {
+     "id": 398,
+     "name": "добрич"
+    },
+    {
+     "id": 581,
+     "name": "земеделска техника"
+    },
+    {
+     "id": 2107,
+     "name": "техника"
+    }
+   ]
+  },
+  {
+   "id": 24248,
+   "uri": "0359b374-d3ba-43b1-b516-1a15129c3af4",
+   "org_id": 358,
+   "name": "Регистър на имотите с променено предназначение",
+   "descript": "Описание",
+   "locale": "bg",
+   "category_id": 1,
+   "terms_of_use_id": 1,
+   "visibility": 1,
+   "source": "ОД \"Земеделие\" Добрич",
+   "version": "2.1",
+   "author_name": "Примерно Лице",
+   "author_email": "lice@example.org",
+   "support_name": "Примерно Лице",
+   "support_email": "lice@example.org",
+   "sla": "",
+   "status": 2,
+   "forum_link": null,
+   "followers_count": 0,
+   "reported": 0,
+   "created_at": "2026-12-22 14:05:49",
+   "updated_at": "2026-12-22 16:27:26",
+   "created_by": 271,
+   "updated_by": 3358,
+   "resource": {
+    "64c5db2d-ef6f-4e16-8e73-767204302e7a": {
+     "id": 133764,
+     "data_set_id": 24248,
+     "name": "Регистър на имотите с променено предназначение",
+     "descript": 333390,
+     "uri": "64c5db2d-ef6f-4e16-8e73-767204302e7a",
+     "version": "1",
+     "resource_type": 1,
+     "file_format": 1,
+     "resource_url": null,
+     "http_rq_type": null,
+     "authentication": null,
+     "post_data": null,
+     "http_headers": null,
+     "schema_descript": null,
+     "schema_url": null,
+     "is_reported": 0,
+     "created_at": "2026-12-22 16:26:31",
+     "updated_at": "2026-12-22 16:26:31",
+     "updated_by": null,
+     "created_by": 271,
+     "deleted_by": null,
+     "deleted_at": null,
+     "upl_freq": null,
+     "upl_freq_type": null,
+     "is_migrated": null
+    }
+   },
+   "formats": [
+    "CSV"
+   ],
+   "tags": [
+    {
+     "id": 398,
+     "name": "добрич"
+    },
+    {
+     "id": 657,
+     "name": "имоти"
+    },
+    {
+     "id": 1526,
+     "name": "регистър"
+    },
+    {
+     "id": 3158,
+     "name": "предназначение"
+    },
+    {
+     "id": 3459,
+     "name": "променено"
+    }
+   ]
+  },
+  {
+   "id": 24247,
+   "uri": "d516cf98-4a13-4a15-a193-c09d15617488",
+   "org_id": 138,
+   "name": "Регистър на културните институти в община Никопол",
+   "descript": "Описание",
+   "locale": "bg",
+   "category_id": 2,
+   "terms_of_use_id": 1,
+   "visibility": 1,
+   "source": null,
+   "version": "2.1",
+   "author_name": "Примерно Лице",
+   "author_email": "lice@example.org",
+   "support_name": "Примерно Лице",
+   "support_email": "lice@example.org",
+   "sla": "",
+   "status": 2,
+   "forum_link": null,
+   "followers_count": 0,
+   "reported": 0,
+   "created_at": "2026-12-22 13:10:31",
+   "updated_at": "2026-12-22 15:36:55",
+   "created_by": 3511,
+   "updated_by": 3358,
+   "resource": {
+    "8af77505-c4a8-4c2e-9fbe-f95516068d7d": {
+     "id": 133750,
+     "data_set_id": 24247,
+     "name": "Регистър на културните институти в община Никопол за 2025 г.",
+     "descript": 333353,
+     "uri": "8af77505-c4a8-4c2e-9fbe-f95516068d7d",
+     "version": "1",
+     "resource_type": 1,
+     "file_format": 1,
+     "resource_url": null,
+     "http_rq_type": null,
+     "authentication": null,
+     "post_data": null,
+     "http_headers": null,
+     "schema_descript": null,
+     "schema_url": null,
+     "is_reported": 0,
+     "created_at": "2026-12-22 13:12:54",
+     "updated_at": "2026-12-22 13:12:54",
+     "updated_by": null,
+     "created_by": 3511,
+     "deleted_by": null,
+     "deleted_at": null,
+     "upl_freq": null,
+     "upl_freq_type": null,
+     "is_migrated": null
+    }
+   },
+   "formats": [
+    "CSV"
+   ],
+   "tags": [
+    {
+     "id": 676,
+     "name": "институти"
+    },
+    {
+     "id": 786,
+     "name": "културни"
+    },
+    {
+     "id": 1041,
+     "name": "община"
+    },
+    {
+     "id": 1526,
+     "name": "регистър"
+    },
+    {
+     "id": 3811,
+     "name": "436/2017"
+    },
+    {
+     "id": 5789,
+     "name": "Никопол"
+    }
+   ]
+  },
+  {
+   "id": 24246,
+   "uri": "25409613-bf9e-4e50-a621-899d07560640",
+   "org_id": 138,
+   "name": "Регистър на военните паметници на територията на община Никопол",
+   "descript": "Описание",
+   "locale": "bg",
+   "category_id": 2,
+   "terms_of_use_id": 1,
+   "visibility": 1,
+   "source": null,
+   "version": "2.1",
+   "author_name": "Примерно Лице",
+   "author_email": "lice@example.org",
+   "support_name": "Примерно Лице",
+   "support_email": "lice@example.org",
+   "sla": "",
+   "status": 2,
+   "forum_link": null,
+   "followers_count": 0,
+   "reported": 0,
+   "created_at": "2026-12-22 11:35:09",
+   "updated_at": "2026-12-22 15:37:30",
+   "created_by": 3511,
+   "updated_by": 3358,
+   "resource": {
+    "531bec68-0324-4d44-aa55-ef24566c89d4": {
+     "id": 133744,
+     "data_set_id": 24246,
+     "name": "Регистър на военните паметници на територията на община Никопол",
+     "descript": 333338,
+     "uri": "531bec68-0324-4d44-aa55-ef24566c89d4",
+     "version": "1",
+     "resource_type": 1,
+     "file_format": 1,
+     "resource_url": null,
+     "http_rq_type": null,
+     "authentication": null,
+     "post_data": null,
+     "http_headers": null,
+     "schema_descript": null,
+     "schema_url": null,
+     "is_reported": 0,
+     "created_at": "2026-12-22 11:37:59",
+     "updated_at": "2026-12-22 11:37:59",
+     "updated_by": null,
+     "created_by": 3511,
+     "deleted_by": null,
+     "deleted_at": null,
+     "upl_freq": null,
+     "upl_freq_type": null,
+     "is_migrated": null
+    }
+   },
+   "formats": [
+    "CSV"
+   ],
+   "tags": [
+    {
+     "id": 238,
+     "name": "военни"
+    },
+    {
+     "id": 1041,
+     "name": "община"
+    },
+    {
+     "id": 1208,
+     "name": "паметници"
+    },
+    {
+     "id": 3811,
+     "name": "436/2017"
+    },
+    {
+     "id": 5789,
+     "name": "Никопол"
+    }
+   ]
+  }
+ ]
+}
