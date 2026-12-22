@@ -51,6 +51,8 @@ def test_a_settlement_shows_its_elections(client):
     r = client.get(f'/myasto?ekatte={code}')
     assert r.status_code == 200 and '02.04.2023' in r.text and '19.04.2026' in r.text
     assert client.get(f'/api/series.json?k=turnout&ekatte={code}').json()['series'][0]['points']
+    for url in (f'/myasto.csv?ekatte={code}', '/sektsia.csv?e=pe202604&id=010100001'):
+        assert len(client.get(url).text.splitlines()) >= 2, url
 
 
 def test_abroad_is_not_on_the_map(client):

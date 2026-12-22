@@ -462,6 +462,33 @@ def settlement_page(request: Request, ekatte: str, c=Depends(snap)):
                   sections=queries.sections(c, latest, ekatte=ekatte) if latest else [], source=SOURCE)
 
 
+@app.get('/sektsia.csv')
+def section_csv(e: str, id: str, c=Depends(snap)):
+    election, _ = chosen_election(c, e)
+    row = queries.section(c, election['election_code'], id)
+    if not row:
+        raise HTTPException(404, 'Няма такава секция')
+    names = {p['party_id']: p['party_name'] for p in queries.parties(c, election['election_code'])}
+    return csv_response('izbori-sektsia', [['Избор', 'Секция', 'Партия или коалиция', 'Гласове', 'Хартия', 'Машини']]
+                        + plain([[election['title_bg'], id, names[int(p)], *v]
+                                 for p, v in sorted(row['votes'].items(), key=lambda kv: -kv[1][0])]))
+
+
+@app.get('/myasto.csv')
+def settlement_csv(ekatte: str, c=Depends(snap)):
+    place = queries.settlement(c, ekatte)
+    if not place:
+        raise HTTPException(404, 'Няма такова населено място')
+    leaders = queries.settlement_leaders(c, ekatte)
+    out = [['Дата', 'Избор', 'Населено място', 'Секции', 'По списък', 'Дописани', 'Гласували', 'Активност, %',
+            'Партия или коалиция', 'Гласове']]
+    for h in queries.settlement_history(c, ekatte):
+        head = [h['held_on'].isoformat(), h['title_bg'], place['name_bg'], h['sections'], h['voters_list'], h['added'],
+                h['voted'], turnout_of(h)]
+        out += plain([head + [name, votes] for name, votes in leaders.get(h['election_code'], []) if votes])
+    return csv_response('izbori-myasto', out)
+
+
 # ---------------------------------------------------------------- signals
 
 @app.get('/signali', response_class=HTMLResponse)

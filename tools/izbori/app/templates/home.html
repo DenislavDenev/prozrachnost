@@ -15,7 +15,7 @@
 <section class="p s6"><h2>Активност по избори</h2><p class="sub">Процент от избирателите по списък и дописаните. Всеки вид избор е отделна линия.</p><div class="chart" data-src="/api/series.json?k=turnout" data-digits="1"></div><div class="src">ЦИК · <a href="/sources.csv">източниците (CSV)</a></div></section>
 <section class="p s6"><h2>Гласували в чужбина</h2><p class="sub">души, първи тур</p><div class="chart" data-src="/api/series.json?k=abroad" data-type="bar" data-digits="0"></div><div class="src">ЦИК · <a href="/rezultati?o=abroad">секции в чужбина</a></div></section>
 </div>
-<section class="p"><h2>Изборите</h2><div class="scroll tall"><table class="sortable"><thead><tr><th>Дата</th><th>Избор</th><th class="n">Активност</th><th>Бележка</th></tr></thead><tbody>
+<section class="p"><div class="tools"><h2>Изборите</h2><input type="search" data-filter="elections" aria-label="Търси избор" placeholder="Търси"></div><div class="scroll tall"><table id="elections" class="sortable"><thead><tr><th>Дата</th><th>Избор</th><th class="n">Активност</th><th>Бележка</th></tr></thead><tbody>
 {% for x in elections %}<tr><td data-v="{{ x.held_on.isoformat() }}">{{ x.held_on|date }}</td><td>{% if x.read %}<a class="l" href="/rezultati?e={{ x.election_code|q }}">{{ x.title_bg }}</a>{% else %}<a class="l" href="{{ x.results_url }}">{{ x.title_bg }}</a>{% endif %}</td><td class="n" data-v="{{ turnouts.get(x.election_code) if turnouts.get(x.election_code) is not none else '' }}">{{ turnouts.get(x.election_code)|pct }}</td><td class="mut">{{ x.note or '' }}</td></tr>
-{% else %}<tr><td colspan="4">Изборите още не са прочетени.</td></tr>{% endfor %}</tbody></table></div></section>
+{% else %}<tr><td colspan="4">Изборите още не са прочетени.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/sources.csv">CSV</a></div></section>
 {% endblock %}

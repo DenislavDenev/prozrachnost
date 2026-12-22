@@ -2,7 +2,7 @@
 
 Резултатите от изборите по общини, населени места и секции от файловете за повторно ползване на Централната избирателна комисия. Работи самостоятелно на порт 8043.
 
-Страници: `/` (табло), `/karta`, `/rezultati` (с `e`, `o`, `obsht`), `/sektsia?e=&id=`, `/myasto?ekatte=`, `/signali`, `/preferentsii`, `/sources`, `/how`. Картата чете `/api/karta.json`, графиките `/api/series.json`, източниците са и в `/sources.json`. За другите инструменти: `/api/obshtini/<ид на общината>.json`. Таблиците имат CSV.
+Страници: `/` (табло), `/karta`, `/rezultati` (с `e`, `o`, `obsht`), `/sektsia?e=&id=`, `/myasto?ekatte=`, `/signali`, `/preferentsii`, `/sources`, `/how`. Картата чете `/api/karta.json`, графиките `/api/series.json`, източниците са и в `/sources.json`. За другите инструменти: `/api/obshtini/<ид на общината>.json`. Таблиците имат CSV (и `/sektsia.csv`, `/myasto.csv`).
 
 ## Какво има
 
