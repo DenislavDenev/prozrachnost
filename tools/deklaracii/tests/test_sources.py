@@ -150,6 +150,8 @@ def test_terms_never_guess():
     assert terms.category('дарение от Иван Петров', terms.BASIS) == 'дарение'
     assert terms.company('Иван Петров') is None
     assert terms.company('ЕТ "Иван Петров"') == 'ЕТ "Иван Петров"'
+    assert terms.company('от 15.02 2022 не съм член на съвета на Централ Газ АД') is None
+    assert terms.company('Алфа ООД, управител Иван Петров') is None
     assert terms.eik_in('ЕИК 831641791') == '831641791'   # the ЕИК of the Ministry of Finance
     assert terms.eik_in('ЕИК 831641792') is None and terms.eik_in('8001014509') is None
 

@@ -113,12 +113,15 @@ _LEGAL_FORM = re.compile(
     r'застрахователно|Ltd|LLC|GmbH|Inc|Limited|S\.A\.|SRL|S\.R\.L\.|OOD|EOOD|EAD|AD|Bank)(?![\w])|'
     r'БАНК|Банк|банк|Булбанк', re.IGNORECASE)
 _NOT_A_NAME = re.compile(r'\d{10}|@|(?<!\w)(ул|бул|жк|ж\.к|ап|вх|ет)\.\s')
+# a date or a word about people makes it a sentence, not a name: such a sentence may name anyone
+_SENTENCE = re.compile(r'\d{1,2}\.\d{1,2}[\s.]+\d{4}|(?<!\w)(съм|съпруг\w*|член на|управител\w*|собственик\w*|чрез|'
+                       r'притежав\w*|дъщеря|син|майка|баща|брат|сестра|г-н|г-жа|на името)(?!\w)', re.IGNORECASE)
 
 
 def company(text):
     """The text as the name of a legal entity, or None: without a legal form it may be a person."""
     value = squash(text)
-    if not value or len(value) > 200 or _NOT_A_NAME.search(value) or not _LEGAL_FORM.search(value):
+    if not value or len(value) > 120 or _NOT_A_NAME.search(value) or _SENTENCE.search(value) or not _LEGAL_FORM.search(value):
         return None
     return value
 
