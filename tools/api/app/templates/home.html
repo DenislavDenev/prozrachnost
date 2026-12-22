@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API · Прозрачност</title>
+<meta name="description" content="Отворени данни от Прозрачност: бюджет, образование, актове и консултации. JSON и CSV, само за четене.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="/">api</a>
+  <nav aria-label="Навигация">
+    <a href="#naboori">Набори</a>
+    <a href="#kak">Как се ползва</a>
+    <a href="/v1/openapi.json">OpenAPI</a>
+    <a href="{{ hub_url }}">Всички инструменти ↗</a>
+    {{ feedback_button }}
+  </nav>
+</header>
+<main>
+  <h1>Данните, направо</h1>
+  <p>Всичко, което имаме право да раздаваме, в JSON и CSV, без регистрация. Лиценз
+    <a href="{{ licence_url }}">{{ licence }}</a>: ползвайте свободно, с посочен първоизточник.</p>
+
+  <h2 id="kak">Как се ползва</h2>
+  <div class="panel">
+    <p>Ред по ред, с филтри по колоните и страница по страница (до {{ page_max }} реда):</p>
+    <pre>/v1/data/byudzhet_state_lines?period_end=2025-12-31&amp;limit=50
+/v1/data/obrazovanie_nvo7?school_year_from=2023/2024&amp;fields=school,subject,score
+/v1/data/zakoni_acts?year=2025&amp;format=csv</pre>
+    <p><code>колона=стойност</code> избира (повторен параметър: някоя от стойностите), <code>колона_from</code> и
+      <code>колона_to</code> са граници, <code>fields</code> избира колони. Адресът на следващата страница е в
+      <code>next</code> (в CSV: заглавието <code>Link</code>). Целият ресурс наведнъж:
+      <code>/v1/dumps/&lt;ресурс&gt;.csv</code>.</p>
+    <p class="muted">Най-много {{ rate }} заявки и {{ dump_rate }} цели файла в минута от един адрес. Всеки отговор
+      носи версията на публикуването (<code>X-Publication</code>, <code>ETag</code>): докато тя не се смени,
+      данните са същите. Грешките са <code>application/problem+json</code>.</p>
+  </div>
+
+  <h2 id="naboori">Набори в API-то</h2>
+  {% for d in handed %}
+  <section class="panel">
+    <h3>{{ d.title_bg }}</h3>
+    <p class="muted">Източник: {% if d.source_url %}<a href="{{ d.source_url }}">{{ d.source_org }}</a>{% else %}{{ d.source_org }}{% endif %}
+      · лиценз на източника: {{ d.source_licence }} · проверен на {{ d.licence_checked_on.strftime('%d.%m.%Y') if d.licence_checked_on else 'няма данни' }}</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Ресурс</th><th>Какво има</th><th>Файл</th></tr></thead>
+      <tbody>
+      {% for name in d.resources %}
+        <tr><td><a href="/v1/data/{{ name }}?limit=20"><code>{{ name }}</code></a></td><td>{{ resources[name].title }}</td>
+          <td><a href="/v1/dumps/{{ name }}.csv">CSV</a></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  {% else %}
+  <p>Още няма публикувани набори.</p>
+  {% endfor %}
+
+  {% if waiting %}
+  <h2>Още не са в API-то</h2>
+  <p class="muted">Показват се в инструментите с връзка към източника, но правото да ги раздаваме още не е доказано.</p>
+  <ul>{% for d in waiting %}<li>{{ d.title_bg }} <span class="muted">({{ d.source_org }})</span></li>{% endfor %}</ul>
+  {% endif %}
+</main>
+<footer>{{ support_link }}</footer>
+</body>
+</html>

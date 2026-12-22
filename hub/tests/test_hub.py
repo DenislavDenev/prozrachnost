@@ -40,7 +40,8 @@ def test_home_lists_every_tool_by_category():
 def test_live_cards_link_out():
     html = client.get("/").text
     assert 'href="https://tender.denev.work"' in html
-    assert 'href="http://localhost:8016"' in html
+    assert 'href="https://obrazovanie.denev.work"' in html
+    assert "localhost" not in html                       # every card that works has its address in the network
     assert hub.TOOLS["obrazovanie"]["status"] == "new"
     assert 'href="https://byudzhet.denev.work"' in html
     assert hub.TOOLS["byudzhet"]["status"] == "active"
