@@ -24,6 +24,8 @@ MUTATIONS = [
     ("archive/run.py", 'if c["missing"] or c["extra"] or c["size_differs"]:', "if False:"),            # register lag not reported
     ("archive/run.py", "                if r is not None:", "                if False:"),                 # a run's new lines not registered
     ("archive/register.py", "                    if path.stat().st_size != e[\"bytes\"]:", "                    if False:"),   # the move blind to a changed file
+    ("archive/sources.py", "and max(years) >= IAOS_FROM", ""),                                        # old or other sets read
+    ("archive/sources.py", "    if seen < int(answer.get(\"total_records\") or 0):", "    if False:"),   # a cut listing taken as whole
 ]
 
 

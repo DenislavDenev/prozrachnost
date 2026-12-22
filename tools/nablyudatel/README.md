@@ -48,7 +48,7 @@ NABLYUDATEL_DSN=dbname=prozrachnost               # общата база; пр�
 
 Тестовете (`python -m pytest`) не ползват мрежата. Тестовете на регистъра искат Postgres 17 в
 `NABLYUDATEL_TEST_DSN` (база с `test` в името) и папката `tools/danni` до този инструмент.
-`python tests/mutations.py` чупи нарочно 15 правила и проверява, че тестовете падат.
+`python tests/mutations.py` чупи нарочно 17 правила и проверява, че тестовете падат.
 
 ## Лични данни
 

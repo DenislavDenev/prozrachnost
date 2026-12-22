@@ -307,3 +307,27 @@ dataset = "partii.court"
 checked_on = 2026-12-08
 display = true
 note = "Court public party register: case identifiers, registration facts and links to the original statute. No open licence for redistribution verified. Sofia City Court procedures at https://sgs.justice.bg/bg/12535 include a reuse request in Annex 4."
+
+[[licence]]
+dataset = "sreda.quakes"
+checked_on = 2026-12-22
+display = true
+note = "ndc.niggg.bas.bg states ©NIGGG-BAS and no licence: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "sreda.fires"
+checked_on = 2026-12-22
+display = true
+note = "iag.bg terms of use: content that is not public information is protected; statistics with no licence stated: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "sreda.gamma"
+checked_on = 2026-12-22
+display = true
+note = "bnra.bg states all rights reserved: the measured values are shown with a link to the bulletin, not handed out"
+
+[[licence]]
+dataset = "sreda.air"
+checked_on = 2026-12-22
+distribute = true
+note = "data.egov.bg, terms of use 1 (CC0) or 2 (CC BY) on each of the data sets of ИАОС (organisation 76), read from the portal"

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Земетресения{% endblock %}
+{% block main %}
+<h1>Земетресения</h1>
+<p class="lede">{% if events %}{{ 'В ' ~ oblast.label_bg if oblast else 'Регистрирани' }}: <b>{{ events|length|count('земетресение', 'земетресения') }}</b> от {{ events[-1].occurred_at|date }} до {{ events[0].occurred_at|date }}.{% else %}Няма земетресения за избраните условия в пазените данни.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>НИГГГ-БАН публикува списък с трусовете от последните 30 дни, включително от съседни страни. Ние пазим всеки, който сме видели, така че историята расте с времето.</p><p>Колкото е по-голям магнитудът {{ help('mag') }}, толкова по-силен е трусът. Дълбочината {{ help('depth') }} показва колко надълбоко е бил. Пример: трус с магнитуд 2 близо до повърхността може да се усети, а дълбок трус със същия магнитуд често не.</p><p>Областта е тази, в която попада епицентърът. Трусове извън България нямат област.</p></details>
+<form class="ctl" method="get">
+  <label>Област <select name="o" onchange="this.form.submit()"><option value="">Всички</option>{% for o in oblasts %}<option value="{{ o.oblast_code }}" {% if oblast and o.oblast_code == oblast.oblast_code %}selected{% endif %}>{{ o.label_bg }}</option>{% endfor %}</select></label>
+  <label>Магнитуд от <select name="mag" onchange="this.form.submit()"><option value="">всички</option>{% for m in [2, 3, 4, 5] %}<option value="{{ m }}" {% if mag == m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
+  <noscript><button>Покажи</button></noscript>
+</form>
+<section class="p"><h2>Брой по дни</h2><p class="sub">От първия ден, за който пазим данни. Ден без регистрирано земетресение е 0.</p><div class="chart" data-src="/api/series.json?k=quakes-day{% if query %}&{{ query }}{% endif %}" data-type="bar" data-digits="0"></div><div class="src">НИГГГ-БАН · <a href="{{ source }}">data.xml</a> · <a href="/zemetreseniya.csv{% if query %}?{{ query }}{% endif %}">CSV</a></div></section>
+<section class="p">{{ tools('Списък', 'quakes', 'Търси по място или дата') }}<div class="scroll tall"><table id="quakes" class="sortable"><thead><tr><th>Време</th><th class="n">Магнитуд</th><th class="n">Дълбочина, km</th><th>Район</th><th>Община</th><th>Област</th></tr></thead><tbody>
+{% for e in events %}<tr><td data-v="{{ e.occurred_at.isoformat() }}">{{ e.occurred_at|moment }}</td><td class="n" data-v="{{ e.mag }}">{{ e.mag|short(1) }}</td><td class="n" data-v="{{ e.depth_km }}">{{ e.depth_km|short(1) }}</td><td>{{ e.region|region }}</td><td>{{ e.municipality or '' }}</td><td>{{ e.oblast or '' }}</td></tr>
+{% else %}<tr><td colspan="6">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">НИГГГ-БАН · <a href="{{ source }}">ndc.niggg.bas.bg</a> · <a href="/zemetreseniya.csv{% if query %}?{{ query }}{% endif %}">CSV</a></div></section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "_m.html" import help %}
+{% block main %}
+<h1>Околна среда</h1>
+<p class="lede">{% if events %}За {{ days }} дни до {{ events[0].occurred_at|date }} НИГГГ е регистрирал <b>{{ events|length|count('земетресение', 'земетресения') }}</b>, най-силното с магнитуд <b>{{ strongest.mag|short(1) }}</b>. {% endif %}
+{% if year %}През {{ year.year }} г. (до {{ year.last_month|month }}) горски пожари: <b>{{ year.fires|num }}</b>, опожарени <b>{{ year.area|count('декар', 'декара') }}</b>. {% endif %}
+{% if low is not none %}На {{ gamma_day|date }} гама фонът е между <b>{{ low|short }} µSv/h</b> и <b>{{ high|short }} µSv/h</b>. {% endif %}
+{% if air %}Последният бюлетин за въздуха е за {{ air[0]|date }}: <b>{{ air[1]|count('превишение', 'превишения') }}</b>.{% endif %}
+{% if not (events or year or gamma or air) %}Източниците още не са прочетени.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Тук са четири неща, които държавни институции измерват: какво има във въздуха, къде и колко силно се тресе, колко гора гори и колко е естественото лъчение.</p>
+<p>Всяко число е от институцията, чийто източник е посочен под него. Пример: „1,4 пъти“ при ФПЧ10 {{ help('pm10') }} значи, че денонощната стойност е с 40% над прага {{ help('exceedance') }}.</p>
+<p>Липсващите данни не са нули. Ден без бюлетин не значи чист въздух.</p></details>
+<div class="grid">
+<section class="p s6"><h2>Земетресения по дни</h2><p class="sub">Всички регистрирани от първия ден, от който архивът пази данни.</p><div class="chart" data-src="/api/series.json?k=quakes-day" data-type="bar" data-digits="0"></div><div class="src">НИГГГ-БАН · <a href="https://ndc.niggg.bas.bg/">data.xml</a> · <a href="/zemetreseniya.csv">CSV</a></div></section>
+<section class="p s6"><h2>Опожарена горска площ по години</h2><p class="sub">декара · текущата година е неприключила</p><div class="chart" data-src="/api/series.json?k=fires-year" data-type="bar" data-digits="0"></div><div class="src">ИАГ · <a href="/pozhari">по месеци и области</a> · <a href="/pozhari.csv">CSV</a></div></section>
+<section class="p s6"><h2>Станции с превишения за 30 дни</h2><p class="sub">Дните са от бюлетините на ИАОС до {{ air[0]|date if air else 'няма данни' }}.</p>
+<div class="scroll short"><table class="sortable"><thead><tr><th>Станция</th><th>Замърсител</th><th class="n">Дни</th><th class="n">Най-много пъти {{ help('exceedance') }}</th></tr></thead><tbody>
+{% for r in air_stations[:12] %}<tr><td><a class="l" href="/vazduh/stantsiya?s={{ r.station|q }}">{{ r.station }}</a></td><td>{{ labels.POLLUTANTS[r.pollutant] }}</td><td class="n">{{ r.days|num }}</td><td class="n" data-v="{{ r.worst }}">{{ r.worst|short }}</td></tr>
+{% else %}<tr><td colspan="4">{% if air %}Няма превишения за периода в бюлетините.{% else %}Няма данни.{% endif %}</td></tr>{% endfor %}</tbody></table></div><div class="src">ИАОС · <a href="/vazduh">всички станции</a> · <a href="/vazduh.csv">CSV</a></div></section>
+<section class="p s6"><h2>Гама фон, най-високите станции</h2><p class="sub">{{ gamma_day|date if gamma_day else 'няма данни' }} · µSv/h {{ help('usvh') }}</p>
+<div class="scroll short"><table class="sortable"><thead><tr><th>Станция</th><th>Мрежа</th><th class="n">µSv/h</th></tr></thead><tbody>
+{% for g in (gamma|selectattr('value_usvh', 'ne', none)|sort(attribute='value_usvh', reverse=true))[:12] %}<tr><td>{{ g.station }}</td><td>{{ labels.NETWORKS[g.network] }}</td><td class="n" data-v="{{ g.value_usvh }}">{{ g.value_usvh|short }}</td></tr>
+{% else %}<tr><td colspan="3">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">АЯР · <a href="/radiatsiya">всички станции</a> · <a href="/radiatsiya.csv">CSV</a></div></section>
+</div>
+{% endblock %}

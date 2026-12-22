@@ -226,3 +226,48 @@ def test_one_address_down_does_not_stop_the_others(tmp_path):
         sources.urls(Store(tmp_path), FakeHttp(answers), False, FAR)
     assert "ekatte: HTTPError: HTTP Error 503" in str(e.value)
     assert list((tmp_path / "gtfs_sofia").glob("*.zip"))
+
+
+# --- data.egov.bg: the air data sets of ИАОС are found by name, a new one every month --------------------------------
+
+AIR = "За периода 01.09. - 30.09.2026 г. - Ежедневен бюлетин за качеството на атмосферния въздух в страната"
+
+
+def iaos_portal(datasets, total=None):
+    def lists(data):
+        return 200, json.dumps({"success": True, "total_records": len(datasets) if total is None else total,
+                                "datasets": datasets if json.loads(data)["page_number"] == 1 else []}).encode()
+
+    def resource(data):
+        return 200, json.dumps({"success": True, "data": [[json.loads(data)["resource_uri"]]]}).encode()
+    return FakeHttp({("POST", sources.EGOV + "listDatasets"): lists, ("POST", sources.EGOV + "getResourceData"): resource})
+
+
+def dataset(uri, name, **resources):
+    return {"uri": uri, "name": name, "terms_of_use_id": 1, "created_at": "2026-10-05 08:44:16",
+            "resource": {k: {"name": k, "version": v, "updated_at": "2026-10-05 08:44:43"} for k, v in resources.items()}}
+
+
+def test_the_air_data_sets_of_iaos_are_found_by_name_and_read_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(sources, "EGOV_SETS", {})
+    names = [AIR, "2025 г. - Озон - Данни от Националната система за контрол на качеството на атмосферния въздух",
+             "01.01-31.03.2023 г. - Озон - Данни от Националната система за контрол на качеството на атмосферния въздух",
+             "01.07.2026 г. - Публични регистри за отпадъците"]
+    datasets = [dataset(f"d{i}", n, **{f"r{i}": "1"}) for i, n in enumerate(names)]
+    st, http = Store(tmp_path), iaos_portal(datasets)
+    out = sources.egov(st, http, False, FAR)
+    assert out["new"] == 2 and out["sets"] == 2
+    catalogue = json.loads(next((tmp_path / "egov" / "iaos" / "_catalog").glob("*.json")).read_text(encoding="utf-8"))
+    assert {d["uri"] for d in catalogue} == {"d0", "d1"}     # before 2024 and the other registers are left out
+    assert list((tmp_path / "egov" / "d0" / "r0").glob("*.json"))
+    http.calls.clear()
+    assert sources.egov(st, http, False, FAR)["new"] == 0
+    assert not [c for c in http.calls if "getResourceData" in c[1]]   # an unchanged resource is not read again
+
+
+def test_a_listing_that_lost_the_air_sets_or_is_cut_is_an_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(sources, "EGOV_SETS", {})
+    with pytest.raises(Bad, match="no air data set"):
+        sources.egov(Store(tmp_path), iaos_portal([dataset("x", "Публични регистри 2026", r="1")]), False, FAR)
+    with pytest.raises(Bad, match="data sets listed"):
+        sources.egov(Store(tmp_path), iaos_portal([dataset("d", AIR, r="1")], total=5), False, FAR)

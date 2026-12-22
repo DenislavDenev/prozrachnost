@@ -1,0 +1,121 @@
+# The datasets and sources of Околна среда. pipeline.sync_registry() loads this at `migrate`.
+# Whether a dataset may be distributed is decided only in tools/danni/db/licences.toml.
+
+[[unit]]
+unit_code = "decare"
+name_bg = "декари"
+
+[[dataset]]
+dataset = "sreda.quakes"
+title_bg = "Земетресенията, регистрирани от НИГГГ-БАН"
+description_bg = "Събитията от data.xml на Националния институт по геофизика, геодезия и география: последните 30 дни, натрупани от архива."
+source_org = "НИГГГ-БАН"
+source_url = "https://ndc.niggg.bas.bg/"
+channel = "file"
+licence = "не е посочен (©NIGGG-BAS)"
+cadence = "архивът чете всеки ден"
+tables = ["pub_sreda.quake", "sreda.quake", "sreda_src.niggg_event", "pub_sreda.source_state", "pub_sreda.source_problem"]
+
+[[dataset]]
+dataset = "sreda.fires"
+title_bg = "Горски пожари по месеци и области"
+description_bg = "Брой и опожарена площ по области, растителност, вид на пожара, собственост и причини."
+source_org = "Изпълнителна агенция по горите"
+source_url = "https://www.iag.bg/fires/lang/1/index"
+channel = "html"
+licence = "не е посочен (обществена информация)"
+cadence = "всеки ден се четат последните три месеца"
+tables = ["pub_sreda.fire_month", "pub_sreda.fire_oblast", "pub_sreda.fire_breakdown", "sreda.fire_month", "sreda.fire_oblast", "sreda.fire_breakdown", "sreda_src.iag_row"]
+
+[[dataset]]
+dataset = "sreda.gamma"
+title_bg = "Радиационен гама фон"
+description_bg = "Осреднени стойности за 24 часа по станции: страната, 30-километровата зона на АЕЦ Козлодуй и София."
+source_org = "Агенция за ядрено регулиране"
+source_url = "https://bnra.bg/bg/byuletin-za-gama-fona/"
+channel = "html"
+licence = "не е посочен (©АЯР)"
+cadence = "всеки ден"
+tables = ["pub_sreda.gamma", "sreda.gamma_reading", "sreda_src.gamma_row"]
+
+[[dataset]]
+dataset = "sreda.air"
+title_bg = "Качество на атмосферния въздух"
+description_bg = "Дневните превишения на праговете и тримесечните обобщения по станции."
+source_org = "Изпълнителна агенция по околна среда"
+source_url = "https://data.egov.bg/"
+channel = "api"
+licence = "CC0 и CC BY (по набор, data.egov.bg)"
+licence_url = "https://data.egov.bg/"
+cadence = "бюлетинът всеки ден, таблиците на тримесечие"
+tables = ["pub_sreda.air_day", "pub_sreda.air_exceedance", "pub_sreda.air_stat", "sreda.air_day", "sreda.air_exceedance", "sreda.air_stat", "sreda_src.air_bulletin", "sreda_src.air_bulletin_row", "sreda_src.air_stat_row"]
+
+[[source]]
+source = "quakes"
+title_bg = "Земетресения, НИГГГ (архивът на Наблюдател)"
+url = "https://ndc.niggg.bas.bg/data.xml"
+channel = "file"
+dataset = "sreda.quakes"
+cadence = "всеки ден"
+stale_after = "36 hours"
+
+[[source]]
+source = "fires"
+title_bg = "Горски пожари, ИАГ"
+url = "https://www.iag.bg/fires/lang/1/index"
+channel = "html"
+dataset = "sreda.fires"
+cadence = "всеки ден"
+stale_after = "36 hours"
+
+[[source]]
+source = "gamma"
+title_bg = "Гама фон, АЯР"
+url = "https://bnra.bg/bg/byuletin-za-gama-fona/"
+channel = "html"
+dataset = "sreda.gamma"
+cadence = "всеки ден"
+stale_after = "36 hours"
+
+# the catalogue of the air data sets as the archive kept it; only registered, never loaded
+[[source]]
+source = "air-catalog"
+title_bg = "Списъкът на наборите на ИАОС (архивът на Наблюдател)"
+url = "https://data.egov.bg/"
+channel = "api"
+dataset = "sreda.air"
+cadence = "всеки ден"
+
+[[source]]
+source = "air-bulletin"
+title_bg = "Дневен бюлетин за въздуха, ИАОС"
+url = "https://data.egov.bg/"
+channel = "api"
+dataset = "sreda.air"
+cadence = "бюлетините излизат със закъснение от няколко дни"
+stale_after = "20 days"
+
+[[source]]
+source = "air-quarter"
+title_bg = "Тримесечни таблици за въздуха, ИАОС"
+url = "https://data.egov.bg/"
+channel = "api"
+dataset = "sreda.air"
+cadence = "на тримесечие"
+stale_after = "130 days"
+
+[[indicator]]
+indicator_code = "sreda.fires"
+dataset = "sreda.fires"
+title_bg = "Горски пожари"
+unit_code = "count"
+kind = "flow"
+definition_bg = "Брой на горските пожари в месеца по ИАГ."
+
+[[indicator]]
+indicator_code = "sreda.fire_area"
+dataset = "sreda.fires"
+title_bg = "Опожарена горска площ"
+unit_code = "decare"
+kind = "flow"
+definition_bg = "Опожарената площ от горските пожари в месеца по ИАГ, в декари."

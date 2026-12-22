@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Въздух{% endblock %}
+{% block main %}
+<h1>Въздух</h1>
+<p class="lede">{% if latest %}В бюлетина за <b>{{ latest[0]|date }}</b> има <b>{{ latest[1]|count('превишение', 'превишения') }}</b> на праговете. {% else %}Още няма прочетен бюлетин. {% endif %}Бюлетините излизат със закъснение.</p>
+<details class="explain"><summary>С прости думи</summary><p>Изпълнителната агенция по околна среда (ИАОС) измерва замърсителите в атмосферния въздух на станции в страната. Всеки ден посочва кои станции са надхвърлили праг {{ help('norm') }}, и колко пъти {{ help('exceedance') }}.</p><p>Пример: ФПЧ10 {{ help('pm10') }} с 1,4 пъти значи 40% над денонощния праг. Станция, която не е в списъка, няма превишение за този ден, а не измерена нула.</p><p>Почасовите стойности не са част от тази версия.</p></details>
+<section class="p"><h2>Превишения по месеци</h2><p class="sub">Брой превишения в бюлетините за месеца; изберете замърсител.</p>
+<div class="chips" data-for="air-chart" data-param="p"><div class="row">{% for key in ['PM10', 'SO2', 'NO2', 'CO', 'O3'] %}<button type="button" value="{{ key }}" aria-pressed="{{ 'true' if key == (pollutant or 'PM10') else 'false' }}">{{ labels.POLLUTANTS[key] }}</button>{% endfor %}</div></div>
+<div class="chart" id="air-chart" data-src="/api/series.json?k=air-month&p={{ pollutant or 'PM10' }}" data-type="bar" data-digits="0"></div><div class="src">ИАОС · <a href="{{ source }}">data.egov.bg</a> · <a href="/vazduh.csv">CSV</a></div></section>
+<section class="p">{{ tools('Превишения за последните 30 дни от бюлетините', 'recent', 'Търси станция') }}
+<form class="ctl" method="get"><label>Замърсител <select name="p" onchange="this.form.submit()"><option value="">всички</option>{% for key in ['PM10', 'SO2', 'NO2', 'CO', 'O3'] %}<option value="{{ key }}" {% if pollutant == key %}selected{% endif %}>{{ labels.POLLUTANTS[key] }}</option>{% endfor %}</select></label><noscript><button>Покажи</button></noscript></form>
+<div class="scroll tall"><table id="recent" class="sortable"><thead><tr><th>Ден</th><th>Станция</th><th>Замърсител</th><th>Норма</th><th class="n">Пъти</th><th class="n">Праг</th></tr></thead><tbody>
+{% for r in recent %}<tr><td data-v="{{ r.day.isoformat() }}">{{ r.day|date }}</td><td><a class="l" href="/vazduh/stantsiya?s={{ r.station|q }}">{{ r.station }}</a></td><td>{{ labels.POLLUTANTS[r.pollutant] }}</td><td>{{ labels.AVERAGING[r.averaging] }}</td><td class="n" data-v="{{ r.ratio }}">{{ r.ratio|short }}</td><td class="n" data-v="{{ r.threshold }}">{{ r.threshold|short }} {{ r.unit }}</td></tr>
+{% else %}<tr><td colspan="6">Няма превишения за периода в бюлетините.</td></tr>{% endfor %}</tbody></table></div><div class="src">ИАОС · <a href="{{ source }}">data.egov.bg</a> · <a href="/vazduh.csv{% if pollutant %}?p={{ pollutant }}{% endif %}">CSV</a></div></section>
+<section class="p">{{ tools('Станции с превишения за последните 365 дни', 'stations', 'Търси станция') }}<div class="scroll tall"><table id="stations" class="sortable"><thead><tr><th>Станция</th><th>Замърсител</th><th class="n">Дни с превишение</th><th class="n">Най-много пъти</th><th>Последно</th></tr></thead><tbody>
+{% for r in stations %}<tr><td><a class="l" href="/vazduh/stantsiya?s={{ r.station|q }}">{{ r.station }}</a></td><td>{{ labels.POLLUTANTS[r.pollutant] }}</td><td class="n" data-v="{{ r.days }}">{{ r.days|num }}</td><td class="n" data-v="{{ r.worst }}">{{ r.worst|short }}</td><td data-v="{{ r.last.isoformat() }}">{{ r.last|date }}</td></tr>
+{% else %}<tr><td colspan="5">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">ИАОС · <a href="{{ source }}">data.egov.bg</a> · <a href="/vazduh.csv">CSV</a></div></section>
+<section class="p" id="obobshteniya">{{ tools('Обобщения по тримесечия', 'stats', 'Търси станция') }}
+<form class="ctl" method="get" action="/vazduh#obobshteniya">
+  <label>Тримесечие <select name="t" onchange="this.form.submit()">{% for f, to in periods %}<option value="{{ f.isoformat() }}" {% if f == start %}selected{% endif %}>{{ f|quarter }}</option>{% endfor %}</select></label>
+  <label>Таблица <select name="z" onchange="this.form.submit()">{% for p, a in available %}<option value="{{ p }}-{{ a }}" {% if chosen and p == chosen[0] and a == chosen[1] %}selected{% endif %}>{{ labels.POLLUTANTS[p] }}, {{ labels.AVERAGING[a] }}</option>{% endfor %}</select></label><noscript><button>Покажи</button></noscript>
+</form>
+{% if chosen %}<p class="sub">Стойностите и праговете са в {{ 'mg/m³' if chosen[0] == 'CO' else 'µg/m³' }}.</p>{% endif %}
+<div class="scroll tall"><table id="stats" class="sortable"><thead><tr><th>Станция</th>{% for metric, threshold in columns %}<th class="n">{{ labels.METRICS[metric] }}{% if threshold %} ({{ threshold|short }}){% endif %}</th>{% endfor %}</tr></thead><tbody>
+{% for station, values in table %}<tr><td><a class="l" href="/vazduh/stantsiya?s={{ station|q }}">{{ station }}</a></td>{% for key in columns %}<td class="n" data-v="{{ values.get(key) if values.get(key) is not none else '' }}">{{ values.get(key)|short }}</td>{% endfor %}</tr>
+{% else %}<tr><td>Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">ИАОС · <a href="{{ source }}">data.egov.bg</a> · <a href="/vazduh-obobshteniya.csv{% if start %}?t={{ start.isoformat() }}{% if chosen %}&z={{ chosen[0] }}-{{ chosen[1] }}{% endif %}{% endif %}">CSV</a></div></section>
+{% endblock %}
