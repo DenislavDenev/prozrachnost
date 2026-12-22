@@ -1,0 +1,52 @@
+# The quality rules of Околна среда. Each query returns one row: expected, actual. They run after every step.
+# The sums inside one answer (oblasts to the total, breakdowns) are checked by the parsers, which refuse it.
+
+[[check]]
+name = "quake_current_unique"
+title_bg = "Всяко земетресение има един действащ ред"
+kind = "unique"
+sql = "SELECT count(DISTINCT event_id), count(*) FROM sreda.quake WHERE superseded_at IS NULL"
+
+[[check]]
+name = "quake_keeps_events"
+title_bg = "Всяко събитие от приемната зона е в чистата таблица (нищо не се трие)"
+kind = "reconcile"
+sql = "SELECT (SELECT count(DISTINCT event_id) FROM sreda_src.niggg_event), (SELECT count(*) FROM sreda.quake WHERE superseded_at IS NULL)"
+
+[[check]]
+name = "fire_oblasts_below_total"
+title_bg = "Сборът по области не надхвърля общия за месеца (месеци с надхвърляне)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM sreda.fire_month m JOIN (SELECT month, sum(fires) f, sum(area_dka) a FROM sreda.fire_oblast WHERE superseded_at IS NULL GROUP BY month) o USING (month) WHERE m.superseded_at IS NULL AND (o.f > m.fires + 2 OR o.a > m.area_dka + 2)"
+
+[[check]]
+name = "fire_months_complete"
+title_bg = "Всеки месец от 2010 г. до последния прочетен е в таблицата (липсващи)"
+kind = "reconcile"
+sql = "SELECT 0, COALESCE((SELECT (extract(year FROM age(max(month), date '2010-01-01')) * 12 + extract(month FROM age(max(month), date '2010-01-01')) + 1)::int - count(*) FROM sreda.fire_month WHERE superseded_at IS NULL), 0)"
+gating = false
+
+[[check]]
+name = "air_day_counts"
+title_bg = "Броят превишения на деня е броят на редовете му (дни с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM sreda.air_day d WHERE d.superseded_at IS NULL AND d.exceedances <> (SELECT count(*) FROM sreda.air_exceedance e WHERE e.day = d.day AND e.superseded_at IS NULL)"
+
+# Judged inside the transaction of a publication, against the new content of the serving layer.
+[[check]]
+name = "published_quakes"
+title_bg = "Публикуваните земетресения са колкото действащите в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM sreda.quake WHERE superseded_at IS NULL), (SELECT count(*) FROM pub_sreda.quake)"
+
+[[check]]
+name = "published_fire_area"
+title_bg = "Публикуваната опожарена площ е сборът в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(area_dka), 0) FROM sreda.fire_month WHERE superseded_at IS NULL), (SELECT COALESCE(sum(area_dka), 0) FROM pub_sreda.fire_month)"
+
+[[check]]
+name = "published_air_exceedances"
+title_bg = "Публикуваните превишения са колкото действащите в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM sreda.air_exceedance WHERE superseded_at IS NULL), (SELECT count(*) FROM pub_sreda.air_exceedance)"

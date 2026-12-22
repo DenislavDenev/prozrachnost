@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Радиация{% endblock %}
+{% block main %}
+<h1>Радиационен гама фон</h1>
+<p class="lede">{% if latest %}{{ labels.NETWORKS[network] }}, към <b>{{ latest[0].measured_at|moment }}</b>: <b>{{ latest|selectattr('value_usvh', 'ne', none)|list|length|count('станция', 'станции') }}</b> с измерена стойност.{% else %}Още няма прочетен бюлетин.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>Агенцията за ядрено регулиране публикува всеки ден гама фона, измерен от автоматични станции. Стойността {{ help('usvh') }} е средна за последните 24 часа.</p><p>Естественият фон се дължи на скалите, почвата и космическите лъчи и се различава от място на място. Според АЯР в България е между 0,06 и 0,40 µSv/h. Пример: 0,12 µSv/h е в обичайните граници.</p><p>Бележки като „сервиз“ идват от източника: станцията не измерва в момента. Това не е нула.</p></details>
+<nav class="tabs" aria-label="Мрежа">{% for key, name in labels.NETWORKS.items() %}<a href="/radiatsiya?n={{ key }}" {% if key == network %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+<section class="p"><h2>Станции</h2><p class="sub">Най-новата стойност за всяка станция.</p><div class="scroll tall"><table id="latest" class="sortable"><thead><tr><th>Станция</th><th class="n">µSv/h</th><th>Бележка</th><th>Ден</th></tr></thead><tbody>
+{% for g in latest %}<tr><td>{{ g.station }}</td><td class="n" data-v="{{ g.value_usvh if g.value_usvh is not none else '' }}">{{ g.value_usvh|short }}</td><td>{{ g.note or '' }}</td><td data-v="{{ g.measured_on.isoformat() }}">{{ g.measured_on|date }}</td></tr>{% else %}<tr><td colspan="4">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">АЯР · <a href="{{ source }}">бюлетин за гама фона</a> · <a href="/radiatsiya.csv?n={{ network }}">CSV</a></div></section>
+{% if stations %}<section class="p"><h2>Във времето</h2><p class="sub">Изберете до няколко станции. Историята расте от деня, в който сме започнали да четем бюлетина.</p>
+<div class="chips" data-for="g-chart" data-param="s" data-sep="|"><div class="row">{% for s in stations %}<button type="button" value="{{ s }}" aria-pressed="{{ 'true' if s in chosen else 'false' }}">{{ s }}</button>{% endfor %}</div></div>
+<div class="chart" id="g-chart" data-src="/api/series.json?k=gamma&n={{ network }}&s={{ chosen|join('|')|q }}" data-digits="3"></div><div class="src">АЯР · <a href="{{ source }}">бюлетин за гама фона</a> · <a href="/radiatsiya.csv?n={{ network }}">CSV</a></div></section>{% endif %}
+{% endblock %}

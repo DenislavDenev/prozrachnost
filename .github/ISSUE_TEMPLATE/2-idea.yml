@@ -20,6 +20,7 @@ body:
         - Закони и решения
         - Престъпност и пожари
         - Партии и пари
+        - Околна среда
     validations:
       required: true
   - type: textarea
