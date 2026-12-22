@@ -50,3 +50,35 @@ def test_subsidy_recipients_preserve_the_published_scope():
     for broken in (text.replace("7.", "8."), text.split("Източник:")[0], text.replace("2025", "2024")):
         with pytest.raises(ShapeError):
             subsidy_recipients(broken, 2025)
+
+
+def test_annual_load_publishes_and_holds_a_missing_report(c, tmp_path):
+    from ingest import gfopp, pipeline, run
+    empty = (FIX / "gfopp/2025-invalid.json").read_bytes()
+    def year(raw):
+        return [(2025, [(category, body, annual_reports(body)) for category, body in
+                        [("on_time", empty), ("invalid", empty), ("late", raw), ("not_filed", empty)]])]
+    with pipeline.run(c, "partii", "gfopp") as r:
+        assert gfopp.load_years(c, r, year(LATE), tmp_path).status == "loaded"
+        assert not run.checked(c, r, {})
+        assert gfopp.load_years(c, r, year(LATE), tmp_path).status == "unchanged"
+        assert gfopp.load_years(c, r, year(empty), tmp_path).status == "held"
+    assert c.execute("SELECT report_id FROM pub_partii.annual_report ORDER BY report_id").fetchall() == [(2803,), (2805,)]
+    c.execute("UPDATE partii_src.annual_list SET source_count=99 WHERE category='late'")
+    with pipeline.run(c, "partii", "check") as r:
+        assert run.checked(c, r, {})
+
+
+def test_court_publication_and_filtered_exports_agree(c, tmp_path):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from ingest import court, pipeline, run
+    with pipeline.run(c, "partii", "sgs") as r:
+        assert court.load(c, r, COURT, tmp_path).status == "loaded"
+        assert not run.checked(c, r, {})
+    with TestClient(app) as site:
+        for path in ("/registar", "/registar.csv"):
+            response = site.get(path, params={"q": "СОЦИАЛДЕМОКРАТИЧЕСКА"})
+            assert response.status_code == 200 and response.headers["X-Publication"]
+            assert "СОЦИАЛДЕМОКРАТИЧЕСКА ПАРТИЯ" in response.text
+            assert "“ДЕМОКРАТИЧЕСКА ПАРТИЯ”" not in response.text

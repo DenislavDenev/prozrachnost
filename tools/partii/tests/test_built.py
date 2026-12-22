@@ -39,7 +39,7 @@ def test_the_ledger_is_the_shared_one_and_the_tool_has_no_tables_of_its_own_for_
     assert one(c, "SELECT count(*) FROM ops.raw_file f JOIN ops.fetch x USING (raw_file_id) WHERE x.tool = 'partii' AND f.path LIKE '%%fixtures%%'")[0] == 54      # the archive files, in place
     tables = {r[0] for r in q(c, "SELECT table_name FROM information_schema.tables WHERE table_schema IN ('partii', 'partii_src')")}
     assert not tables & {"raw_file", "change_log", "job_run", "snapshot", "held", "schema_migrations", "dataset", "indicator"}
-    assert one(c, "SELECT count(*) FROM core.dataset WHERE tool = 'partii' AND NOT is_distributable")[0] == 4
+    assert one(c, "SELECT count(*) FROM core.dataset WHERE tool = 'partii' AND NOT is_distributable")[0] == 6
     assert one(c, "SELECT count(*) FROM information_schema.columns k WHERE k.table_schema = 'partii' AND k.table_name IN (SELECT table_name FROM information_schema.tables "
                   "WHERE table_schema = 'partii' AND table_type = 'BASE TABLE') AND col_description((k.table_schema || '.' || k.table_name)::regclass, k.ordinal_position) IS NULL")[0] == 0
 
@@ -75,14 +75,16 @@ def test_the_same_row_has_the_same_identity_in_every_read(built):
     assert len(early) == 2 and early <= late
 
 
-def test_no_name_of_a_person_is_stored_anywhere(built):
+def test_full_names_stay_in_the_landing_zone_or_the_explicit_candidate_role(built):
     c, _ = built
     text = helpers.all_text(c)
     for placeholder in ("Физическо лице ", "Кандидат 1", "Лице 1"):      # the fixtures name every person like this
         assert placeholder not in text
     assert one(c, "SELECT count(*) FROM partii_src.donation WHERE donor_name IS NOT NULL")[0] == 0
     cols = {r[0] for r in q(c, "SELECT column_name FROM information_schema.columns WHERE table_schema IN ('partii', 'partii_src')")}
-    assert not cols & {"full_name", "candidate_name", "person", "egn", "iban", "phone", "email", "address"}
+    assert one(c, "SELECT count(*) FROM partii_src.donation WHERE private_name IS NOT NULL")[0] > 0
+    assert one(c, "SELECT count(*) FROM pub_partii.candidate_fund WHERE candidate_name IS NOT NULL AND role IS DISTINCT FROM 'Кандидат'")[0] == 0
+    assert not cols & {"full_name", "person", "egn", "iban", "phone", "email", "address"}
 
 
 def test_a_participant_that_left_the_list_is_held_then_accepted_and_stays(built):
@@ -153,4 +155,4 @@ def test_an_agency_is_a_company_only_by_a_valid_eik(built):
 def test_freshness_of_the_shared_module_knows_the_tool(built):
     c, _ = built
     assert isinstance(pipeline.freshness(c, "partii"), list)
-    assert one(c, "SELECT count(*) FROM ops.source WHERE tool = 'partii'")[0] == 9
+    assert one(c, "SELECT count(*) FROM ops.source WHERE tool = 'partii'")[0] == 11

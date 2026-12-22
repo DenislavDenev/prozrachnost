@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Регистър на партиите{% endblock %}
+{% block main %}
+<h1>Регистър на политическите партии</h1>
+<p class="lede">Софийският градски съд публикува датата на регистрация и устава на всяка вписана партия.</p>
+{% if rows %}<details class="explain"><summary>С прости думи</summary><p>Номерът и годината заедно посочват делото. Например регистрацията на {{ rows[0].party }} е по дело {{ rows[0].case_number }}/{{ rows[0].case_year }}. Данните са прочетени на {{ rows[0].read_at|date }}.</p></details>{% endif %}
+<form class="ctl" method="get"><label>Търси партия <input type="search" name="q" value="{{ q }}"></label><button>Покажи</button></form>
+<section class="p"><div class="scroll tall"><table class="sortable"><thead><tr><th>Партия</th><th>Фирмено дело</th><th>Дата на регистрация</th><th>Устав</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.party }}</td><td>{{ r.case_number }}/{{ r.case_year }}</td><td>{{ r.registered_on|date }}</td><td><a href="{{ r.statute_url }}">Устав</a></td></tr>
+{% else %}<tr><td colspan="4">Няма данни за този избор.</td></tr>{% endfor %}</tbody></table></div>
+<div class="src"><a href="https://sgs.justice.bg/bg/14755">СГС · Регистър на политическите партии</a> · <a href="{{ csv }}">CSV</a></div></section>
+{% endblock %}

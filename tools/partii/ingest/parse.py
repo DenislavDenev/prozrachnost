@@ -139,6 +139,15 @@ def declaration(row, what):
     return "published" if b else "processing" if a else "none"
 
 
+def source_person_name(value, what):
+    """Missing names stay missing. A malformed field must not enter the register or its error log."""
+    if value is not None and not isinstance(value, str):
+        raise ShapeError(f"{what}: името не е текст")
+    if value and re.search(r"@|(?:\d[ ().+-]*){7}", value):
+        raise ShapeError(f"{what}: полето за име съдържа данни за контакт или идентификатор")
+    return clean(value) or None
+
+
 def donor_kind(name):
     if not isinstance(name, str) or not name.strip():
         return "person"
@@ -183,7 +192,8 @@ def donors(data):
         # the column the amount stands in decides (that is what the totals of the source add up); the stated kind is kept beside it:
         # the register has rows marked "Парично" whose amount is in the column of the non-monetary value
         kind = "both" if m and v else "money" if m else "in_kind" if v else stated
-        who = donor_kind(r["fullName"])
+        name = source_person_name(r["fullName"], what)
+        who = donor_kind(name)
         row = dict(n=i + 1, reg_in=o["regIn"], source_id=o["id"], recipient_kind=KINDS[o["participantTypeId"]], recipient_name=clean(o["registeredName"]),
                    registry_number=clean(o["registryNumber"]), label=clean(r["donateTo"]), day=day(r["donationDate"], what), kind=kind, stated_kind=stated, money=m, in_kind=v,
                    decl=declaration(r, what), donor_kind=who, donor_name=clean(r["fullName"]) if who == "legal" else None)
@@ -202,6 +212,7 @@ def candidates(data):
         what = f"кандидати, ред {i + 1}"
         if not isinstance(r["participant"], str) or not (r["candidateType"] is None or isinstance(r["candidateType"], str)):
             raise ShapeError(f"{what}: участникът или видът не са текст")
+        source_person_name(r["name"], what)
         m = money(r["moneyDonationTxt"], r["moneyDonation"], what + ", парични")
         v = money(r["noMoneyDonationTxt"], r["noMoneyDonation"], what + ", непарични")
         row = dict(n=i + 1, label=clean(r["participant"]), role=clean(r["candidateType"]) or None, day=day(r["dateDonation"], what), money=m, in_kind=v,

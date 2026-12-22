@@ -20,7 +20,7 @@ app = FastAPI(title="Партии и пари", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 app.include_router(feedback.router("DenislavDenev/prozrachnost", Path(os.environ.get("PARTII_FEEDBACK", str(config.DATA / "feedback"))), "Партии и пари"))
 t = Jinja2Templates(directory=ROOT / "templates")
-MENU = [("Табло", "/"), ("Избори", "/izbori"), ("Участници", "/uchastnici"), ("Агенции", "/agencii"), ("Източници", "/sources")]
+MENU = [("Табло", "/"), ("Избори", "/izbori"), ("Участници", "/uchastnici"), ("Агенции", "/agencii"), ("Годишни отчети", "/godishni"), ("Регистър", "/registar"), ("Източници", "/sources")]
 TENDER = os.environ.get("TENDER_URL", "https://tender.denev.work")
 # the version in the address of every static file: the newest of them, so a deploy that changes one is not served from the browser cache
 STATIC_V = str(int(max(p.stat().st_mtime for p in (ROOT / "static").glob("*.*"))))
@@ -223,8 +223,8 @@ def election_page(request: Request, eid: int, d: str = None, a: str = None, b: s
 
 
 RECIPIENT_COLS = ["erik_id", "participant", "name", "kind", "donations", "money_eur", "in_kind_eur", "over_threshold", "over_threshold_no_declaration", "first_day", "last_day"]
-DONATION_COLS = ["id", "erik_id", "participant", "recipient", "recipient_kind", "donation_day", "kind", "money_eur", "in_kind_eur", "declaration", "over_threshold", "donor"]
-FUND_COLS = ["erik_id", "participant", "participant_label", "role", "rows", "money_eur", "in_kind_eur", "over_threshold_no_declaration"]
+DONATION_COLS = ["id", "erik_id", "participant", "recipient", "recipient_kind", "donation_day", "kind", "money_eur", "in_kind_eur", "declaration", "over_threshold", "donor", "source_rows"]
+FUND_COLS = ["erik_id", "participant", "participant_label", "role", "candidate_name", "rows", "money_eur", "in_kind_eur", "over_threshold_no_declaration"]
 AGENCY_COLS = ["erik_id", "election", "participant", "participant_label", "agency_name", "agency_eik", "eik_valid", "agency_kind", "description", "rows"]
 REPORT_COLS = ["erik_id", "layout", "participant", "participant_label", "currency", "income", "expense", "in_kind", "total", "income_eur", "expense_eur", "in_kind_eur",
                "total_eur", "filled_cells"]
@@ -234,7 +234,14 @@ COMPARE_COLS = ["erik_id", "participant", "name", "kind", "a", "b", "donations_a
 
 
 def donor_text(r):
-    return r["donor_name"] if r["donor_kind"] == "legal" else "физическо лице (едноличен търговец)" if r["donor_kind"] == "sole_trader" else "физическо лице"
+    if r["donor_kind"] == "summary":
+        return "сбор по получател"
+    if r["masked"]:
+        return r["masked"]
+    return r["donor_name"] or "физическо лице"
+
+
+t.env.globals["donor_text"] = donor_text
 
 
 def donation_rows(eid, d=None, p=None):
@@ -246,7 +253,7 @@ def donation_rows(eid, d=None, p=None):
 def donations_export(ext: str, e: int = None, d: str = None, p: str = None):
     el = the_election(e, d)
     return export(kind_of(ext), donation_rows(el["erik_id"], d, p), DONATION_COLS, f"partii-dareniya-{el['erik_id']}", meta(el, d, participant=p,
-                  note="Дарителите са физически лица и не се назовават. Парични и непарични са отделни колони."))
+                  note="Малките дарения са сбор по получател. Парични и непарични са отделни колони."))
 
 
 @app.get("/export-poluchateli.{ext}")
@@ -392,3 +399,35 @@ def sources_json():
 @app.get("/how", response_class=HTMLResponse)
 def how(request: Request):
     return render(request, "how.html", nav="Източници")
+
+
+ANNUAL_BG = {"on_time": "В срок и изрядни", "late": "След срока", "not_filed": "Непредставени", "invalid": "В срок, но неизрядни"}
+GFOPP = "https://gfopp.bulnao.government.bg/Public"
+
+
+@app.get("/godishni")
+@app.get("/godishni.csv")
+def yearly_page(request: Request, year: int | None = None, q: str = ""):
+    lists = Q.annual_lists()
+    years = sorted({row["report_year"] for row in lists}, reverse=True)
+    if year is None and years:
+        year = years[0]
+    groups = {r["category"]: r for r in lists if r["report_year"] == year}
+    rows = Q.annual_reports(year, q)
+    for row in rows:
+        row["status"] = ANNUAL_BG[row["category"]]
+        row["match"] = "съвпадение по име в ЕРИК" if row["name_match"] else ""
+        row["url"] = f"{GFOPP}/Home/GetReportFiles?id={row['report_id']}" if row["category"] != "not_filed" else ""
+    if request.url.path.endswith(".csv"):
+        return export("csv", rows, ["report_year", "party", "status", "match", "url", "read_at"], "godishni")
+    return render(request, "annual.html", year=year, years=years, q=q, rows=rows, groups=groups,
+                  labels=ANNUAL_BG, source=GFOPP, csv=str(request.url.replace(path="/godishni.csv")))
+
+
+@app.get("/registar")
+@app.get("/registar.csv")
+def court_page(request: Request, q: str = ""):
+    rows = Q.court_parties(q)
+    if request.url.path.endswith(".csv"):
+        return export("csv", rows, ["party", "case_year", "case_number", "registered_on", "statute_url", "read_at"], "registar")
+    return render(request, "court.html", q=q, rows=rows, csv=str(request.url.replace(path="/registar.csv")))

@@ -4,7 +4,7 @@
 [[dataset]]
 dataset = "partii.donations"
 title_bg = "Дарения за предизборните кампании"
-description_bg = "Всяко дарение от регистъра на Сметната палата: избор, получател (партия, коалиция, инициативен комитет), дата, вид (парично или непарично), размер в евро и дали има декларация за произход на средствата. Дарителите са физически лица и не се назовават. Всеки прочит на регистъра се пази, така че се вижда какво е показвал на всеки ден."
+description_bg = "Всяко дарение от регистъра на Сметната палата: избор, получател (партия, коалиция, инициативен комитет), дата, вид (парично или непарично), размер в евро и дали има декларация за произход на средствата. Под прага за декларация даренията от физически лица се събират по получател. От прага нагоре се показва отделен ред с маскирано име. При неизвестен праг се публикува само сбор. Всеки прочит на регистъра се пази, така че се вижда какво е показвал на всеки ден."
 source_org = "Сметна палата, Единен публичен регистър по Изборния кодекс (ЕРИК)"
 source_url = "https://erik.bulnao.government.bg/"
 channel = "site-json"
@@ -20,7 +20,7 @@ tables = ["partii_src.election_row", "partii_src.page_fact", "partii_src.answer"
 [[dataset]]
 dataset = "partii.candidates"
 title_bg = "Средства на кандидатите и на членовете на инициативни комитети"
-description_bg = "Парите и непаричните средства, които кандидатите и членовете на инициативните комитети са дали за собствената си кампания, по участник в изборите. Имената не се записват."
+description_bg = "Парите и непаричните средства, които кандидатите и членовете на инициативните комитети са дали за собствената си кампания, по участник в изборите. Име само при изрично посочена роля кандидат."
 source_org = "Сметна палата, ЕРИК"
 source_url = "https://erik.bulnao.government.bg/"
 channel = "site-json"
@@ -184,3 +184,47 @@ title_bg = "Разходи по отчет"
 unit_code = "EUR"
 kind = "flow"
 definition_bg = "Редът „Общ размер на разходите, извършени по време на предизборната кампания“ от отчета на участника, както е подаден."
+
+[[dataset]]
+dataset = "partii.annual"
+title_bg = "Годишни финансови отчети на политическите партии"
+description_bg = "Годината, категорията, наименованието на партията и източниковият номер от четирите списъка на Сметната палата."
+source_org = "Сметна палата"
+source_url = "https://gfopp.bulnao.government.bg/Public"
+channel = "site-json"
+licence = "не е посочен"
+personal_data = "none"
+cadence = "месечно"
+tables = ["partii_src.annual_list", "partii_src.annual_report", "partii.annual_report", "pub_partii.annual_report", "pub_partii.annual_list"]
+
+[[source]]
+source = "gfopp"
+title_bg = "Годишни отчети на партиите"
+url = "https://gfopp.bulnao.government.bg/Public"
+channel = "site-json"
+dataset = "partii.annual"
+cadence = "месечно"
+stale_after = "35 days"
+hold_alert_after = "2 days"
+
+[[dataset]]
+dataset = "partii.court"
+title_bg = "Съдебен регистър на политическите партии"
+description_bg = "Фирмено дело по година, наименование, дата на регистрация и връзка към устав в Софийския градски съд."
+source_org = "Софийски градски съд"
+source_url = "https://sgs.justice.bg/bg/14755"
+channel = "html"
+licence = "не е посочен"
+personal_data = "none"
+cadence = "месечно"
+tables = ["partii_src.court_party", "partii.court_party", "pub_partii.court_party"]
+
+[[source]]
+source = "sgs"
+title_bg = "СГС: регистър на политическите партии"
+url = "https://sgs.justice.bg/bg/14755"
+channel = "html"
+dataset = "partii.court"
+cadence = "месечно"
+stale_after = "35 days"
+hold_alert_after = "2 days"

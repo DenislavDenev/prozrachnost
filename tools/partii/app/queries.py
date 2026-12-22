@@ -116,9 +116,9 @@ def moments(eid):
 def recipients(eid, as_of=None):
     """The participants of the election that received donations, with the money and the non-monetary value apart."""
     return rows("""
-        SELECT p.erik_id, p.reg_in, p.source_id, p.name, p.kind, p.label, count(*) AS donations, sum(d.money) AS money, sum(d.in_kind) AS in_kind,
-               count(*) FILTER (WHERE d.money + d.in_kind >= e.threshold_eur) AS over_threshold,
-               count(*) FILTER (WHERE d.money + d.in_kind >= e.threshold_eur AND d.decl = 'none') AS over_none,
+        SELECT p.erik_id, p.reg_in, p.source_id, p.name, p.kind, p.label, sum(d.source_rows) AS donations, sum(d.money) AS money, sum(d.in_kind) AS in_kind,
+               count(*) FILTER (WHERE d.kind <> 'summary' AND d.money + d.in_kind >= e.threshold_eur) AS over_threshold,
+               count(*) FILTER (WHERE d.kind <> 'summary' AND d.money + d.in_kind >= e.threshold_eur AND d.decl = 'none') AS over_none,
                min(d.donation_day) AS first_day, max(d.donation_day) AS last_day
         FROM pub_partii.as_of(%(t)s) s JOIN pub_partii.donation d USING (load_id) JOIN pub_partii.participant p USING (participant_id)
         JOIN pub_partii.election e ON e.erik_id = s.erik_id
@@ -130,7 +130,7 @@ def donations(eid, as_of=None, participant=None):
     """The rows of the register. The giver is a natural person and is never named: the row says only that."""
     return rows("""
         SELECT d.erik_id, d.row_key, d.ordinal, p.reg_in, p.source_id, p.name AS recipient, p.kind AS recipient_kind, d.donation_day, d.kind, d.money, d.in_kind,
-               d.decl, d.donor_kind, d.donor_name, (d.money + d.in_kind >= e.threshold_eur) AS over_threshold
+               d.decl, d.donor_kind, d.donor_name, d.masked, d.source_rows, (d.kind <> 'summary' AND d.money + d.in_kind >= e.threshold_eur) AS over_threshold
         FROM pub_partii.as_of(%(t)s) s JOIN pub_partii.donation d USING (load_id) JOIN pub_partii.participant p USING (participant_id)
         JOIN pub_partii.election e ON e.erik_id = s.erik_id
         WHERE s.tbl = 'donors' AND s.erik_id = %(e)s AND (%(p)s::int IS NULL OR p.source_id = %(p)s::int) AND (%(r)s::int IS NULL OR p.reg_in = %(r)s::int)
@@ -170,12 +170,12 @@ def compare(eid, a, b):
 def candidate_funds(eid, as_of=None, participant_id=None):
     """The money of candidates and committee members, by participant and role (no names)."""
     return rows("""
-        SELECT f.participant_label, p.erik_id, p.reg_in, p.source_id, p.name, f.role, count(*) AS n, sum(f.money) AS money, sum(f.in_kind) AS in_kind,
+        SELECT f.participant_label, p.erik_id, p.reg_in, p.source_id, p.name, f.role, f.candidate_name, count(*) AS n, sum(f.money) AS money, sum(f.in_kind) AS in_kind,
                count(*) FILTER (WHERE f.money + f.in_kind >= e.threshold_eur AND f.decl = 'none') AS over_none
         FROM pub_partii.as_of(%(t)s) s JOIN pub_partii.candidate_fund f USING (load_id) LEFT JOIN pub_partii.participant p USING (participant_id)
         JOIN pub_partii.election e ON e.erik_id = s.erik_id
         WHERE s.tbl = 'candidates' AND s.erik_id = %(e)s AND (%(p)s::bigint IS NULL OR f.participant_id = %(p)s::bigint)
-        GROUP BY f.participant_label, p.participant_id, f.role ORDER BY sum(f.money) + sum(f.in_kind) DESC, f.participant_label""",
+        GROUP BY f.participant_label, p.participant_id, f.role, f.candidate_name, CASE WHEN f.candidate_name IS NOT NULL THEN f.row_no END ORDER BY sum(f.money) + sum(f.in_kind) DESC, f.participant_label, min(f.row_no)""",
                 dict(t=moment(as_of), e=eid, p=participant_id))
 
 
@@ -311,3 +311,21 @@ def sources():
         indicators=rows("SELECT indicator_code AS code, dataset, title_bg, unit_code AS unit, kind, definition_bg FROM pub.indicator WHERE dataset IN (SELECT dataset FROM pub.dataset WHERE tool = 'partii') ORDER BY 1"),
         unmatched=rows("SELECT kind, count(*) AS keys, sum(row_count) AS rows FROM pub_partii.unmatched GROUP BY kind ORDER BY kind"),
         checks=rows("SELECT name, title_bg, is_ok AS ok, detail FROM pub_partii.health WHERE kind = 'check' ORDER BY name"))
+
+
+def annual_lists():
+    return rows("""SELECT report_year, category, source_count, read_at FROM pub_partii.annual_list
+                   ORDER BY report_year DESC, category""")
+
+
+def annual_reports(year, search):
+    return rows("""SELECT a.party, a.report_id, a.category, a.report_year, a.read_at,
+                          EXISTS (SELECT FROM pub_partii.participant p
+                                  WHERE p.kind='party' AND lower(p.name)=lower(a.party)) AS name_match
+                   FROM pub_partii.annual_report a WHERE a.report_year=%s AND strpos(lower(a.party),lower(%s))>0
+                   ORDER BY a.party, a.report_id""", (year, search))
+
+
+def court_parties(search):
+    return rows("""SELECT case_year, case_number, party, registered_on, statute_url, read_at FROM pub_partii.court_party
+                   WHERE strpos(lower(party),lower(%s))>0 ORDER BY party, case_year, case_number""", (search,))

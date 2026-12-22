@@ -226,15 +226,21 @@ def current(e):
             return out
         if table == "donors":
             out = {"_answer": dict(records_total=n, total_money=num(m), total_in_kind=num(v))}
+            names = {}
             for r in q("""SELECT row_key, ordinal, reg_in, source_id, recipient_kind, recipient_name, registry_number, recipient_label, donation_day, kind, stated_kind, money,
-                                 in_kind, decl, donor_kind, donor_name FROM partii_src.donation WHERE load_id = %s ORDER BY row_no"""):
+                                 in_kind, decl, donor_kind, donor_name, private_name FROM partii_src.donation WHERE load_id = %s ORDER BY row_no"""):
+                names[f"{r[0]}/{r[1]}"] = r[-1]
                 out[f"{r[0]}/{r[1]}"] = dict(reg_in=r[2], source_id=r[3], recipient_kind=r[4], recipient_name=r[5], registry_number=r[6], label=r[7], day=day(r[8]), kind=r[9],
                                              stated_kind=r[10], money=num(r[11]), in_kind=num(r[12]), decl=r[13], donor_kind=r[14], donor_name=r[15])
+            out["_answer"]["archive_names"] = pipeline.content_hash(names)
             return out
         if table == "candidates":
             out = {"_answer": dict(records_total=n, total_money=num(m), total_in_kind=num(v))}
-            for r in q("SELECT row_key, ordinal, participant_label, role, fund_day, money, in_kind, decl FROM partii_src.candidate_fund WHERE load_id = %s ORDER BY row_no"):
+            names = {}
+            for r in q("SELECT row_key, ordinal, participant_label, role, fund_day, money, in_kind, decl, candidate_name FROM partii_src.candidate_fund WHERE load_id = %s ORDER BY row_no"):
+                names[f"{r[0]}/{r[1]}"] = r[-1]
                 out[f"{r[0]}/{r[1]}"] = dict(label=r[2], role=r[3], day=day(r[4]), money=num(r[5]), in_kind=num(r[6]), decl=r[7])
+            out["_answer"]["archive_names"] = pipeline.content_hash(names)
             return out
         if table == "agencies":
             out = {"_answer": dict(records_total=n)}
@@ -286,12 +292,56 @@ def positions(conn):
                                 WHERE l.tool = 'partii' AND l.source = 'home' AND l.is_current"""))
 
 
+def names_of(table, raw):
+    """Names in source order. Row numbers belong only to this particular archived answer."""
+    data = json.loads(parse.decode(raw))["data"]
+    if table == "donors":
+        return [parse.source_person_name(row["fullName"], "дарители")
+                if parse.donor_kind(row["fullName"]) != "legal" else None for row in data]
+    return [parse.source_person_name(row["name"], "кандидати")
+            if parse.clean(row["candidateType"]) == "Кандидат" else None for row in data]
+
+
+def write_names(conn, table, load_id, names):
+    target, column = (("donation", "private_name") if table == "donors" else ("candidate_fund", "candidate_name"))
+    conn.cursor().executemany(
+        f"UPDATE partii_src.{target} SET {column} = %s WHERE load_id = %s AND row_no = %s",
+        [(name, load_id, number) for number, name in enumerate(names, 1) if name is not None])
+    conn.execute("UPDATE partii_src.answer SET names_checked = true WHERE load_id = %s", (load_id,))
+
+
+def backfill_names(conn):
+    """Replay only the exact file of each historical load, checking both its bytes and the original parsed rows."""
+    loads = conn.execute("""SELECT a.load_id, a.source, f.path, f.sha256, f.bytes
+        FROM partii_src.answer a JOIN ops.load l USING (load_id) JOIN ops.raw_file f USING (raw_file_id)
+        WHERE a.source IN ('donors','candidates') AND NOT a.names_checked ORDER BY a.load_id""").fetchall()
+    for load_id, table, path, sha, size in loads:
+        raw = archive.read(dict(file=path, sha256=sha, bytes=size))
+        e = dict(table=table)
+        with conn.transaction():
+            previous = current(e)(conn, load_id)
+            del previous["_answer"]["archive_names"]
+            if list(rows_of(e, raw).items()) != list(previous.items()):
+                raise parse.Mismatch(f"Четене {load_id}: редовете не съвпадат с архивния отговор")
+            write_names(conn, table, load_id, names_of(table, raw))
+
+
 def take(conn, r, e, raw, raw_file_id, now, pos):
     """One answer through pipeline.load. Returns its status; a ShapeError is recorded as a rejected load and raised on."""
     source, ref = SOURCE[e["table"]], ref_of(e)
     try:
         rows = rows_of(e, raw)
-        return pipeline.load(conn, r, source, ref, rows, writer(e), raw_file_id=raw_file_id, current=current(e), now=now, hold=dt.timedelta(hours=config.CONFIRM_H),
+        write_rows = writer(e)
+        write = write_rows
+        if source in ("donors", "candidates"):
+            names = names_of(source, raw)
+            # A name correction must create a new reading. The log may contain the digest of
+            # the entire keyed answer, never the individual names.
+            rows["_answer"]["archive_names"] = pipeline.content_hash(dict(zip(list(rows)[1:], names)))
+            def write(conn, load_id, rows):
+                write_rows(conn, load_id, rows)
+                write_names(conn, source, load_id, names)
+        return pipeline.load(conn, r, source, ref, rows, write, raw_file_id=raw_file_id, current=current(e), now=now, hold=dt.timedelta(hours=config.CONFIRM_H),
                              hold_when=smaller if e["table"] in GROWING else None).status
     except (parse.ShapeError, pipeline.ShapeError) as x:
         pipeline.reject(conn, r, source, ref, x, raw_file_id, now=now)

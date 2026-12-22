@@ -45,7 +45,7 @@ def dsn(tmp_path_factory):
 
 def reset(conn):
     pipeline.require_test_db(conn)
-    conn.execute("""TRUNCATE partii.observation, partii.participant_money, partii.unmatched, partii.agency, partii.report_label, partii.participant_label,
+    conn.execute("""TRUNCATE partii_src.court_party, pub_partii.court_party, partii_src.annual_report, partii_src.annual_list, pub_partii.annual_report, pub_partii.annual_list, partii.observation, partii.participant_money, partii.unmatched, partii.agency, partii.report_label, partii.participant_label,
                     partii.report_column, partii.participant, partii.election, partii_src.report_cell, partii_src.report_row, partii_src.agency_use,
                     partii_src.candidate_fund, partii_src.donation, partii_src.participant_row, partii_src.answer, partii_src.page_fact,
                     partii_src.election_row RESTART IDENTITY CASCADE""")
