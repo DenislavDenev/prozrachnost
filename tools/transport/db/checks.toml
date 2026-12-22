@@ -1,0 +1,33 @@
+# The quality rules of Транспорт. Each query returns one row: expected, actual.
+
+[[check]]
+name = "route_day_planned"
+title_bg = "Курсовете по линии в деня се сборуват до общия брой (дни с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM transport.day d LEFT JOIN (SELECT service_date, sum(planned) p, sum(passes) n FROM transport.route_day GROUP BY 1) r USING (service_date) WHERE d.planned <> COALESCE(r.p, 0) OR d.passes <> COALESCE(r.n, 0)"
+
+[[check]]
+name = "passes_reconcile"
+title_bg = "Преминаванията за последния ден са равни на наблюдаваните закъснения в курсовете"
+kind = "reconcile"
+sql = """SELECT COALESCE((SELECT passes FROM transport.day ORDER BY service_date DESC LIMIT 1), 0),
+  COALESCE((SELECT count(x) FROM transport.trip_day t LEFT JOIN LATERAL unnest(t.delays) x ON true
+    WHERE t.service_date = (SELECT max(service_date) FROM transport.day)), 0)"""
+
+[[check]]
+name = "seen_within_planned"
+title_bg = "Наблюдаваните и отменените курсове не надхвърлят наблюдаемите (дни с надхвърляне)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM transport.day WHERE observable > planned OR seen + cancelled > observable"
+
+[[check]]
+name = "routes_reconcile"
+title_bg = "Линиите от действащото разписание са в таблицата"
+kind = "reconcile"
+sql = "SELECT (SELECT count(*) FROM transport_src.route WHERE load_id = (SELECT load_id FROM ops.load WHERE tool = 'transport' AND source = 'routes' AND is_current)), (SELECT count(*) FROM transport.route WHERE gone_at IS NULL)"
+
+[[check]]
+name = "pub_day"
+title_bg = "Показаните дни са равни на дните в чистите таблици"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM transport.day), (SELECT count(*) FROM pub_transport.day)"

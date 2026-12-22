@@ -1,0 +1,44 @@
+# The datasets and sources of Транспорт. pipeline.sync_registry() loads this at `migrate`.
+# Whether a dataset may be distributed is decided only in tools/danni/db/licences.toml.
+
+[[dataset]]
+dataset = "transport.gtfs"
+title_bg = "Градски транспорт в София: разписание и наблюдавани закъснения"
+description_bg = "Линии, спирки и разписание (GTFS) и закъсненията, изчислени от прогнозите в реално време (GTFS-RT)."
+source_org = "Столична община, Център за градска мобилност"
+source_url = "https://urbandata.sofia.bg/dataset/gtfs-static"
+channel = "file"
+licence = "CC BY-SA"
+licence_url = "https://opendefinition.org/licenses/cc-by-sa/"
+cadence = "разписанието всеки ден, прогнозите на 30 секунди"
+tables = ["pub_transport.route", "pub_transport.stop", "pub_transport.day", "pub_transport.route_day",
+  "pub_transport.route_hour", "pub_transport.stop_day", "pub_transport.source_state", "transport_src.route",
+  "transport_src.stop", "transport.route", "transport.stop", "transport.pattern", "transport.trip_day", "transport.reading",
+  "transport.gap", "transport.day", "transport.route_day", "transport.route_hour", "transport.stop_day"]
+
+[[source]]
+source = "routes"
+title_bg = "Разписание (GTFS): линии, от архива на Наблюдател"
+url = "https://gtfs.sofiatraffic.bg/api/v1/static"
+channel = "file"
+dataset = "transport.gtfs"
+cadence = "всеки ден"
+stale_after = "36 hours"
+
+[[source]]
+source = "stops"
+title_bg = "Разписание (GTFS): спирки, от архива на Наблюдател"
+url = "https://gtfs.sofiatraffic.bg/api/v1/static"
+channel = "file"
+dataset = "transport.gtfs"
+cadence = "всеки ден"
+stale_after = "36 hours"
+
+[[source]]
+source = "rt"
+title_bg = "Прогнози в реално време (GTFS-RT trip-updates)"
+url = "https://gtfs.sofiatraffic.bg/api/v1/trip-updates"
+channel = "api"
+dataset = "transport.gtfs"
+cadence = "на 30 секунди"
+stale_after = "30 minutes"
