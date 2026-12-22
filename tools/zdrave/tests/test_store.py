@@ -137,6 +137,14 @@ def test_rows_that_do_not_give_the_total_stop_the_publication(conn, step, source
     assert one(conn, "SELECT amount_original FROM pub_zdrave.year_total WHERE reg_no = '0103211001'") == 7467607
 
 
+def test_in_january_the_page_of_the_new_year_may_be_missing(conn, step, source, reports, monkeypatch):
+    from ingest import run
+    source.bmp_file('care_2026-08', 100)
+    monkeypatch.setattr(run, 'today', lambda: dt.date(2027, 1, 5))
+    assert step('bmp')['problems'] == []
+    assert one(conn, 'SELECT count(*) FROM pub_zdrave.year_total') == 382
+
+
 def test_sebra_in_euro(conn, step, source):
     for upload, month in ((100, '2025-12'), (101, '2026-08')):
         source.add('sebra', upload, f'{month}.xlsx', (FIX / 'sebra' / f'{month}.xlsx').read_bytes())

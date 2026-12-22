@@ -52,7 +52,8 @@ class Source:
                 if url == self.url(upload, name):
                     return data
         page = {config.SEBRA_URL: 'sebra'}
-        page.update({config.BMP_URL.format(year=DAY.year): 'bmp', config.PLS_URL.format(year=DAY.year): 'pls'})
+        for year in (DAY.year - 1, DAY.year):   # a daily run looks at the pages of two years
+            page.update({config.BMP_URL.format(year=year): 'bmp', config.PLS_URL.format(year=year): 'pls'})
         if source := page.get(url):
             return ''.join(f'<a href="/upload/{u}/{quote(n)}">x</a>' for u, n, _ in self.files[source]).encode()
         from ingest.http import Refused
