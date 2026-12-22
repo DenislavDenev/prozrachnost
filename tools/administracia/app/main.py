@@ -149,6 +149,7 @@ MEASURES = {'shtat': ('Щат на общинската администраци
             'zayavleniya': ('Заявления по ЗДОИ до общинската администрация', 'заявления', 'pitay'),
             'prosrocheni': ('Непроизнесени в срок', '% от заявленията', 'pitay')}
 LEVELS = [('obshtini', 'Общини'), ('oblasti', 'Области')]
+TABS = {'shtat': 'Щат', 'nezaeti': 'Незаети места', 'zayavleniya': 'Заявления по ЗДОИ', 'prosrocheni': 'Непроизнесени в срок'}
 
 
 def mapdata(c, m='shtat', l='obshtini'):
@@ -179,7 +180,7 @@ def mapdata(c, m='shtat', l='obshtini'):
     known = sum(1 for r in items if r['v'] is not None)
     lede = f'{title}: данни за {known} от {len(items)} {dict(LEVELS)[l].lower()}.' if known else 'Още няма данни.'
     return dict(m=m, l=l, title=title, unit=unit, items=items, lede=lede, single='Община' if l == 'obshtini' else 'Област',
-                plural=dict(LEVELS)[l], measures=[(k, v[0]) for k, v in MEASURES.items()], levels=LEVELS,
+                plural=dict(LEVELS)[l], measures=[(k, TABS[k]) for k in MEASURES], levels=LEVELS,
                 source=labels.IISDA if source == 'iisda' else labels.PITAY,
                 dataset='ИИСДА' if source == 'iisda' else 'Платформа за достъп до обществена информация',
                 csv=f'/karta.csv?m={m}&l={l}', digits=1 if '%' in unit else 0)

@@ -191,3 +191,7 @@ th.n .sort { flex-direction: row-reverse; }
 .top circle.halo { stroke: #fff; stroke-width: 6; }
 .layers path.plain { fill: #e9f1ee; stroke: #fff; cursor: default; }
 .tabs[hidden], .ctl label[hidden] { display: none; }
+
+/* the name of this tool is long, and the register has long names in its selects: nothing wider than 360px */
+@media (max-width: 440px) { .bar-in { gap: 8px; padding: 0 10px; } .word { font-size: 15.5px; } }
+.ctl label { max-width: 100%; } .ctl select { max-width: min(100%, 70vw); }
