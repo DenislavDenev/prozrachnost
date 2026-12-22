@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% import "_m.html" as m %}
+{% block title %}Нашите източници{% endblock %}
+{% block main %}
+<h1>Нашите източници</h1>
+<p class="lede">Колко свежи са източниците на инструментите на Прозрачност, както ги обявява всеки от тях.</p>
+<div class="grid">
+<section class="p s12">{{ m.tools('Източници на инструментите', 'sources', 'Търси инструмент или източник') }}<div class="scroll tall"><table id="sources" class="sortable"><thead><tr><th>Инструмент</th><th>Източник</th><th>Състояние</th><th>Последно успешно</th></tr></thead><tbody>
+{% for s in sources %}<tr><td>{{ s.slug }}</td><td>{% if s.url %}<a class="l" href="{{ s.url }}" rel="noopener">{{ s.label }}</a>{% else %}{{ s.label }}{% endif %}{% if s.error %}<details><summary>1 проблем</summary>{{ s.error }}</details>{% endif %}</td><td>{{ labels.STATES.get(s.status, s.status) }}</td><td data-v="{{ s.last_ok.isoformat() if s.last_ok else '' }}">{{ s.last_ok|moment }}</td></tr>{% else %}<tr><td colspan="4">Инструментите още не са прочетени.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/nashite.csv">CSV</a></div></section>
+<section class="p s12">{{ m.tools('Набори от data.egov.bg, които ползваме', 'used') }}<div class="scroll tall"><table id="used" class="sortable"><thead><tr><th>За какво</th><th>Набор</th><th>Последно обновяване</th><th>Състояние</th></tr></thead><tbody>
+{% for d in datasets %}<tr><td>{{ d.used_by }}</td><td><a class="l" href="/nabori/{{ d.uri }}">{{ d.name }}</a></td><td data-v="{{ d.last_update.isoformat() if d.last_update else '' }}">{{ d.last_update|date }}</td><td>{{ labels.STATUS[d.status] }}</td></tr>{% else %}<tr><td colspan="4">Каталогът още не е прочетен.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/nashite-nabori.csv">CSV</a></div></section>
+</div>
+{% endblock %}

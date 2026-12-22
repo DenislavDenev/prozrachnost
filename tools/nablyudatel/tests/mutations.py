@@ -26,6 +26,18 @@ MUTATIONS = [
     ("archive/register.py", "                    if path.stat().st_size != e[\"bytes\"]:", "                    if False:"),   # the move blind to a changed file
     ("archive/sources.py", "and max(years) >= IAOS_FROM", ""),                                        # old or other sets read
     ("archive/sources.py", "    if seen < int(answer.get(\"total_records\") or 0):", "    if False:"),   # a cut listing taken as whole
+    # the catalogue (these need NABLYUDATEL_TEST_DSN too)
+    ("ingest/portal.py", "    if new or missing:", "    if missing:"),                                     # a new field, maybe of persons, passes
+    ("ingest/portal.py", 'return {"uri": _text(d["uri"], "uri"),', 'return {"author": d.get("author_email"), "uri": _text(d["uri"], "uri"),'),
+    ("ingest/portal.py", "    if not min(totals) <= len(rows) <= max(totals):", "    if False:"),          # a cut crawl taken as whole
+    ("ingest/portal.py", "if e.code == 403 or (e.code == 429 and not retry):", "if False:"),             # a refusal retried
+    ("ingest/store.py", "CONFIRM = dt.timedelta(hours=20)", "CONFIRM = dt.timedelta(0)"),                 # gone on the same day
+    ("ingest/store.py", "datasets >= (1 - DROP) * last[1]:", "datasets >= 0:"),                           # a large drop taken at once
+    ("db/publish/03_pub_nablyudatel.dataset.sql", "> 3 * c.median_days", "> 100 * c.median_days"),       # a stopped set called late
+    ("db/migrations/0001_catalogue.sql", "(percentile_cont(0.5) WITHIN GROUP (ORDER BY gap))", "(min(gap))"),  # rhythm not the median
+    ("archive/register.py", 'CATALOGUE = ["catalog", "tools"]', "CATALOGUE = []"),                        # its raw files break the parity
+    ("ingest/store.py", "if not hit:", "if True:"),                                                       # a silent tool loses its history
+    ("app/main.py", "return 'няма данни' if v is None else f'{v:,.0f}'", "return '0' if v is None else f'{v:,.0f}'"),
 ]
 
 
