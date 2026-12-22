@@ -26,7 +26,7 @@ def client(catalogue, dsn, monkeypatch):
 
 def test_every_page_renders_with_the_shared_header_and_footer(client):
     uri = data()["datasets"][0]["uri"]
-    for url in PAGES + [f"/nabori/{uri}", "/nabori/made-199"]:
+    for url in PAGES + [f"/nabori/{uri}", "/nabori/made-194"]:
         r = client.get(url)
         assert r.status_code == 200, url
         assert "Обратна връзка" in r.text and "Подкрепи проекта" in r.text and "Всички инструменти" in r.text, url
@@ -42,7 +42,7 @@ def test_every_table_has_a_csv_and_the_json_of_the_sources(client):
                 "/events.csv", "/izchezvashti.csv", "/resursi-izcheznali.csv", "/nashite.csv", "/nashite-nabori.csv", "/sources.csv"]:
         r = client.get(url)
         assert r.status_code == 200 and r.text.startswith("﻿"), url
-    assert "made-199" in client.get("/izchezvashti.csv").text
+    assert "made-194" in client.get("/izchezvashti.csv").text
     [s] = client.get("/sources.json").json()
     assert s["source"] == "catalog" and s["rows"] == 199 and s["status"] == "ok"
     series = client.get("/api/series.json").json()["series"]

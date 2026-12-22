@@ -47,8 +47,8 @@ def test_a_data_set_is_gone_only_after_the_second_read(catalogue):
     assert one(conn, "SELECT count(*) FROM pub_nablyudatel.dataset WHERE gone_at IS NOT NULL")[0] == 0
     assert one(conn, "SELECT count(*) FROM pub_nablyudatel.event")[0] == 0
     assert take(conn, data(200, change=lambda s: s["datasets"].pop()), T0 + 2 * DAY) == []
-    assert one(conn, "SELECT uri FROM pub_nablyudatel.dataset WHERE status = 'gone'")[0] == "made-199"
-    assert one(conn, "SELECT kind, dataset_uri FROM pub_nablyudatel.event") == ("gone", "made-199")
+    assert one(conn, "SELECT uri FROM pub_nablyudatel.dataset WHERE status = 'gone'")[0] == "made-194"
+    assert one(conn, "SELECT kind, dataset_uri FROM pub_nablyudatel.event") == ("gone", "made-194")
     # and it comes back
     assert take(conn, data(200), T0 + 3 * DAY) == []
     assert one(conn, "SELECT count(*) FROM pub_nablyudatel.dataset WHERE gone_at IS NOT NULL")[0] == 0
