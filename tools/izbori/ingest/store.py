@@ -210,7 +210,7 @@ SIGNALS = (
     # a party's share of the paper votes differs by 25 points or more from its share of the machine votes
     ('paper_machine', '''SELECT s.election_code, s.section_id, 'paper_machine', round(x.gap, 6), NULL::numeric
         FROM izbori.section s CROSS JOIN LATERAL (
-          SELECT max(abs((e.value->>1)::numeric / s.paper_votes - (e.value->>2)::numeric / s.machine_votes)) AS gap
+          SELECT max(abs((e.value->>1)::numeric / nullif(s.paper_votes, 0) - (e.value->>2)::numeric / nullif(s.machine_votes, 0))) AS gap
           FROM jsonb_each(s.votes) e) x
         WHERE s.paper_votes >= 50 AND s.machine_votes >= 50 AND x.gap >= 0.25'''),
     # the protocol's own count of valid votes differs from the sum of the parties, or a row does not add up
