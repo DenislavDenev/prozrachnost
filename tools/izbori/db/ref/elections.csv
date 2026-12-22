@@ -1,0 +1,16 @@
+code,kind,date,round,title,results_url,export_url,folder,imported,note
+pi2021,ns,2021-04-04,1,"Народно събрание, 4 април 2021",https://results.cik.bg/pi2021/rezultati/index.html,https://results.cik.bg/pi2021/export.zip,,0,"Файловете са в по-стар формат (отделни файлове за машинния вот), който още не се чете."
+pi2021_07,ns,2021-07-11,1,"Народно събрание, 11 юли 2021",https://results.cik.bg/pi2021_07/rezultati/index.html,https://results.cik.bg/pi2021_07/export.zip,,1,
+pvrns2021_ns,ns,2021-11-14,1,"Народно събрание, 14 ноември 2021",https://results.cik.bg/pvrns2021/tur1/rezultati/index.html,https://results.cik.bg/pvrns2021/tur1/export.zip,np,1,
+pvr2021_1,pvr,2021-11-14,1,"Президент, 14 ноември 2021, първи тур",https://results.cik.bg/pvrns2021/tur1/rezultati/index.html,https://results.cik.bg/pvrns2021/tur1/export.zip,pvr,1,
+pvr2021_2,pvr,2021-11-21,2,"Президент, 21 ноември 2021, балотаж",https://results.cik.bg/pvrns2021/tur2/rezultati/index.html,https://results.cik.bg/pvrns2021/tur2/export.zip,,1,
+ns2022,ns,2022-10-02,1,"Народно събрание, 2 октомври 2022",https://results.cik.bg/ns2022/rezultati/index.html,https://results.cik.bg/ns2022/export.zip,np,1,
+ns2023,ns,2023-04-02,1,"Народно събрание, 2 април 2023",https://results.cik.bg/ns2023/rezultati/index.html,https://results.cik.bg/ns2023/export.zip,Актуализирана база данни,1,Общият ред на ЦИК за „Не подкрепям никого“ (109 095) не е сборът на своите две колони (29 663 хартия и 79 537 машини = 109 200); тук е сборът.
+mi2023,mi,2023-10-29,1,"Местни избори, 29 октомври 2023",https://results.cik.bg/mi2023/tur1/rezultati/index.html,https://results.cik.bg/mi2023/tur1/opendata/export.zip,,0,Местните избори са отделни за всяка община и още не се четат.
+europe2024_ep,ep,2024-06-09,1,"Европейски парламент, 9 юни 2024",https://results.cik.bg/europe2024/rezultati/index.html,https://results.cik.bg/europe2024/opendata/export.zip,Актуализирана база данни - ЕП,1,
+europe2024_ns,ns,2024-06-09,1,"Народно събрание, 9 юни 2024",https://results.cik.bg/europe2024/rezultati/index.html,https://results.cik.bg/europe2024/opendata/export.zip,Актуализирана база данни - НС,1,
+pe202410,ns,2024-10-27,1,"Народно събрание, 27 октомври 2024",https://results.cik.bg/pe202410_ks/rezultati/index.html,https://results.cik.bg/pe202410_ks/opendata/export.zip,Актуализирана база данни,1,Числата са след повторното преброяване по решение на Конституционния съд.
+pe202604,ns,2026-04-19,1,"Народно събрание, 19 април 2026",https://results.cik.bg/pe202604/rezultati/index.html,https://results.cik.bg/pe202604/opendata/export.zip,Актуализирана база данни,1,
+chmi2026_10_18,chmi,2026-10-18,1,"Частични местни избори, 18 октомври 2026",https://results.cik.bg/chmi2024-2026/2026-10-18_chastichen/tur1/rezultati/index.html,,,0,ЦИК не е публикувала машинночетими файлове за тези избори.
+pvr202610_1,pvr,2026-10-25,1,"Президент, 25 октомври 2026, първи тур",https://results.cik.bg/pvr202610/tur1/rezultati/index.html,https://results.cik.bg/pvr202610/tur1/opendata/export.zip,Актуализирана база данни,1,
+pvr202610_2,pvr,2026-11-01,2,"Президент, 1 ноември 2026, балотаж",https://results.cik.bg/pvr202610/tur2/rezultati/index.html,https://results.cik.bg/pvr202610/tur2/opendata/export.zip,Актуализирана база данни,1,

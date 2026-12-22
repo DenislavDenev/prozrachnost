@@ -1,0 +1,2 @@
+{% macro help(key) %}<button type="button" class="help-trigger" data-help="{{ key }}" aria-label="Обяснение: {{ HELP[key].title }}">?</button>{% endmacro %}
+{% macro tools(title, table, placeholder='Търси') %}<div class="tools"><h2>{{ title }}</h2><input type="search" data-filter="{{ table }}" aria-label="{{ placeholder }}" placeholder="{{ placeholder }}"></div>{% endmacro %}

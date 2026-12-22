@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "_e.html" as f %}
+{% block title %}Сигнали{% endblock %}
+{% block main %}
+<h1>Сигнали</h1>
+<p class="lede">{% if e %}{{ e.title_bg }}: <b>{{ total|num }}</b> необичайни стойности в секциите{% if o or obsht %} на избраното място{% endif %}. Това са индикатори, не обвинения.{% else %}Изборите още не са прочетени.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>Сигналът казва само, че едно число в една секция е необичайно по проста формула. Причината може да е напълно законна: малко село, в което всички гласуват за един кандидат, или секция, в която идват гости.</p><p>Пример: ако на миналите избори са гласували 3 от 10, а сега 7 от 10, секцията получава „Скок на активността“.</p></details>
+{% if e %}
+<form class="ctl" method="get" action="/signali" data-auto>{{ f.pick(e, elections) }}{{ f.place(oblasts, o, municipalities, obsht, False) }}
+<label>Сигнал <select name="k"><option value="">Всички</option>{% for key, text in labels.SIGNALS.items() %}<option value="{{ key }}" {% if key == kind %}selected{% endif %}>{{ text[0] }} ({{ counts.get(key, 0)|num }})</option>{% endfor %}</select></label><noscript><button type="submit">Покажи</button></noscript></form>
+<section class="p"><div class="tools"><h2>Секции</h2><input type="search" data-filter="signals" aria-label="Търси" placeholder="Търси"></div>
+{% if total > limit %}<p class="sub">Показани са първите {{ limit|num }} от {{ total|num }}. Всички са в CSV.</p>{% endif %}
+<div class="scroll tall"><table id="signals" class="sortable"><thead><tr><th>Секция</th><th>Сигнал</th><th class="n">Стойност</th><th class="n">Преди</th><th>Място</th><th>Община</th><th class="n">Гласове за партии</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="l" href="/sektsia?e={{ e.election_code|q }}&id={{ r.section_id }}">{{ r.section_id }}</a></td><td>{{ labels.SIGNALS[r.kind][0] }}</td><td class="n" data-v="{{ r.value }}">{% if r.kind == 'protocol' %}{{ r.value|num }}{% else %}{{ (r.value * 100)|pct(1) }}{% endif %}</td><td class="n" data-v="{{ r.reference if r.reference is not none else '' }}">{{ (r.reference * 100)|pct(1) if r.reference is not none else '' }}</td><td>{{ r.place }}</td><td>{{ r.municipality or 'чужбина' }}</td><td class="n">{{ r.valid_votes|num }}</td></tr>
+{% else %}<tr><td colspan="7">Няма такива сигнали.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/signali.csv?{{ query }}">CSV</a> · <a href="/how">формулите</a></div></section>
+{% endif %}
+{% endblock %}

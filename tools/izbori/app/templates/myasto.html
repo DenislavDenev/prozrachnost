@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ place.name_bg }}{% endblock %}
+{% block main %}
+<h1>{{ place.kind_prefix or '' }} {{ place.name_bg }}</h1>
+<p class="lede">Община <a class="l" href="/rezultati?o={{ place.oblast_code }}&obsht={{ place.municipality_code }}">{{ place.municipality }}</a>, област {{ place.oblast }}.{% if history %} На {{ history[0].held_on|date }} са гласували <b>{{ history[0].voted|num }}</b>, активност <b>{{ history[0].turnout|pct }}</b>.{% else %} Няма секции в прочетените избори.{% endif %}</p>
+{% if history %}
+<section class="p"><h2>Активност по избори</h2><div class="chart" data-src="/api/series.json?k=turnout&ekatte={{ place.ekatte }}" data-digits="1"></div><div class="src">ЦИК · <a href="{{ source }}">results.cik.bg</a></div></section>
+<section class="p"><div class="tools"><h2>Изборите в това населено място</h2><input type="search" data-filter="history" aria-label="Търси" placeholder="Търси"></div><div class="scroll tall"><table id="history" class="sortable"><thead><tr><th>Дата</th><th>Избор</th><th class="n">Секции</th><th class="n">Гласували</th><th class="n">Активност</th><th>Първите партии</th></tr></thead><tbody>
+{% for h in history %}<tr><td data-v="{{ h.held_on.isoformat() }}">{{ h.held_on|date }}</td><td>{{ h.title_bg }}</td><td class="n">{{ h.sections|num }}</td><td class="n" data-v="{{ h.voted if h.voted is not none else '' }}">{{ h.voted|num }}</td><td class="n" data-v="{{ h.turnout if h.turnout is not none else '' }}">{{ h.turnout|pct }}</td><td>{% for name, part in h.leaders %}{{ name }} {{ part|pct(1) }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/myasto.csv?ekatte={{ place.ekatte }}">CSV</a></div></section>
+<section class="p"><div class="tools"><h2>Секциите в последните избори тук</h2><input type="search" data-filter="sections" aria-label="Търси секция" placeholder="Търси"></div><div class="scroll tall"><table id="sections" class="sortable"><thead><tr><th>Секция</th><th>Адрес</th><th class="n">По списък</th><th class="n">Гласували</th></tr></thead><tbody>
+{% for x in sections %}<tr><td><a class="l" href="/sektsia?e={{ latest|q }}&id={{ x.section_id }}">{{ x.section_id }}</a></td><td>{{ x.address or x.place }}</td><td class="n" data-v="{{ x.voters_list if x.voters_list is not none else '' }}">{{ x.voters_list|num }}</td><td class="n" data-v="{{ x.voted if x.voted is not none else '' }}">{{ x.voted|num }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+{% endblock %}

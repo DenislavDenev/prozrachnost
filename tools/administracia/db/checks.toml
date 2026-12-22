@@ -1,0 +1,55 @@
+# The quality rules of Администрация и ЗДОИ. Each query returns one row: expected, actual. They run after every step.
+# The checks of one answer (the two statistics against each other, a category's count against its list) are made by the
+# parsers and the steps, which refuse the answer.
+
+[[check]]
+name = "one_current_application"
+title_bg = "Всяко прочетено заявление има един действащ ред"
+kind = "unique"
+sql = "SELECT count(DISTINCT app_id), count(*) FROM administracia.application WHERE superseded_at IS NULL"
+
+[[check]]
+name = "one_current_listed"
+title_bg = "Всяко заявление от списъка има един действащ ред"
+kind = "unique"
+sql = "SELECT count(DISTINCT app_id), count(*) FROM administracia.listed WHERE superseded_at IS NULL"
+
+[[check]]
+name = "list_against_counter"
+title_bg = "Заявленията от списъка са колкото брояча на платформата (±50 за деня)"
+kind = "reconcile"
+sql = "SELECT CASE WHEN count(*) = 0 THEN 0 ELSE (SELECT filed FROM administracia.counter ORDER BY read_on DESC LIMIT 1) END, count(*) FROM administracia.listed WHERE superseded_at IS NULL AND gone_at IS NULL"
+tolerance = 50
+gating = false
+
+[[check]]
+name = "statistics_against_counter"
+title_bg = "Статистиката на платформата обхваща брояча на заявленията (разликата е нейна)"
+kind = "reconcile"
+sql = "SELECT COALESCE((SELECT filed FROM administracia.counter ORDER BY read_on DESC LIMIT 1), 0), COALESCE((SELECT sum(n) FROM administracia.stat WHERE superseded_at IS NULL), 0)"
+tolerance = 50
+gating = false
+
+[[check]]
+name = "published_requests"
+title_bg = "Публикуваните заявления са колкото действащите в чистите таблици"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM administracia.request WHERE gone_at IS NULL), (SELECT count(*) FROM pub_administracia.request)"
+
+[[check]]
+name = "published_statistics"
+title_bg = "Публикуваният сбор по институции е статистиката на платформата"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(n), 0) FROM administracia.stat WHERE superseded_at IS NULL), (SELECT COALESCE(sum(total), 0) FROM pub_administracia.institution)"
+
+[[check]]
+name = "published_staff"
+title_bg = "Публикуваният щат е сборът в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(staff_total), 0) FROM administracia.structure WHERE superseded_at IS NULL AND gone_at IS NULL), (SELECT COALESCE(sum(staff_total), 0) FROM pub_administracia.structure)"
+
+[[check]]
+name = "published_complaints"
+title_bg = "Публикуваните жалби са колкото действащите в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM administracia.complaint WHERE superseded_at IS NULL), (SELECT COALESCE(sum(n), 0) FROM pub_administracia.complaint)"

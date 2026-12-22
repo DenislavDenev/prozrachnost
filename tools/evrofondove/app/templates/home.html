@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools with context %}
+{% block main %}
+<h1>Еврофондове</h1>
+<p class="lede">{% if d.projects %}По <b>{{ d.programmes|num }} програми</b> в ИСУН са договорени <b>{{ d.projects|num }} проекта</b> на обща стойност <b>{{ d.total_eur|money }}</b>. Реално изплатени по тях са <b>{{ d.paid_eur|money }}</b>.{% else %}Данните още не са прочетени.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Проект е нещо, за което държавата или Европейският съюз дават пари: община ремонтира училище, фирма купува машини. Бенефициентът е този, който получава парите; изпълнителят е този, когото той наема.</p>
+<p>„Обща стойност“ {{ help('total') }} е за целия проект, а „изплатени“ {{ help('paid') }} е това, което вече е платено. Пример: стойност 100 000 € и изплатени 40 000 € значи, че остават още плащания или проектът е спрян.</p>
+<p>Всички суми са в евро, както ги показва ИСУН.</p></details>
+<div class="grid">
+<section class="p s12">{{ tools('По програми', 'programmes', 'Търси програма') }}<div class="scroll"><table id="programmes" class="sortable"><thead><tr><th>Програма</th><th class="n">Проекти</th><th class="n">Стойност, € {{ help('total') }}</th><th class="n">Изплатени, € {{ help('paid') }}</th><th>Изплатени спрямо стойност</th></tr></thead><tbody>
+{% for p in programmes if p.projects %}<tr><td><a class="l" href="/proekti?p={{ p.programme_id }}">{{ p.name }}</a></td><td class="n">{{ p.projects|num }}</td><td class="n" data-v="{{ p.total_eur }}">{{ p.total_eur|num }}</td><td class="n" data-v="{{ p.paid_eur or '' }}">{{ p.paid_eur|num }}</td><td class="barcell" data-v="{{ (p.paid_eur or 0) / (p.total_eur or 1) }}"><div class="ebar" style="width: {{ (100 * (p.total_eur or 0) / (top or 1))|round(2) }}%" role="img" aria-label="изплатени {{ p.paid_eur|money }} от {{ p.total_eur|money }}"><i style="width: {{ [100, (100 * (p.paid_eur or 0) / (p.total_eur or 1))]|min|round(1) }}%"></i></div></td></tr>
+{% else %}<tr><td colspan="5">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">ИСУН · <a href="{{ source_url }}">отворени данни</a> · <a href="/programi.csv">CSV</a></div></section>
+</div>
+{% endblock %}

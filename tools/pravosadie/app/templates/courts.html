@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Съдилища{% endblock %}
+{% block main %}
+<h1>Съдилища</h1>
+<p class="lede">{% if table %}<b>{{ table|length|count('съд', 'съдилища') }}</b> за {{ year }} г.: постъпили дела, срочност и натовареност на един съдия.{% else %}Няма данни за избраните условия.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>Всеки ред е един съд за една година. Натовареността {{ help('load') }} показва колко дела на месец се падат на един съдия: 120 свършени дела на година от един съдия са 10 на месец.</p><p>„Няма данни“ значи, че ВСС не дава числото за този съд и година. Това не е нула.</p></details>
+<form class="ctl" method="get">
+  <label>Година <select name="y" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+  <label>Вид <select name="k" onchange="this.form.submit()"><option value="">Всички</option>{% for code, title in labels.KINDS.items() %}<option value="{{ code }}" {% if code == kind %}selected{% endif %}>{{ title }}</option>{% endfor %}</select></label>
+  <label>Област <select name="o" onchange="this.form.submit()"><option value="">Всички</option>{% for r in oblasts %}<option value="{{ r.oblast_code }}" {% if r.oblast_code == oblast %}selected{% endif %}>{{ r.label_bg }}</option>{% endfor %}</select></label>
+  <noscript><button>Покажи</button></noscript>
+</form>
+<section class="p">{{ tools('Показатели по съдилища', 'courts', 'Търси съд или област') }}<div class="scroll tall"><table id="courts" class="sortable"><thead><tr><th>Съд</th><th>Област</th><th class="n">Постъпили {{ help('received') }}</th><th class="n">Свършени</th><th class="n">До 3 месеца {{ help('share_3m') }}</th><th class="n">Висящи {{ help('pending_end') }}</th><th class="n">Съдии по щат {{ help('judges') }}</th><th class="n">На съдия на месец {{ help('load') }}</th></tr></thead><tbody>
+{% for r in table %}<tr><td><a class="l" href="/sadilishta/{{ r.court_code }}">{{ r.title }}</a></td><td>{{ r.oblast }}</td>{% for v in [r.received, r.finished] %}<td class="n" data-v="{{ v if v is not none else '' }}">{{ v|num }}</td>{% endfor %}<td class="n" data-v="{{ r.share_3m if r.share_3m is not none else '' }}">{{ r.share_3m|pct(1) }}</td><td class="n" data-v="{{ r.pending_end if r.pending_end is not none else '' }}">{{ r.pending_end|num }}</td><td class="n" data-v="{{ r.judges if r.judges is not none else '' }}">{{ r.judges|short }}</td><td class="n" data-v="{{ r.actual_finished if r.actual_finished is not none else '' }}">{{ r.actual_finished|short }}</td></tr>
+{% else %}<tr><td colspan="8">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">ВСС · <a href="{{ source }}">натовареност и движение на делата</a> · <a href="/sadilishta.csv?{{ query }}">CSV</a> · <a href="/api/sadilishta.json?{{ query }}">JSON</a></div></section>
+<p class="sub">„На съдия на месец“ е действителната натовареност по свършени дела.</p>
+{% endblock %}

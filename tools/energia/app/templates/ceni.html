@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Цени{% endblock %}
+{% block main %}
+<h1>Цени</h1>
+<p class="lede">{% if gas %}Регулираната цена на природния газ за {{ gas[0].month|month }} г. е <b>{{ gas[0].eur_mwh|num(2) }} €/MWh</b>.{% else %}Още няма данни.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>Това е цената на едро {{ help('gas') }}, по която топлофикациите и крайните снабдители купуват газ. Пример: по-скъп газ обикновено стига до по-скъпо парно след решение на КЕВР.</p></details>
+<section class="p"><h2>Регулирана цена на природния газ</h2><p class="sub">€/MWh, без акциз и ДДС</p><div class="chart" data-src="/api/series.json?k=gas" data-digits="2"></div><div class="src">Булгаргаз · <a href="{{ source }}">регулирани цени</a> · <a href="/ceni.csv">CSV</a></div></section>
+<section class="p">{{ tools('По месеци', 'gas', 'Търси месец') }}<div class="scroll tall"><table id="gas" class="sortable"><thead><tr><th>Месец</th><th class="n">€/MWh</th><th class="n">лв./MWh</th><th>Основание</th></tr></thead><tbody>
+{% for r in gas %}<tr><td data-v="{{ r.month }}">{{ r.month|month }}</td><td class="n" data-v="{{ r.eur_mwh }}">{{ r.eur_mwh|num(2) }}</td><td class="n" data-v="{{ r.bgn_mwh or '' }}">{{ r.bgn_mwh|num(2) }}</td><td>{{ r.decision }}</td></tr>
+{% else %}<tr><td colspan="4">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">Булгаргаз · <a href="/ceni.csv">CSV</a></div></section>
+<section class="p"><h2>Борсовата цена на тока още я няма</h2><p>Цените „ден напред“ на Българската независима енергийна борса не се събират: борсата забранява извличането на базата си без нейно съгласие, а страниците с цените са зад проверка за браузър, която не заобикаляме. Европейската платформа ENTSO-E дава същите цени след регистрация за ключ, какъвто още нямаме.</p><p>Регулираните цени на електроенергията и топлинната енергия по решения на КЕВР също още не са включени.</p></section>
+{% endblock %}

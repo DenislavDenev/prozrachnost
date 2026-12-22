@@ -1,0 +1,45 @@
+# The datasets and sources of Правосъдие. pipeline.sync_registry() loads this at `migrate`.
+# Whether a dataset may be distributed is decided only in tools/danni/db/licences.toml.
+
+[[dataset]]
+dataset = "pravosadie.vss"
+title_bg = "Движение, срочност и натовареност на делата по съдилища"
+description_bg = "Обобщените статистически таблици на Висшия съдебен съвет от 2008 г."
+source_org = "Висш съдебен съвет"
+source_url = "https://vss.justice.bg/page/view/7820"
+channel = "file"
+licence = "не е посочен (© Висш съдебен съвет)"
+cadence = "веднъж в годината"
+tables = ["pub_pravosadie.court", "pub_pravosadie.court_year", "pub_pravosadie.movement", "pub_pravosadie.national", "pub_pravosadie.file", "pub_pravosadie.source_state", "pub_pravosadie.source_problem", "pravosadie.court", "pravosadie.file", "pravosadie.summary", "pravosadie.court_load", "pravosadie.load_total", "pravosadie.movement", "pravosadie_src.vss_file", "pravosadie_src.summary_row", "pravosadie_src.load_row", "pravosadie_src.load_total", "pravosadie_src.movement_row"]
+
+[[dataset]]
+dataset = "pravosadie.prb"
+title_bg = "Справките на прокуратурата"
+description_bg = "Преписки, досъдебни производства, актове в съда и осъдени лица по отворените данни на Прокуратурата."
+source_org = "Прокуратура на Република България"
+source_url = "https://opendata.prb.bg/odp-ui/"
+channel = "api"
+licence = "не е посочен"
+cadence = "веднъж в годината"
+tables = ["pub_pravosadie.prosecution", "pravosadie.prosecution", "pravosadie_src.prb_row"]
+
+[[source]]
+source = "vss"
+title_bg = "Обобщени статистически таблици, ВСС"
+url = "https://vss.justice.bg/page/view/7820"
+channel = "file"
+dataset = "pravosadie.vss"
+cadence = "на 1-во число на месеца"
+stale_after = "40 days"
+# read once a month: a held file is a problem only after the next read had its chance to confirm it
+hold_alert_after = "35 days"
+
+[[source]]
+source = "prb"
+title_bg = "Отворени данни на прокуратурата"
+url = "https://opendata.prb.bg/odp-ui/"
+channel = "api"
+dataset = "pravosadie.prb"
+cadence = "на 1-во число на месеца"
+stale_after = "40 days"
+hold_alert_after = "35 days"

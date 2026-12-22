@@ -1,0 +1,43 @@
+<root><MainCategory><Category Name="Президент и вицепрезидент"><Institution Name="Президентство" Show="False"><Person><Name>Сава Примерен Образцов</Name><Position><Name>Президент</Name><Declaration><Sent>True</Sent><xmlFile>28B3B127-8A38-4068-9F2F-6B3271CC3217222941.xml</xmlFile><Title>Декларация</Title>
+            </Declaration><Declaration><Sent>True</Sent><xmlFile>28B3B127-8A38-4068-9F2F-6B3271CC3217222968.xml</xmlFile><Title>Декларация</Title>
+            </Declaration>
+          </Position>
+        </Person><Person><Name>Таня Примерен Образцов</Name><Position><Name>Вицепрезидент</Name><Declaration><Sent>True</Sent><xmlFile>F9DA4275-FE6C-4C60-B9D0-3266143D33C1229168.xml</xmlFile><Title>Декларация</Title>
+            </Declaration>
+          </Position>
+        </Person>
+      </Institution>
+    </Category><Category Name="Народни представители"><Institution Name="Народно събраниe" Show="False"><Person><Name>Уляна Примерен Образцов</Name><Position><Name>Народен представител</Name><Declaration><Sent>True</Sent><xmlFile>8B75BAAC-32E8-48C6-9924-AD1D28491293229399.xml</xmlFile><Title>Декларация</Title>
+            </Declaration>
+          </Position>
+        </Person><Person><Name>Филип Примерен Образцов</Name><Position><Name>Народен представител</Name><Declaration><Sent>True</Sent><xmlFile>22241E33-1921-4DF2-987B-72FE67AB19C6233660.xml</xmlFile><Title>Декларация</Title>
+            </Declaration><Declaration><Sent>True</Sent><xmlFile>22241E33-1921-4DF2-987B-72FE67AB19C6241317.xml</xmlFile><Title>Декларация</Title>
+            </Declaration>
+          </Position>
+        </Person><Person><Name>Андрей Примерен Образцов1</Name><Position><Name>Народен представител</Name><Declaration><Sent>True</Sent><xmlFile>0AB2D1E9-FB89-4D90-BB57-615A4708E644237098.xml</xmlFile><Title>Декларация</Title>
+            </Declaration><Declaration><Sent>True</Sent><xmlFile>0AB2D1E9-FB89-4D90-BB57-615A4708E644241315.xml</xmlFile><Title>Декларация</Title>
+            </Declaration>
+          </Position>
+        </Person><Person><Name>Борис Примерен Образцов1</Name><Position><Name>Народен представител</Name><Declaration><Sent>True</Sent><xmlFile>4CA9EEEA-E51E-47C8-826A-3E1C0C712389238440.xml</xmlFile><Title>Декларация</Title>
+            </Declaration>
+          </Position>
+        </Person><Person><Name>Веско Примерен Образцов1</Name><Position><Name>Народен представител</Name><Declaration><Sent>True</Sent><xmlFile>CD1CBE09-6FCF-4701-AE76-F8FB7ADC6ECD235126.xml</xmlFile><Title>Декларация</Title>
+            </Declaration><Declaration><Sent>True</Sent><xmlFile>CD1CBE09-6FCF-4701-AE76-F8FB7ADC6ECD235128.xml</xmlFile><Title>Декларация</Title>
+            </Declaration>
+          </Position>
+        </Person><Person><Name>Галя Примерен Образцов1</Name><Position><Name>Народен представител</Name><Declaration><Sent>True</Sent><xmlFile>75B96D8C-C7AD-42AB-98D6-DE3CC55D0379234769.xml</xmlFile><Title>Декларация</Title>
+            </Declaration><Declaration><Sent>True</Sent><xmlFile>75B96D8C-C7AD-42AB-98D6-DE3CC55D0379236554.xml</xmlFile><Title>Декларация</Title>
+            </Declaration>
+          </Position>
+        </Person><Person><Name>Дора Примерен Образцов1</Name><Position><Name>Народен представител</Name><Declaration><Sent>True</Sent><xmlFile>06F28F5B-E05E-4058-8824-19B8EBF972F9233933.xml</xmlFile><Title>Декларация</Title>
+            </Declaration><Declaration><Sent>True</Sent><xmlFile>06F28F5B-E05E-4058-8824-19B8EBF972F9233935.xml</xmlFile><Title>Декларация</Title>
+            </Declaration>
+          </Position>
+        </Person><Person><Name>Емил Примерен Образцов1</Name><Position><Name>Народен представител</Name><Declaration><Sent>False</Sent><xmlFile>25DA0D5C-94F7-40DD-B924-3775ED1CC682234912.xml</xmlFile><Title>Декларация</Title>
+            </Declaration><Declaration><Sent>True</Sent><xmlFile>25DA0D5C-94F7-40DD-B924-3775ED1CC682230708.xml</xmlFile><Title>Декларация</Title>
+            </Declaration>
+          </Position>
+        </Person><Person><Name>Жана Примерен Образцов1</Name><Position><Name>Народен представител</Name>
+          </Position>
+        </Person></Institution>
+    </Category></MainCategory></root>

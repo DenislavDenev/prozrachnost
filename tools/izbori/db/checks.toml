@@ -1,0 +1,27 @@
+# The quality rules of Избори. Each query returns one row: expected, actual. They run after every step.
+# The national figures of every election are compared with the result pages of ЦИК by the import itself
+# (db/ref/totals.csv); an election that does not match is refused before anything is written.
+
+[[check]]
+name = "official_totals"
+title_bg = "Сборовете по секции съвпадат с обявения от ЦИК общ резултат (брой разлики)"
+kind = "reconcile"
+gating = true
+
+[[check]]
+name = "result_covers_sections"
+title_bg = "Гласовете по партии за страната са колкото гласовете по секции"
+kind = "reconcile"
+sql = "SELECT (SELECT coalesce(sum(valid_votes), 0) FROM izbori.section), (SELECT coalesce(sum(votes), 0) FROM izbori.result WHERE level = 'total')"
+
+[[check]]
+name = "municipalities_cover_bulgaria"
+title_bg = "Сборът по общини е колкото гласовете в страната"
+kind = "reconcile"
+sql = "SELECT (SELECT coalesce(sum(valid_votes), 0) FROM izbori.turnout WHERE level = 'bg'), (SELECT coalesce(sum(valid_votes), 0) FROM izbori.turnout WHERE level = 'municipality')"
+
+[[check]]
+name = "sections_with_a_municipality"
+title_bg = "Всяка секция в страната е разпозната по ЕКАТТЕ (брой неразпознати)"
+kind = "unmatched"
+sql = "SELECT 0, count(*) FROM izbori.section WHERE NOT abroad AND municipality_code IS NULL"
