@@ -29,11 +29,13 @@ CREATE TABLE pub_zdrave.year_total (
   amount_eur     numeric NOT NULL,
   amount_original numeric NOT NULL,
   currency       text NOT NULL,
+  previous_eur   numeric,
   CONSTRAINT year_total_pk PRIMARY KEY (category, year, reg_no),
   CONSTRAINT year_total_oblast_fk FOREIGN KEY (oblast_code) REFERENCES pub.oblast (oblast_code) DEFERRABLE INITIALLY DEFERRED
 );
 CREATE INDEX year_total_hospital_idx ON pub_zdrave.year_total (reg_no);
 COMMENT ON TABLE pub_zdrave.year_total IS 'Изплатеното на лечебно заведение за година: от най-новия отчет за годината.';
+COMMENT ON COLUMN pub_zdrave.year_total.previous_eur IS 'Същият период на предходната година, от отчета към същия месец. NULL, когато такъв отчет или ред няма.';
 
 CREATE TABLE pub_zdrave.month (
   category   text NOT NULL,

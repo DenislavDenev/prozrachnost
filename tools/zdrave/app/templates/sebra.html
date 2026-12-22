@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}СЕБРА{% endblock %}
+{% block main %}
+<h1>СЕБРА</h1>
+<p class="lede">{% if year %}През {{ year }} г. (до {{ last|date }}) НЗОК е платила през СЕБРА <b>{{ total|money }}</b>.{% else %}Източникът още не е прочетен.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>СЕБРА {{ help('sebra') }} показва всеки работен ден колко плащания и колко пари са излезли от касата, по вид. Тук не пише на кого: имената на получателите не са в тези файлове.</p>
+<p>Пример: денят, в който касата плаща на болниците, личи като много по-голяма сума от останалите.</p></details>
+<form class="ctl" method="get" action="/sebra"><label>Година <select name="y">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></label><button type="submit">Покажи</button></form>
+<div class="grid">
+<section class="p s12"><h2>Всички плащания по месеци</h2><p class="sub">милиони евро</p><div class="chart" data-src="/api/series.json?k=sebra" data-type="bar" data-digits="0"></div><div class="src">НЗОК · <a href="{{ source }}">СЕБРА</a> · <a href="/sebra.csv">CSV</a></div></section>
+<section class="p s12">{{ tools('По кодове' ~ (', ' ~ year ~ ' г.' if year else ''), 'codes', 'Търси код или вид') }}<div class="scroll"><table id="codes" class="sortable"><thead><tr><th>Код</th><th>Вид плащане</th><th class="n">Брой</th><th class="n">Сума, €</th></tr></thead><tbody>
+{% for r in table %}<tr><td>{{ r.code }}</td><td>{{ r.description }}</td><td class="n">{{ r.count|num }}</td><td class="n" data-v="{{ r.amount }}">{{ r.amount|num }}</td></tr>
+{% else %}<tr><td colspan="4">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/sebra.csv{% if year %}?y={{ year }}{% endif %}">CSV по дни</a></div></section>
+</div>
+{% endblock %}
