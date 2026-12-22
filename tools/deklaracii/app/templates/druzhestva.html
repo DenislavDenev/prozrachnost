@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import tools, year_select %}
+{% block title %}Дружества{% endblock %}
+{% block main %}
+<h1>Дружества в декларациите</h1>
+<p class="lede">Дялове и участия, записани с правна форма (ООД, АД, ЕТ и други). Връзка към Тендер има само когато декларацията сама посочва ЕИК; по име на фирма не се търси.</p>
+<form class="ctl" method="get" action="/druzhestva">{{ year_select(stats, year) }}<label>Дружество <input type="search" name="q" value="{{ q }}"></label><button>Покажи</button></form>
+<section class="p">{{ tools('Декларирани', 'companies', 'Търси в показаните') }}
+<p class="sub">{% if total > rows|length %}Показани са първите {{ rows|length|num }} от {{ total|num }}; CSV дава всички.{% else %}{{ total|num }} реда.{% endif %}</p>
+<div class="scroll"><table id="companies" class="sortable"><thead><tr><th>Дружество</th><th>Раздел</th><th>Дял или участие</th><th>На кого</th><th>Декларатор</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{% if r.declared_eik %}<a class="l" href="{{ TENDER }}/companies/{{ r.declared_eik }}" rel="noopener">{{ r.company_name }} ↗</a>{% else %}{{ r.company_name }}{% endif %}</td><td>{{ labels.SECTIONS[r.section] }}</td><td>{{ r.share or r.role or '' }}</td><td>{{ labels.BELONGS.get(r.belongs_to, '') }}</td><td><a class="l" href="/deklaracii/{{ year.year }}/{{ r.xml_file|q }}">{{ r.declarant }}</a><div class="mut">{{ r.position or '' }}</div></td></tr>
+{% else %}<tr><td colspan="5">Няма данни.</td></tr>{% endfor %}</tbody></table></div>
+{% if year %}<div class="src">register.cacbg.bg · декларации {{ year.year }} · <a href="/druzhestva.csv?{{ urlencode({'godina': year.year, 'q': q}) }}">CSV</a> · <a href="/druzhestva.json?{{ urlencode({'godina': year.year, 'q': q}) }}">JSON</a></div>{% endif %}</section>
+{% endblock %}

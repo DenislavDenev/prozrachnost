@@ -1,0 +1,45 @@
+# The quality rules of Декларации. Each query returns one row: expected, actual. They run after every step.
+# That a list holds as many rows as it has Declaration elements is checked by the parser, which refuses it otherwise.
+
+[[check]]
+name = "list_rows_kept"
+title_bg = "Всеки ред на действащите списъци е в таблицата (брой)"
+kind = "reconcile"
+sql = "SELECT (SELECT COALESCE(sum(rows), 0) FROM ops.load WHERE tool = 'deklaracii' AND source = 'list' AND is_current), (SELECT count(*) FROM deklaracii.entry WHERE gone_at IS NULL)"
+
+[[check]]
+name = "declarations_kept"
+title_bg = "Всяка прочетена декларация има една действаща версия"
+kind = "reconcile"
+sql = "SELECT (SELECT count(*) FROM ops.load WHERE tool = 'deklaracii' AND source = 'decl' AND is_current), (SELECT count(*) FROM deklaracii.declaration WHERE superseded_at IS NULL)"
+
+[[check]]
+name = "items_in_their_tables"
+title_bg = "Редове в таблица, обявена за празна"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM deklaracii.item i JOIN deklaracii.decl_table t USING (declaration_id, table_num) WHERE NOT t.declared OR t.disabled"
+
+# Judged inside the transaction of a publication, against the new content of the serving layer.
+[[check]]
+name = "published_entries"
+title_bg = "Публикуваните редове от списъците са колкото действащите"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM deklaracii.entry WHERE gone_at IS NULL), (SELECT count(*) FROM pub_deklaracii.entry)"
+
+[[check]]
+name = "published_declarations"
+title_bg = "Публикуваните декларации са колкото действащите"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM deklaracii.declaration WHERE superseded_at IS NULL), (SELECT count(*) FROM pub_deklaracii.declaration)"
+
+[[check]]
+name = "published_items"
+title_bg = "Публикуваните редове са колкото действащите"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM deklaracii.item i JOIN deklaracii.declaration d USING (declaration_id) WHERE d.superseded_at IS NULL), (SELECT count(*) FROM pub_deklaracii.item)"
+
+[[check]]
+name = "no_egn_published"
+title_bg = "Десетцифрен номер в публикуван текст (може да е ЕГН)"
+kind = "publish"
+sql = "SELECT 0, (SELECT count(*) FROM pub_deklaracii.item WHERE concat_ws(' ', group_label, kind, make, municipality, share, basis, origin, company_name, declared_eik, party_name, role) ~ '(^|[^0-9])[0-9]{10}([^0-9]|$)') + (SELECT count(*) FROM pub_deklaracii.declaration WHERE concat_ws(' ', work, position, entry_number) ~ '(^|[^0-9])[0-9]{10}([^0-9]|$)')"

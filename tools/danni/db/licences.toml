@@ -427,3 +427,9 @@ dataset = "energia.gas"
 checked_on = 2026-12-22
 display = true
 note = "bulgargaz.bg states all rights reserved: the prices set by decisions of КЕВР are shown with a link to the page, not handed out"
+
+[[licence]]
+dataset = "deklaracii.register"
+checked_on = 2026-12-22
+display = true
+note = "register.cacbg.bg states no licence; a public register by law: shown with a link to the source, not handed out"

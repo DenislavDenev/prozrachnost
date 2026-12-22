@@ -1,0 +1,120 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<?xml-stylesheet type="text/xsl" href="decl3.xsl"?>
+<PublicPersonDekl3>
+  <ExportVersion>A1</ExportVersion>
+  <RegionalSettings>
+    <DecimalSeparator>.</DecimalSeparator>
+    <DateFormat>dd.MM.yyyy</DateFormat>
+  </RegionalSettings>
+  <Personal>
+    <Name>Милен Примерен Образцов</Name>
+    <EGN>
+    </EGN>
+    <Work>Народно събрание на Република България</Work>
+    <Position>Народен представител</Position>
+    <WorkCode>2</WorkCode>
+  </Personal>
+  <DeclarationData>
+    <EntryNumber>В1270</EntryNumber>
+    <EntryDate>08.06.2026</EntryDate>
+    <ReversalDeclaration>True</ReversalDeclaration>
+    <ControlHash>7529A63D</ControlHash>
+    <DeclarationDate>08.06.2026 г.</DeclarationDate>
+  </DeclarationData>
+  <Tables>
+    <Table Num="1" Description="Имам / нямам  участие в следните търговски дружества, в граждански дружества, в тайни и/или неформални организации и общества" Declared="True">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Дружество">"ЗАедно 2022" ЕООД</Cell>
+        <Cell Num="3" Description="Размер на дяловото участие">Прехвърляне на дружествен дял от 01.06.2026 г.</Cell>
+      </Row>
+    </Table>
+    <Table Num="2" Description="Съм / не съм управител или член на орган на управление или контрол на търговски дружества, на юридически лица с нестопанска цел или на кооперации" Declared="True">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Дружество">"ЗАедно 2022" ЕООД</Cell>
+        <Cell Num="3" Description="Участие">Не съм управител от 01.06.2026 г.</Cell>
+      </Row>
+    </Table>
+    <Table Num="3" Description="Развивам / не развивам дейност като едноличен търговец" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Наименование на ЕТ" />
+        <Cell Num="3" Description="Предмет на дейност" />
+      </Row>
+    </Table>
+    <Table Num="4" Description="Имам / нямам участие в следните търговски дружества" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Дружество" />
+        <Cell Num="3" Description="Размер на дяловото участие" />
+      </Row>
+    </Table>
+    <Table Num="5" Description="Съм / не съм управител или член на орган на управление или контрол на търговски дружества, на юридически лица с нестопанска цел или на кооперации" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Дружество" />
+        <Cell Num="3" Description="Участие" />
+      </Row>
+    </Table>
+    <Table Num="6" Description="Развивам /не развивам дейност като едноличен търговец" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Наименование на ЕТ" />
+        <Cell Num="3" Description="Предмет на дейност" />
+      </Row>
+    </Table>
+    <Table Num="7" Description="Договори с лица, които извършват дейност в области, свързани с вземаните от лицето, заемащо публична длъжност, решения в кръга на неговите правомощия или задължения по служба" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Трите имена на лицето, с което е сключен договора" />
+        <Cell Num="3" Description="Предмет на договора" />
+      </Row>
+    </Table>
+    <Table Num="8" Description="Данни за свързани лица, към дейността на които лицето, заемащо публична длъжност, има частен интерес" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Трите имена на лицето" />
+        <Cell Num="3" Description="Област на дейност на свързаните лица" />
+      </Row>
+    </Table>
+    <Table Num="9" Description="Декларация за произхода на средствата при предсрочно погасяване на задължения и кредити" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид  на задължението" />
+        <Cell Num="3" Description="Размер на задължението" />
+        <Cell Num="4" Description="Вид на валутата" />
+        <Cell Num="5" Description="Равностойност в евро" />
+        <Cell Num="6" Parent="Титуляр на задължението" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="7" Description="Правно основание за задължението" />
+        <Cell Num="8" Description="Към банки" />
+        <Cell Num="9" Description="Към физически и юридически лица" />
+        <Cell Num="10" Description="Произход на средствата при предсрочно погасяване на задължения и кредити" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+      <Row Num="3">
+        <Cell Num="1">3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+    </Table>
+  </Tables>
+</PublicPersonDekl3>
