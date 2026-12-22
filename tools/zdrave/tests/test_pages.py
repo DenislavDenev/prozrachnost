@@ -62,7 +62,7 @@ def test_the_map_levels_add_up(client):
         d = client.get('/api/karta.json', params={'m': 'bolnichna', 'l': level}).json()
         assert len(d['items']) == n
         totals.append(sum(r['v'] or 0 for r in d['items']))
-    assert totals == [1517851312] * 3
+    assert totals == [1517851297] * 3   # the sum of the rows; the total row of the file is rounded apart
 
 
 def test_the_start_page_gives_each_kind_with_its_own_date(client):

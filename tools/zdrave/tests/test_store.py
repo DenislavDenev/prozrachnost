@@ -64,9 +64,9 @@ def test_reports_are_loaded_and_published(conn, step, source, reports):
     assert step('bmp')['problems'] == []
     assert one(conn, 'SELECT count(*) FROM pub_zdrave.report') == 2
     assert one(conn, 'SELECT count(*), sum(amount_original), max(currency) FROM pub_zdrave.year_total') == \
-        (382, Decimal('1517851312'), 'EUR')
+        (382, Decimal('1517851297'), 'EUR')   # the source rounds: its total row says 15 more
     assert conn.execute('SELECT month, sum(amount_eur) FROM pub_zdrave.month GROUP BY month ORDER BY month').fetchall() == \
-        [(dt.date(2026, 7, 1), Decimal('192972257')), (dt.date(2026, 8, 1), Decimal('191799890'))]
+        [(dt.date(2026, 7, 1), Decimal('192972262')), (dt.date(2026, 8, 1), Decimal('191799890'))]
     assert one(conn, "SELECT name, oblast_code, numbered FROM pub_zdrave.hospital WHERE reg_no = '0103211001'") == \
         ('МБАЛ Благоевград АД', 'BLG', True)
     assert one(conn, 'SELECT count(*) FROM pub_zdrave.correction') == 0
