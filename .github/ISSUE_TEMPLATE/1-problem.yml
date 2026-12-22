@@ -21,6 +21,7 @@ body:
         - Престъпност и пожари
         - Партии и пари
         - Околна среда
+        - Енергия
     validations:
       required: true
   - type: textarea
