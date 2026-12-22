@@ -66,6 +66,15 @@ def test_the_csv_has_the_scope_of_the_filters(client):
     assert len(rows(client.get('/sources.csv'))) == 2
 
 
+def test_the_tables_of_an_organisation_have_csv(client):
+    eik = rows(client.get('/organizatsii.csv?role=contractor'))[0][0]
+    assert rows(client.get(f'/organizatsii/{eik}/dogovori.csv'))
+    for table in ('izpalniteli', 'vazlozhiteli', 'podizpalnitel'):
+        rows(client.get(f'/organizatsii/{eik}/{table}.csv'))
+    assert client.get(f'/organizatsii/{eik}/x.csv').status_code == 404
+    assert client.get('/organizatsii/000000000/dogovori.csv').status_code == 404
+
+
 def test_the_map_counts_projects_once_in_each_area(client):
     towns = {i['code']: i['v'] for i in client.get('/api/karta.json?l=obshtini').json()['items']}
     assert len(towns) == 265 and sum(towns.values()) > 0

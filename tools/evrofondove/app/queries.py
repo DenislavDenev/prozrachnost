@@ -148,12 +148,12 @@ def org_subs(c, eik, limit=PAGE):
         WHERE s.eik = %s ORDER BY t.amount_eur DESC, s.contract_id LIMIT %s''', (eik, limit))
 
 
-def org_pairs(c, eik, column):
+def org_pairs(c, eik, column, limit=PAGE):
     """The partners of an organisation: column is buyer_eik (its contractors) or supplier_eik (its clients)."""
     other = 'supplier_eik' if column == 'buyer_eik' else 'buyer_eik'
     return rows(c, f'''SELECT x.{other} AS eik, o.org_name, x.contracts, x.amount_eur FROM pub_evrofondove.pair x
         JOIN pub_evrofondove.org o ON o.eik = x.{other} WHERE x.{column} = %s ORDER BY x.amount_eur DESC LIMIT %s''',
-                (eik, PAGE))
+                (eik, limit))
 
 
 def source_state(c):

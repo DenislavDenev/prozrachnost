@@ -277,6 +277,28 @@ def organisation(request: Request, eik: str, c=Depends(snap)):
                   contractors=queries.org_pairs(c, eik, 'buyer_eik'), clients=queries.org_pairs(c, eik, 'supplier_eik'))
 
 
+ORG_TABLES = {
+    'izpalniteli': (['ЕИК', 'Организация', 'Договори', 'Сума, €'], ['eik', 'org_name', 'contracts', 'amount_eur'],
+                    lambda c, eik: queries.org_pairs(c, eik, 'buyer_eik', None)),
+    'vazlozhiteli': (['ЕИК', 'Организация', 'Договори', 'Сума, €'], ['eik', 'org_name', 'contracts', 'amount_eur'],
+                     lambda c, eik: queries.org_pairs(c, eik, 'supplier_eik', None)),
+    'dogovori': (['Проект', 'Договор', 'Подписан', 'Сума, €'], ['project_id', 'contract_id', 'signed_on', 'amount_eur'],
+                 lambda c, eik: queries.org_contracts(c, eik, None)),
+    'podizpalnitel': (['Проект', 'Договор', 'Главен изпълнител, ЕИК', 'Главен изпълнител', 'Сума на договора, €'],
+                      ['project_id', 'contract_id', 'eik', 'org_name', 'amount_eur'],
+                      lambda c, eik: queries.org_subs(c, eik, None)),
+}
+
+
+@app.get('/organizatsii/{eik}/{table}.csv')
+def organisation_csv(eik: str, table: str, c=Depends(snap)):
+    """Every row of one table of an organisation's page; the page itself shows the first ones."""
+    if table not in ORG_TABLES or not queries.org(c, eik):
+        raise HTTPException(404, 'Няма такава таблица')
+    header, columns, read = ORG_TABLES[table]
+    return csv_response(f'{eik}-{table}', header, [[r[k] for k in columns] for r in read(c, eik)])
+
+
 # ---------------------------------------------------------------- the map
 
 def mapdata(c, l='obshtini', p=None):
