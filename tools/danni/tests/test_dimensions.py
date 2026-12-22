@@ -206,6 +206,27 @@ def test_a_newer_archive_cut_short_is_passed_over_and_the_source_turns_stale(con
     assert one(conn, "SELECT count(*) FROM ops.load WHERE status = 'rejected'") == 1
 
 
+def only(*names):
+    """The real archive with only these members, as НСИ published it on 17.12.2026."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(FIXTURE) as z, zipfile.ZipFile(out, 'w') as w:
+        w.writestr('Ekat_ver.txt', 'x')
+        for name in names:
+            w.writestr(name, z.read(name))
+    return out.getvalue()
+
+
+def test_an_archive_without_some_of_its_files_is_passed_over(conn, archive, tmp_path):
+    with pytest.raises(ekatte.Partial, match='е без ek_obl.json'):
+        ekatte.parse(only('ek_atte.json'))
+    with pytest.raises(ShapeError) as other:
+        ekatte.parse(only())                                    # none of them: not the archive of EKATTE
+    assert not isinstance(other.value, ekatte.Partial)
+    (archive / 'ekatte' / '2026-12-17.cccccccccccc.zip').write_bytes(only('ek_atte.json'))
+    assert set(step(conn, archive, tmp_path).values()) == {'loaded'}
+    assert one(conn, 'SELECT count(*) FROM core.settlement') == 5256
+
+
 def test_only_partial_archives_stop_the_step(conn, archive, tmp_path):
     (archive / 'ekatte' / '2026-09-29.002862bf0655.zip').unlink()
     shutil.copy(PARTIAL, archive / 'ekatte' / '2026-11-24.8d96ef52ca20.zip')
