@@ -159,11 +159,12 @@ def test_every_page_is_read_and_counted():
 
 @pytest.mark.parametrize('page', [
     b'<html>error</html>',
-    PAGE.replace('ОКРЪЖЕН СЪД'.encode(), 'РАЙОНЕН СЪД'.encode(), 1),       # an unknown field
+    PAGE.replace('ОКРЪЖЕН СЪД'.encode(), 'РАЙОНЕН СЪД'.encode(), 1),       # the court under another name
+    PAGE.replace('Адрес</div>'.encode(), 'Длъжник</div>'.encode(), 1),       # an unknown field, nothing else changed
     PAGE.replace(b'EUR', b'USD', 1),
     PAGE.replace('Начална цена'.encode(), 'Крайна цена'.encode(), 1),
     PAGE.replace('декември'.encode(), 'дек.'.encode()),
-], ids=['not-the-list', 'unknown-field', 'currency', 'price-kind', 'month'])
+], ids=['not-the-list', 'no-court', 'unknown-field', 'currency', 'price-kind', 'month'])
 def test_a_changed_sales_page_stops(page):
     with pytest.raises(ShapeError):
         bcpea.parse_page(page)
