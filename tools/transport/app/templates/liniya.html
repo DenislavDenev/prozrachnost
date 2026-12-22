@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_m.html" import help %}
+{% block title %}Линия {{ route.short_name }}{% endblock %}
+{% block main %}
+<h1>Линия {{ route.short_name }} <span class="mut">{{ labels.TYPES.get(route.route_type, '') }}</span></h1>
+<p class="lede">{{ route.long_name }}</p>
+{% if days and not days[0].observable %}<p class="notice">За тази линия няма данни в реално време за {{ days[0].service_date|date }}. Курсовете не се броят за пропуснати.</p>{% endif %}
+<div class="grid">
+<section class="p s12"><h2>Типично закъснение по часове за 30 дни {{ help('median') }}</h2><p class="sub">часът е по разписание · минути</p><div class="chart" data-src="/api/series.json?k=route-hours&id={{ route.route_id|q }}" data-type="bar" data-digits="1"></div><div class="src">ЦГМ · GTFS-RT · <a href="/linii/{{ route.route_id|q }}/dni.csv">CSV по дни</a></div></section>
+<section class="p s12"><h2>Типично закъснение по дни</h2><p class="sub">минути</p><div class="chart" data-src="/api/series.json?k=route-days&id={{ route.route_id|q }}" data-type="line" data-digits="1"></div><div class="src">ЦГМ · GTFS-RT · <a href="/linii/{{ route.route_id|q }}/dni.csv">CSV</a></div></section>
+</div>
+<section class="p"><h2>Дни</h2><div class="scroll tall"><table class="sortable"><thead><tr><th>Ден</th><th class="n">Навреме {{ help('on_time') }}</th><th class="n">Типично</th><th class="n">9 от 10 {{ help('p90') }}</th><th class="n">Курсове</th><th class="n">Появили се</th><th class="n">Не са се появили {{ help('missed') }}</th></tr></thead><tbody>
+{% for d in days %}<tr><td data-v="{{ d.service_date }}">{{ d.service_date|date }}</td><td class="n" data-v="{{ share(d.on_time, d.passes) if d.passes else '' }}">{{ share(d.on_time, d.passes)|percent }}</td><td class="n" data-v="{{ d.median_s if d.median_s is not none }}">{{ d.median_s|minutes }}</td><td class="n" data-v="{{ d.p90_s if d.p90_s is not none }}">{{ d.p90_s|minutes }}</td><td class="n">{{ d.planned|num }}</td><td class="n">{{ d.seen|num if d.observable else 'няма данни' }}</td><td class="n">{{ d|missed|num }}</td></tr>
+{% else %}<tr><td colspan="7">Няма данни.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

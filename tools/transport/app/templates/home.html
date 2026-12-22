@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_m.html" import help %}
+{% block main %}
+<h1>Градският транспорт в София</h1>
+<p class="lede">{% if day and day.passes %}На {{ day.service_date|date }} <b>{{ share(day.on_time, day.passes)|percent }}</b> от преминаванията през спирки са били в рамките на <b>{{ on_time }} минути</b> от разписанието.{% if day|missed is not none %} От <b>{{ day.observable|num }}</b> наблюдаеми курса <b>{{ day|missed|num }}</b> не са се появили в данните.{% endif %}{% if day.gap_s > incomplete %} <span class="warn">Денят е с непълни данни.</span>{% endif %}
+{% else %}Още няма обобщен ден. Разписанието и прогнозите се четат, а закъсненията се събират по дни.{% endif %}</p>
+<p class="asof">{{ lines|num }} линии и {{ stops|num }} спирки по разписанието.</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Всеки автобус, трамвай и тролей казва къде е и кога очаква да стигне следващите спирки. Ние записваме последната прогноза, преди да подмине спирката, и я сравняваме с разписанието. Пример: по разписание 08:00, прогноза 08:05, значи 5 минути закъснение {{ help('delay') }}.</p>
+<p>Метрото не предава такива данни и не участва в числата. Ако не сме чели в някой час, той не се брои срещу транспорта.</p></details>
+<div class="grid">
+<section class="p s12"><h2>Навреме по дни {{ help('on_time') }}</h2><p class="sub">дял на преминаванията в рамките на {{ on_time }} минути от разписанието</p>
+<div class="chart" data-src="/api/series.json?k=days" data-type="line" data-digits="1"></div><div class="src">ЦГМ · <a href="{{ rt_url }}">GTFS-RT</a> · <a href="/linii.csv">CSV</a></div></section>
+<section class="p s12"><h2>Линиите с най-малък дял навреме за 7 дни</h2>
+<div class="scroll"><table class="sortable"><thead><tr><th>Линия</th><th>Вид</th><th class="n">Навреме {{ help('on_time') }}</th><th class="n">Типично {{ help('median') }}</th><th class="n">Не са се появили {{ help('missed') }}</th><th class="n">Преминавания</th></tr></thead><tbody>
+{% for r in top %}<tr><td><a class="l" href="/linii/{{ r.route_id|q }}">{{ r.short_name }}</a></td><td>{{ labels.TYPES.get(r.route_type, 'друг') }}</td><td class="n" data-v="{{ share(r.on_time, r.passes) }}">{{ share(r.on_time, r.passes)|percent }}</td><td class="n" data-v="{{ r.median_s }}">{{ r.median_s|minutes }}</td><td class="n">{{ r|missed|num }}</td><td class="n">{{ r.passes|num }}</td></tr>
+{% else %}<tr><td colspan="6">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">ЦГМ · <a href="/linii">всички линии</a> · <a href="/linii.csv">CSV</a></div></section>
+</div>
+<p class="asof">Свързано: <a class="l" href="https://patna-obstanovka.denev.work">Пътна обстановка</a> · <a class="l" href="/how">какво точно мерим</a></p>
+{% endblock %}
