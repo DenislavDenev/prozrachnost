@@ -194,7 +194,7 @@ def produced(c, v='chasove', d=None, m=None):
     fuels = queries.fuels(c)
     days = queries.gen_days(c)
     months = sorted({x.replace(day=1) for x in days}, reverse=True)
-    out = dict(v=v, views=VIEWS, fuels=fuels, days=days, months=months, day=None, month=None, rows=[], unit='MW', digits=0)
+    out = dict(view=v, views=VIEWS, fuels=fuels, days=days, months=months, day=None, month=None, rows=[], unit='MW', digits=0)
     if v == 'chasove':
         day = parse_day(d, queries.latest_full_day(c) or (days[0] if days else None))
         if d and day not in days:

@@ -38,12 +38,14 @@ async function drawChart(el) {
     mark.style.background = color(s, i); item.append(mark, s.name); return item;
   }) : []));
   if (!old) el.textContent = '';
+  // the hours of one day are shown whole, without a slider; a series in time opens from ZOOM_FROM
+  const day = times.every((t) => t.includes(':'));
   const start = Math.max(0, times.indexOf(times.find((t) => t >= ZOOM_FROM))) / Math.max(1, times.length - 1) * 100;
   const chart = old || echarts.init(el, null, { renderer: 'svg' });
   chart.setOption({
     animation: false,
     textStyle: { fontFamily: 'Sofia Sans, sans-serif' },
-    grid: { left: 8, right: 12, top: 12, bottom: 44, containLabel: true },
+    grid: { left: 8, right: 12, top: 12, bottom: day ? 8 : 44, containLabel: true },
     tooltip: {
       trigger: 'axis', confine: true,
       formatter: (items) => `<b>${period(items[0].axisValue)}</b><br>` + items.map((it) =>
@@ -53,7 +55,7 @@ async function drawChart(el) {
       axisLabel: { color: '#69707a', ...axis(times) } },
     yAxis: { type: 'value', minInterval: d === 0 ? 1 : 0, scale: !bar, splitLine: { lineStyle: { color: '#eceef1' } },
       axisLabel: { color: '#69707a', formatter: (v) => num(v, Math.min(3, (String(v).split('.')[1] || '').length)) } },
-    dataZoom: [{ type: 'slider', start, bottom: 8, height: 22, borderColor: '#e1e4e8', fillerColor: 'rgba(11,122,94,.08)',
+    dataZoom: day ? [] : [{ type: 'slider', start, bottom: 8, height: 22, borderColor: '#e1e4e8', fillerColor: 'rgba(11,122,94,.08)',
       handleStyle: { color: '#0b7a5e' }, labelFormatter: (i) => period(times[i] || '') }],   // only the slider: an "inside" zoom takes the wheel and the finger from the page
     series: series.map((s, i) => ({
       name: s.name, type: s.type || (bar ? 'bar' : 'line'), stack: s.stack ? 'all' : undefined, color: color(s, i),
