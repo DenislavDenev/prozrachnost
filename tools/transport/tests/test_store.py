@@ -1,5 +1,6 @@
 """The timetable into the database, what the tracker observed, the sums by day and the publication, on the real fixtures."""
 import datetime as dt
+import http.client
 
 from ingest import pipeline, run, service, store
 
@@ -103,6 +104,17 @@ def test_a_break_in_the_reading_is_a_gap_and_not_a_missed_trip(conn, archive, tm
     reader.clock = lambda: SECOND_AT + 250
     assert reader.poll()
     assert conn.execute('SELECT count(*) FROM transport.gap').fetchone()[0] == 0   # 250 s is no gap
+
+
+def cut():
+    raise http.client.IncompleteRead(b'')
+
+
+def test_a_cut_answer_is_a_failed_read_and_an_idle_stop_reports_nothing(conn, tmp_path):
+    reader = service.Reader(conn, get=cut, clock=lambda: FIRST_AT, raw_dir=tmp_path / 'bad')
+    reader.flush()
+    assert conn.execute("SELECT count(*) FROM ops.load WHERE tool = 'transport'").fetchone()[0] == 0
+    assert not reader.poll() and reader.window['polls_failed'] == 1
 
 
 def day_row(conn):

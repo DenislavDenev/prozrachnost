@@ -3,6 +3,7 @@ and written every FLUSH_SECONDS, so the database takes a few thousand small upda
 prediction. A break of more than five minutes is recorded as a gap: trips in it are not judged."""
 import datetime as dt
 import gzip
+import http.client
 import os
 import signal
 import socket
@@ -65,7 +66,7 @@ class Reader:
             # a refusal is final for now: no quick retry, no other way in
             self.wait = int(retry) if retry and retry.isdigit() else 600 if e.code in (403, 404, 429) else 0
             return self._failed(f'HTTP {e.code}', raw)
-        except (pipeline.ShapeError, OSError) as e:
+        except (pipeline.ShapeError, OSError, http.client.HTTPException) as e:   # a cut answer is the last kind
             return self._failed(str(e), raw)
         at = utc(now)
         if self.last_ok and (at - self.last_ok).total_seconds() > GAP:
@@ -118,7 +119,7 @@ class Reader:
             if w['polls_ok']:
                 pipeline.load(self.conn, r, 'rt', 'heartbeat', {'window': {k: str(v) for k, v in w.items()}},
                               lambda conn, load_id, rows: None)
-            else:
+            elif w['polls_failed']:     # nothing was asked (a stop right after a write): nothing to report
                 pipeline.reject(self.conn, r, 'rt', 'heartbeat', self.error or 'няма успешно четене')
             r.stats.update(trips=len(observed), polls_ok=w['polls_ok'], polls_failed=w['polls_failed'],
                            unmatched=w['unmatched'], absurd=self.tracker.absurd)
