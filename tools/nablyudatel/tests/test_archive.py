@@ -2,6 +2,7 @@
 import io
 import json
 import time
+import urllib.error
 import zipfile
 from datetime import date, datetime, timedelta, timezone
 
@@ -211,3 +212,17 @@ def test_a_failed_source_is_recorded_and_the_command_exits_1(tmp_path, monkeypat
     assert "down" in state["last_error"]
     assert runmod.main(["freshness"]) == 1
     assert runmod.main(["nope"]) == 2
+
+
+# --- the fixed addresses ----------------------------------------------------------------------------------------------
+
+def test_one_address_down_does_not_stop_the_others(tmp_path):
+    """ЕКАТТЕ answered 503 from 18.12.2026 and the timetable of Sofia, read after it, was not kept for five days."""
+    def down(url):
+        raise urllib.error.HTTPError(url, 503, "Service Unavailable", None, None)
+    answers = {sources.URLS["ekatte"][0]: down, sources.URLS["gtfs_sofia"][0]: (200, zbytes())}
+
+    with pytest.raises(Bad) as e:
+        sources.urls(Store(tmp_path), FakeHttp(answers), False, FAR)
+    assert "ekatte: HTTPError: HTTP Error 503" in str(e.value)
+    assert list((tmp_path / "gtfs_sofia").glob("*.zip"))
