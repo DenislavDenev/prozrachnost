@@ -194,7 +194,7 @@ def seats_now(assembly, day=None):
     """[(group, MPs)] at the assembly's latest registration (on or before `day`), in the Assembly's order."""
     r = one("""SELECT i.sitting, i.no FROM pub_parlament.item i JOIN pub_parlament.sitting s ON s.id = i.sitting
                WHERE s.assembly = %s AND i.kind = 'registration' AND s.date <= coalesce(%s, s.date)
-               ORDER BY i.at DESC LIMIT 1""", assembly, day)
+               ORDER BY i.at DESC, i.sitting DESC, i.no DESC LIMIT 1""", assembly, day)
     if not r:
         return []
     return q("""SELECT grp, listed FROM pub_parlament.item_group WHERE sitting = %s AND no = %s AND listed > 0 ORDER BY listed DESC, grp""", *r)
@@ -205,7 +205,7 @@ def vote_rows(where="", args=(), limit=None):
                         (SELECT listed FROM pub_parlament.item r WHERE r.sitting = i.sitting AND r.kind = 'registration' ORDER BY r.no LIMIT 1),
                         i.mismatch
                  FROM pub_parlament.item i JOIN pub_parlament.sitting s ON s.id = i.sitting
-                 WHERE i.kind = 'vote' {where} ORDER BY i.at DESC, i.no DESC {f'LIMIT {int(limit)}' if limit else ''}""", *args)
+                 WHERE i.kind = 'vote' {where} ORDER BY i.at DESC, i.no DESC, i.sitting DESC {f'LIMIT {int(limit)}' if limit else ''}""", *args)
 
 
 def as_vote(r):
@@ -242,7 +242,7 @@ def home(request: Request):
                        SELECT i.sitting, i.no, i.at, i.topic, i.yes, i.no_, i.abstain, i.voted, s.assembly, NULL
                        FROM pub_parlament.item i JOIN pub_parlament.sitting s ON s.id = i.sitting
                        WHERE i.kind = 'vote' AND s.assembly = %s AND i.voted >= 100
-                       ORDER BY abs(i.yes - (i.voted - i.yes)), i.at DESC LIMIT 8""", ns)])
+                       ORDER BY abs(i.yes - (i.voted - i.yes)), i.at DESC, i.sitting DESC, i.no LIMIT 8""", ns)])
     return page(request, "home.html", "Табло", **ctx)
 
 
@@ -279,14 +279,14 @@ def vote_page(request: Request, sitting: int, no: int):
                    JOIN pub_parlament.line l ON l.sitting = v.sitting AND l.item = v.item AND l.grp = v.grp
                    JOIN pub_parlament.sitting s ON s.id = v.sitting JOIN pub_parlament.mp m ON m.assembly = s.assembly AND m.no = v.mp
                    WHERE v.sitting = %s AND v.item = %s AND l.line IS NOT NULL AND v.code IN ('+', '-', '=') AND (v.code = '+') <> (l.line = '+')
-                   ORDER BY v.grp, m.name""", sitting, no)
+                   ORDER BY v.grp, m.name, m.no""", sitting, no)
     nav = q("""SELECT no FROM pub_parlament.item WHERE sitting = %s AND kind = 'vote' AND no IN (%s, %s) ORDER BY no""", sitting, no - 1, no + 1)
     same_day = q("SELECT no, topic FROM pub_parlament.item WHERE sitting = %s AND kind = 'vote' ORDER BY no", sitting)
     of_bills = q("""SELECT b.id, b.sign, b.title, bi.reading FROM pub_parlament.bill_item bi JOIN pub_parlament.bill b ON b.id = bi.bill
                     WHERE bi.sitting = %s AND bi.item = %s ORDER BY b.id""", sitting, no)
     seats = q("""SELECT v.mp, m.name, v.grp, v.code FROM pub_parlament.vote v JOIN pub_parlament.sitting s ON s.id = v.sitting
                  JOIN pub_parlament.mp m ON m.assembly = s.assembly AND m.no = v.mp
-                 WHERE v.sitting = %s AND v.item = %s ORDER BY v.grp, m.name""", sitting, no)
+                 WHERE v.sitting = %s AND v.item = %s ORDER BY v.grp, m.name, m.no""", sitting, no)
     rank = {g: i for i, (g, _) in enumerate(seats_at(sitting))}
     seats.sort(key=lambda r: (rank.get(r[2], len(rank)), r[2]))   # the groups in the Assembly's order, as in the hall
     groups.sort(key=lambda r: (rank.get(r[0], len(rank)), r[0]))
@@ -304,7 +304,7 @@ def vote_api(sitting: int, no: int):
     v = the_vote(sitting, no)
     seats = q("""SELECT v.mp, m.name, v.grp, v.code FROM pub_parlament.vote v JOIN pub_parlament.sitting s ON s.id = v.sitting
                  JOIN pub_parlament.mp m ON m.assembly = s.assembly AND m.no = v.mp
-                 WHERE v.sitting = %s AND v.item = %s ORDER BY v.grp, m.name""", sitting, no)
+                 WHERE v.sitting = %s AND v.item = %s ORDER BY v.grp, m.name, m.no""", sitting, no)
     order = [g for g, _ in seats_at(sitting)]
     order = order + sorted({s[2] for s in seats} - set(order))
     return JSONResponse({"assembly": v["assembly"],
@@ -332,7 +332,7 @@ def hall_api(assembly: int, date: dt.date | None = None):
 def mps_page(request: Request, ns: int | None = None):
     ns = pick_assembly(ns)
     rows = q("""SELECT mp, name, grp, votes, voted, with_line, against_line, regs, present, first, last, district
-                FROM pub_parlament.mp_stat WHERE assembly = %s ORDER BY name""", ns) if ns else []
+                FROM pub_parlament.mp_stat WHERE assembly = %s ORDER BY name, mp""", ns) if ns else []
     return page(request, "mps.html", "Депутати", ns=ns, rows=rows, all=assemblies(), names=group_names(ns) if ns else {},
                 current=ns == pick_assembly(None))
 
@@ -344,12 +344,12 @@ def mp_page(request: Request, ns: int, mp: int):
     if not s:
         raise HTTPException(404)
     groups = q("""SELECT v.grp, min(x.date), max(x.date) FROM pub_parlament.vote v JOIN pub_parlament.sitting x ON x.id = v.sitting
-                  WHERE x.assembly = %s AND v.mp = %s GROUP BY v.grp ORDER BY 2""", ns, mp)
+                  WHERE x.assembly = %s AND v.mp = %s GROUP BY v.grp ORDER BY 2, 1""", ns, mp)
     against = q("""SELECT i.sitting, i.no, i.at, i.topic, v.code, l.line FROM pub_parlament.vote v
                    JOIN pub_parlament.sitting x ON x.id = v.sitting JOIN pub_parlament.item i ON i.sitting = v.sitting AND i.no = v.item
                    JOIN pub_parlament.line l ON l.sitting = v.sitting AND l.item = v.item AND l.grp = v.grp
                    WHERE x.assembly = %s AND v.mp = %s AND l.line IS NOT NULL AND v.code IN ('+', '-', '=') AND (v.code = '+') <> (l.line = '+')
-                   ORDER BY i.at DESC""", ns, mp)
+                   ORDER BY i.at DESC, i.sitting DESC, i.no DESC""", ns, mp)
     avg = one("SELECT sum(voted)::float / nullif(sum(votes), 0), sum(against_line)::float / nullif(sum(with_line + against_line), 0) FROM pub_parlament.mp_stat WHERE assembly = %s", ns)
     person = one("SELECT p.person FROM pub_parlament.mp m JOIN pub_parlament.profile p ON p.id = m.profile WHERE m.assembly = %s AND m.no = %s", ns, mp)
     return page(request, "mp.html", "Депутати", ns=ns, s=s, groups=groups, against=against, avg=avg, names=group_names(ns),
@@ -362,7 +362,7 @@ def mp_api(ns: int, mp: int):
     rows = q("""SELECT v.sitting, v.item, x.date, v.code, l.line, i.topic FROM pub_parlament.vote v
                 JOIN pub_parlament.sitting x ON x.id = v.sitting JOIN pub_parlament.item i ON i.sitting = v.sitting AND i.no = v.item
                 LEFT JOIN pub_parlament.line l ON l.sitting = v.sitting AND l.item = v.item AND l.grp = v.grp
-                WHERE x.assembly = %s AND v.mp = %s AND i.kind = 'vote' ORDER BY i.at, v.item""", ns, mp)
+                WHERE x.assembly = %s AND v.mp = %s AND i.kind = 'vote' ORDER BY i.at, v.sitting, v.item""", ns, mp)
     if not rows:
         raise HTTPException(404)
     return JSONResponse({"votes": [[s, i, d.isoformat(), c, l, t or "без тема"] for s, i, d, c, l, t in rows]},
@@ -376,7 +376,7 @@ def groups_page(request: Request, ns: int | None = None, date: dt.date | None = 
     unity, pairs, order = [], [], []
     if ns:
         unity = q("""SELECT l.grp, sum(l.with_line), sum(l.voters), count(*) FROM pub_parlament.line l JOIN pub_parlament.sitting s ON s.id = l.sitting
-                     WHERE s.assembly = %s AND l.line IS NOT NULL GROUP BY 1 HAVING count(*) >= 10 ORDER BY 2::float / sum(l.voters) DESC""", ns)
+                     WHERE s.assembly = %s AND l.line IS NOT NULL GROUP BY 1 HAVING count(*) >= 10 ORDER BY 2::float / sum(l.voters) DESC, 1""", ns)
         order = [g for g, *_ in unity]
         pairs = q("""SELECT a.grp, b.grp, count(*), count(*) FILTER (WHERE a.line = b.line)
                      FROM pub_parlament.line a JOIN pub_parlament.line b ON b.sitting = a.sitting AND b.item = a.item AND a.grp < b.grp
@@ -402,12 +402,12 @@ def unity_api(ns: int):
 @app.get("/sources", response_class=HTMLResponse)
 def sources_page(request: Request):
     reads = q("""SELECT ref, last_read, last_ok, status, error, rows FROM pub_parlament.read_state
-                 WHERE ref !~ '^(sten|bill|profile)/' ORDER BY last_read DESC, ref DESC LIMIT 14""")
+                 WHERE ref !~ '^(sten|bill|profile)/' ORDER BY last_read DESC, ref DESC, source LIMIT 14""")
     # a sitting the source cannot answer was never written: it has no date here
     bad = q("""SELECT st.ref, s.date, st.status, st.error FROM pub_parlament.read_state st
                LEFT JOIN pub_parlament.sitting s ON 'sten/' || s.id = st.ref
                WHERE st.ref ~ '^sten/[0-9]+$' AND st.status IN ('invalid', 'held', 'no-answer')
-               ORDER BY s.date DESC NULLS LAST, st.ref""")
+               ORDER BY s.date DESC NULLS LAST, st.ref, st.source""")
     counts = one("""SELECT count(*), count(*) FILTER (WHERE iv_sha IS NOT NULL), min(date) FILTER (WHERE iv_sha IS NOT NULL),
                            min(date), count(*) FILTER (WHERE steno_sha IS NOT NULL) FROM pub_parlament.sitting""")
     missing = dict(q("""SELECT split_part(ref, '/', 1), count(*) FROM pub_parlament.read_state
@@ -450,7 +450,7 @@ def votes_csv(ns: int):
 def vote_csv(sitting: int, no: int):
     the_vote(sitting, no)
     rows = q("""SELECT m.name, v.grp, v.code FROM pub_parlament.vote v JOIN pub_parlament.sitting s ON s.id = v.sitting
-                JOIN pub_parlament.mp m ON m.assembly = s.assembly AND m.no = v.mp WHERE v.sitting = %s AND v.item = %s ORDER BY v.grp, m.name""",
+                JOIN pub_parlament.mp m ON m.assembly = s.assembly AND m.no = v.mp WHERE v.sitting = %s AND v.item = %s ORDER BY v.grp, m.name, m.no""",
              sitting, no)
     return csv_response(f"glasuvane-{sitting}-{no}.csv", ["депутат", "група", "код", "вот"], [(fname(n), g, c, CODE[c]) for n, g, c in rows])
 
@@ -459,7 +459,7 @@ def vote_csv(sitting: int, no: int):
 def mps_csv(ns: int):
     pick_assembly(ns)
     rows = q("""SELECT name, grp, district, votes, voted, yes, no_, abstain, with_line, against_line, regs, present, first, last
-                FROM pub_parlament.mp_stat WHERE assembly = %s ORDER BY name""", ns)
+                FROM pub_parlament.mp_stat WHERE assembly = %s ORDER BY name, mp""", ns)
     return csv_response(f"deputati-{ns}.csv", ["депутат", "група", "избирателен район", "гласувания", "гласувал", "за", "против",
                                               "въздържал се", "с групата", "срещу групата", "регистрации", "регистриран", "от", "до"],
                         [(fname(r[0]), *r[1:]) for r in rows])
@@ -580,7 +580,7 @@ def search_page(request: Request, ns: int | None = None, chovek: int | None = No
     tq = tsquery(text)
     rows, who = [], None
     if chovek:
-        who = one("SELECT name FROM pub_parlament.profile WHERE person = %s ORDER BY assembly DESC LIMIT 1", chovek)
+        who = one("SELECT name FROM pub_parlament.profile WHERE person = %s ORDER BY assembly DESC, id DESC LIMIT 1", chovek)
     if tq or chovek:
         where, args = [], []
         if tq:
@@ -610,24 +610,24 @@ def person_page(request: Request, person: int):
     """Everything about an MP across the assemblies: where, in which group and role, how they voted, what they said,
     their absences and penalties. Only the public role."""
     profs = q("""SELECT p.id, p.assembly, p.name, p.district, p.list, p.profession, p.languages, a.start, a."end"
-                 FROM pub_parlament.profile p JOIN pub_parlament.assembly a ON a.no = p.assembly WHERE p.person = %s ORDER BY p.assembly""", person)
+                 FROM pub_parlament.profile p JOIN pub_parlament.assembly a ON a.no = p.assembly WHERE p.person = %s ORDER BY p.assembly, p.id""", person)
     if not profs:
         raise HTTPException(404)
     ids = [r[0] for r in profs]
     ms = q("""SELECT m.profile, m.body_name, m.body_kind, m.role, m.since, m.until, b.grp
               FROM pub_parlament.membership m LEFT JOIN pub_parlament.body b ON b.id = m.body WHERE m.profile = ANY(%s)
-              ORDER BY m.since NULLS LAST, m.body_kind""", ids)
+              ORDER BY m.since NULLS LAST, m.body_kind, m.id""", ids)
     votes = {r[0]: r for r in q("""SELECT st.assembly, st.mp, st.votes, st.voted, st.with_line, st.against_line, st.grp
                                    FROM pub_parlament.mp_stat st WHERE st.profile = ANY(%s)""", ids)}
     said = {a: (n, w) for a, n, w in q("""SELECT s.assembly, count(*), sum(array_length(string_to_array(sp.text, ' '), 1))
                                          FROM pub_parlament.speech sp JOIN pub_parlament.sitting s ON s.id = sp.sitting
                                          WHERE sp.profile = ANY(%s) GROUP BY 1""", ids)}
     latest = q("""SELECT sp.sitting, sp.no, s.date, s.assembly, sp.grp, left(sp.text, 260) FROM pub_parlament.speech sp
-                  JOIN pub_parlament.sitting s ON s.id = sp.sitting WHERE sp.profile = ANY(%s) ORDER BY s.date DESC, sp.no DESC LIMIT 12""", ids)
-    absences = q("SELECT date, body_name, kind FROM pub_parlament.absence WHERE profile = ANY(%s) ORDER BY date DESC", ids)
+                  JOIN pub_parlament.sitting s ON s.id = sp.sitting WHERE sp.profile = ANY(%s) ORDER BY s.date DESC, sp.no DESC, sp.sitting DESC LIMIT 12""", ids)
+    absences = q("SELECT date, body_name, kind FROM pub_parlament.absence WHERE profile = ANY(%s) ORDER BY date DESC, id DESC", ids)
     brought = q("""SELECT b.id, b.date, b.sign, b.title, b.adopted, b.withdrawn, b.dv_issue, b.dv_year FROM pub_parlament.bill_sponsor x
                    JOIN pub_parlament.bill b ON b.id = x.bill WHERE x.profile = ANY(%s) ORDER BY b.date DESC, b.id DESC""", ids)
-    penalties = q("SELECT date, kind, note, by_name, what FROM pub_parlament.penalty WHERE profile = ANY(%s) ORDER BY date DESC", ids)
+    penalties = q("SELECT date, kind, note, by_name, what FROM pub_parlament.penalty WHERE profile = ANY(%s) ORDER BY date DESC, id DESC", ids)
     # the timeline: per assembly, its span and the groups inside it, as shares of the span
     lines = []
     for pid, a, name, district, lst, prof, lang, start, end in profs:
@@ -660,18 +660,18 @@ def group_page(request: Request, ns: int, code: str):
     members = q("""SELECT v.mp, m.name, p.person, min(s.date), max(s.date), count(*) FILTER (WHERE i.kind = 'vote')
                    FROM pub_parlament.vote v JOIN pub_parlament.sitting s ON s.id = v.sitting JOIN pub_parlament.item i ON i.sitting = v.sitting AND i.no = v.item
                    JOIN pub_parlament.mp m ON m.assembly = s.assembly AND m.no = v.mp LEFT JOIN pub_parlament.profile p ON p.id = m.profile
-                   WHERE s.assembly = %s AND v.grp = %s GROUP BY 1, 2, 3 ORDER BY 4, 2""", ns, code)
+                   WHERE s.assembly = %s AND v.grp = %s GROUP BY 1, 2, 3 ORDER BY 4, 2, 1, 3""", ns, code)
     unity = one("""SELECT sum(l.with_line), sum(l.voters), count(*) FROM pub_parlament.line l JOIN pub_parlament.sitting s ON s.id = l.sitting
                    WHERE s.assembly = %s AND l.grp = %s AND l.line IS NOT NULL""", ns, code)
     pairs = q("""SELECT b.grp, count(*), count(*) FILTER (WHERE a.line = b.line)
                  FROM pub_parlament.line a JOIN pub_parlament.line b ON b.sitting = a.sitting AND b.item = a.item AND b.grp <> a.grp
                  JOIN pub_parlament.sitting s ON s.id = a.sitting
                  WHERE s.assembly = %s AND a.grp = %s AND a.line IS NOT NULL AND b.line IS NOT NULL
-                 GROUP BY 1 HAVING count(*) >= 10 ORDER BY 3::float / count(*) DESC""", ns, code)
+                 GROUP BY 1 HAVING count(*) >= 10 ORDER BY 3::float / count(*) DESC, 1""", ns, code)
     leaders = q("""SELECT DISTINCT p.person, p.name, m.role, m.since, m.until FROM pub_parlament.body b
                    JOIN pub_parlament.membership m ON m.body = b.id JOIN pub_parlament.profile p ON p.id = m.profile
                    WHERE b.assembly = %s AND b.grp = %s AND m.role IS NOT NULL AND m.role NOT LIKE 'член%%'
-                   ORDER BY m.since, p.name""", ns, code)
+                   ORDER BY m.since, p.name, p.person, m.role, m.until""", ns, code)
     first, last = span
     return page(request, "group.html", "Групи", ns=ns, code=code, gname=gref.info(code)[0], color=gref.info(code)[1],
                 first=first, last=last, members=members, unity=unity, pairs=pairs, leaders=leaders, names=group_names(ns),
@@ -685,7 +685,7 @@ def group_api(ns: int, code: str):
     rows = q("""SELECT s.date, g.listed FROM pub_parlament.item_group g JOIN pub_parlament.sitting s ON s.id = g.sitting
                 WHERE s.assembly = %s AND g.grp = %s AND g.listed IS NOT NULL
                   AND g.no = (SELECT min(i.no) FROM pub_parlament.item i WHERE i.sitting = g.sitting AND i.kind = 'registration')
-                ORDER BY s.date""", ns, code)
+                ORDER BY s.date, s.id""", ns, code)
     return JSONResponse({"series": [{"name": gref.info(code)[0], "color": gref.info(code)[1],
                                      "points": [[d.isoformat(), n] for d, n in rows]}]},
                         headers={"Cache-Control": "public, max-age=3600"})
@@ -696,7 +696,7 @@ def assemblies_page(request: Request):
     """Every assembly since 1879 and what we hold of it."""
     rows = q("""SELECT a.no, a.start, a."end", count(s.id), count(s.steno_sha), count(s.pdf), count(s.iv_sha),
                        (SELECT count(*) FROM pub_parlament.profile p WHERE p.assembly = a.no)
-                FROM pub_parlament.assembly a LEFT JOIN pub_parlament.sitting s ON s.assembly = a.no GROUP BY 1, 2, 3 ORDER BY a.start DESC""")
+                FROM pub_parlament.assembly a LEFT JOIN pub_parlament.sitting s ON s.assembly = a.no GROUP BY 1, 2, 3 ORDER BY a.start DESC, a.no DESC""")
     return page(request, "assemblies.html", "Заседания", rows=rows)
 
 
@@ -754,15 +754,15 @@ def bill_page(request: Request, bid: int):
                   "government"), b))
     sponsors = q("""SELECT x.name, x.profile, p.person FROM pub_parlament.bill_sponsor x LEFT JOIN pub_parlament.profile p ON p.id = x.profile
                     WHERE x.bill = %s ORDER BY x.pos""", bid)
-    committees = q("SELECT name, role FROM pub_parlament.bill_committee WHERE bill = %s ORDER BY role = 'водеща' DESC, name", bid)
+    committees = q("SELECT name, role FROM pub_parlament.bill_committee WHERE bill = %s ORDER BY role = 'водеща' DESC, name, committee", bid)
     steps = q("""SELECT DISTINCT ON (st.date, st.stage, st.what) st.date, st.what, st.stage, st.committee_name,
-                        coalesce(st.sitting, (SELECT s.id FROM pub_parlament.sitting s WHERE s.date = st.date AND st.stage LIKE 'зала%%' LIMIT 1))
-                 FROM pub_parlament.bill_step st WHERE st.bill = %s ORDER BY st.date, st.stage, st.what, st.sitting NULLS LAST""", bid)
+                        coalesce(st.sitting, (SELECT s.id FROM pub_parlament.sitting s WHERE s.date = st.date AND st.stage LIKE 'зала%%' ORDER BY s.id LIMIT 1))
+                 FROM pub_parlament.bill_step st WHERE st.bill = %s ORDER BY st.date, st.stage, st.what, st.sitting NULLS LAST, st.id""", bid)
     votes = [dict(as_vote(r[:-1]), reading=r[-1]) for r in q("""
         SELECT i.sitting, i.no, i.at, i.topic, i.yes, i.no_, i.abstain, i.voted, s.assembly,
                (SELECT listed FROM pub_parlament.item r WHERE r.sitting = i.sitting AND r.kind = 'registration' ORDER BY r.no LIMIT 1), i.mismatch, bi.reading
         FROM pub_parlament.bill_item bi JOIN pub_parlament.item i ON i.sitting = bi.sitting AND i.no = bi.item JOIN pub_parlament.sitting s ON s.id = i.sitting
-        WHERE bi.bill = %s ORDER BY i.at, i.no""", bid)]
+        WHERE bi.bill = %s ORDER BY i.at, i.no, i.sitting""", bid)]
     # each group's side per reading: + where all its lines were for, - where all were not, ± where they differ
     sides = {}
     for reading, g, yes, no in q("""SELECT bi.reading, l.grp, count(*) FILTER (WHERE l.line = '+'), count(*) FILTER (WHERE l.line = '-')

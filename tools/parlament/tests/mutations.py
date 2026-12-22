@@ -130,6 +130,13 @@ MUTATIONS = [
     ("the pages wait for a publication", "app/main.py",
      "        response.headers[\"X-Publication\"] = str(snap.publication[0])", "        pass",
      f"{P}::test_the_pages_read_the_serving_layer_only_and_say_its_version"),
+    ("namesakes keep one order in the list of MPs", "app/main.py",
+     'FROM pub_parlament.mp_stat WHERE assembly = %s ORDER BY name, mp""", ns) if ns else []',
+     'FROM pub_parlament.mp_stat WHERE assembly = %s ORDER BY name""", ns) if ns else []',
+     f"{P}::test_the_order_does_not_depend_on_where_the_rows_lie"),
+    ("votes of one minute keep one order", "app/main.py",
+     "ORDER BY i.at DESC, i.no DESC, i.sitting DESC", "ORDER BY i.at DESC",
+     f"{P}::test_the_order_does_not_depend_on_where_the_rows_lie"),
 ]
 
 
