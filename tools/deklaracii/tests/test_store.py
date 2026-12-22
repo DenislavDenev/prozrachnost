@@ -59,15 +59,17 @@ def test_nothing_of_a_person_other_than_the_declarant_is_in_any_table(conn, regi
 
 def test_a_second_run_writes_nothing_and_asks_for_no_file_again(conn, register):
     read_all(conn, register)
-    before = (one(conn, 'SELECT count(*) FROM deklaracii.declaration'), one(conn, 'SELECT max(publication_id) FROM pub.publication'),
-              one(conn, "SELECT count(*) FROM ops.change_log WHERE tool = 'deklaracii'"))
+    state = lambda: (one(conn, 'SELECT count(*) FROM deklaracii.declaration'), one(conn, 'SELECT count(*) FROM deklaracii.item'),
+                     one(conn, "SELECT count(*) FROM ops.change_log WHERE tool = 'deklaracii'"))
+    before, version = state(), one(conn, 'SELECT max(publication_id) FROM pub.publication')
     register.asked.clear()
     result = read_all(conn, register)
     assert result['problems'] == [] and register.asked == ['2026/list.xml']
-    assert before == (one(conn, 'SELECT count(*) FROM deklaracii.declaration'),
-                      one(conn, 'SELECT max(publication_id) FROM pub.publication'),
-                      one(conn, "SELECT count(*) FROM ops.change_log WHERE tool = 'deklaracii'"))
+    assert state() == before
     assert one(conn, 'SELECT count(*) FROM deklaracii.declaration WHERE superseded_at IS NOT NULL') == 0
+    # only the time of the reading moves: no row of a line, a declaration or a table is published again
+    changed = {t for (c,) in conn.execute('SELECT changes FROM pub.publication WHERE publication_id > %s', (version,)) for t in c}
+    assert changed <= {'pub_deklaracii.source_state', 'pub_deklaracii.year_stat'}, changed
 
 
 def test_the_stored_answers_give_the_same_rows_again(conn, register):
