@@ -1,0 +1,14 @@
+# Моята община has one dataset: what it read from the serving layers of the other tools. It may be shown because every
+# number in it comes from a dataset that may be shown (ingest/store.py refuses the others, db/publish filters them).
+# The indicators and their datasets are in ingest/contract.py; `migrate` registers one source for each.
+
+[[dataset]]
+dataset = "obshtina.facts"
+title_bg = "Моята община: данните по общини от другите инструменти"
+description_bg = "Стойности по община, прочетени от слоевете за показване на инструментите; всяка пази набора и периода си."
+source_org = "Инструментите на Прозрачност"
+source_url = "https://github.com/DenislavDenev/prozrachnost"
+channel = "derived"
+licence = "според набора на източника"
+cadence = "всеки ден"
+tables = ["pub_obshtina.point", "pub_obshtina.source_state", "obshtina.observation", "obshtina_src.row"]

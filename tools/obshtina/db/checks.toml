@@ -1,0 +1,26 @@
+# The quality rules of Моята община. Each query returns one row: expected, actual.
+
+[[check]]
+name = "observations_match_landing"
+title_bg = "Действащите наблюдения са колкото редовете на действащите четения"
+kind = "reconcile"
+sql = "SELECT (SELECT count(*) FROM obshtina_src.row n JOIN ops.load l USING (load_id) WHERE l.tool = 'obshtina' AND l.is_current), (SELECT count(*) FROM obshtina.observation WHERE superseded_at IS NULL)"
+
+[[check]]
+name = "population_covers_country"
+title_bg = "Населението е за поне 264 общини"
+kind = "reconcile"
+gating = false
+sql = "SELECT 0, greatest(0, 264 - count(DISTINCT municipality_code)) FROM obshtina.observation WHERE indicator = 'pop_current' AND superseded_at IS NULL"
+
+[[check]]
+name = "only_shown_datasets"
+title_bg = "В слоя за показване няма набор без право на показване"
+kind = "publish"
+sql = "SELECT 0, count(*) FROM pub_obshtina.point p LEFT JOIN core.dataset d ON d.dataset = p.dataset WHERE d.is_displayable IS NOT TRUE"
+
+[[check]]
+name = "published_matches_clean"
+title_bg = "Публикуваните стойности са действащите от набори с право на показване"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM obshtina.observation o JOIN core.dataset d ON d.dataset = o.dataset AND d.is_displayable WHERE o.superseded_at IS NULL), (SELECT count(*) FROM pub_obshtina.point)"
