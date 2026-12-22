@@ -30,6 +30,10 @@ CASES = [
     ('total-unchecked', 'db/checks.toml', 'OR abs(t.finished - s.d) > 0)', 'OR false)',
      STORE + 'test_a_workload_total_that_is_not_the_sum_stops_the_publication'),
     ('report-acts-unchecked', 'ingest/prb.py', 'if whole != parts:', 'if False:', SOURCES + 'test_the_acts_must_add_up'),
+    ('pages-read-the-clean-tables', 'app/queries.py', 'FROM pub_pravosadie.court_year ORDER BY',
+     'FROM pravosadie.court_load ORDER BY', 'tests/test_pages.py::test_pages_read_only_the_serving_layer'),
+    ('no-data-as-zero', 'app/main.py', "    if v is None:\n        return 'няма данни'\n    q = Decimal",
+     "    if v is None:\n        return '0'\n    q = Decimal", 'tests/test_pages.py::test_no_value_is_not_zero'),
 ]
 
 

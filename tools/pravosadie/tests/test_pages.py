@@ -80,7 +80,7 @@ def test_no_value_is_not_zero(client):
     # no movement table of the district courts is among the fixtures: their share within three months is unknown
     text = client.get('/sadilishta/rs-ihtiman').text
     row = re.search(r'<tbody>\s*<tr><td>2025</td>.*?</tr>', text, re.S)[0]
-    assert 'няма данни' in row and '>0%<' not in row
+    assert row.count('няма данни') == 2 and '>0<' not in row   # the share and the pending cases
     line = next(x for x in client.get('/sadilishta.csv?y=2025&k=rs').text.splitlines() if ',rs-ihtiman,' in x)
     assert ',,' in line
     assert client.get('/api/series.json?k=court-speed&code=rs-ihtiman').json()['series'][0]['points'] == []
