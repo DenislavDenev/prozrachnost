@@ -43,7 +43,7 @@ CASES = [
     ('no-decision-as-open', 'db/migrations/0001_shared.sql', "WHEN r.status = 'no_decision' THEN 'overdue'",
      "WHEN r.status = 'no_decision' THEN 'open'", STORE + 'test_the_deadline_of_the_platform_decides'),
     ('gone-published', 'db/publish/01_pub_administracia.request.sql', 'WHERE gone_at IS NULL', '',
-     STORE + 'test_a_list_that_lost_applications_is_held_until_a_day_later'),
+     STORE + 'test_a_missing_application_is_gone_only_after_two_reads_a_day_apart'),
     ('pages-read-the-clean-tables', 'app/queries.py', 'FROM pub_administracia.counter ORDER BY', 'FROM administracia.counter ORDER BY',
      'tests/test_pages.py::test_pages_read_only_the_serving_layer'),
     ('no-data-as-zero', 'app/main.py', "    if v is None:\n        return 'няма данни'\n    q = Decimal",

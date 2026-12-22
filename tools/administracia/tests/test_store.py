@@ -87,6 +87,9 @@ def test_a_missing_application_is_gone_only_after_two_reads_a_day_apart(conn):
     read_app(conn, gone, 20023, NOW + 2 * DAY)
     assert one(conn, 'SELECT gone_at FROM administracia.application') is not None
     assert one(conn, 'SELECT count(*) FROM administracia.application') == 1   # nothing is deleted
+    with pipeline.run(conn, 'administracia', 'check') as r:
+        assert pipeline.publish(conn, r, ROOT).problems == []
+    assert one(conn, 'SELECT count(*) FROM pub_administracia.request') == 0     # but a gone one is not shown
     read_app(conn, source, 20023, NOW + 3 * DAY)                                # and it may come back
     assert one(conn, 'SELECT gone_at FROM administracia.application') is None
 
