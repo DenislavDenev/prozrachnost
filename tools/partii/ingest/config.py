@@ -17,3 +17,5 @@ MAX_ARCHIVE_AGE_H = 30                # the build refuses an archive whose last 
 RECENT = 6                            # the archive reads the first 6 elections of the list daily, the rest on Sunday
 CONFIRM_H = 20                        # a smaller answer is accepted when a read of its address this much later still gives it
 SUM_TOLERANCE = Decimal("0.000001")   # the totals of the source are floats: the same number to the 16th digit
+
+USER_AGENT = "Prozrachnost/1.0 (+https://github.com/DenislavDenev/prozrachnost)"

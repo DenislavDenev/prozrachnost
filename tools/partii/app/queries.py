@@ -311,3 +311,21 @@ def sources():
         indicators=rows("SELECT indicator_code AS code, dataset, title_bg, unit_code AS unit, kind, definition_bg FROM pub.indicator WHERE dataset IN (SELECT dataset FROM pub.dataset WHERE tool = 'partii') ORDER BY 1"),
         unmatched=rows("SELECT kind, count(*) AS keys, sum(row_count) AS rows FROM pub_partii.unmatched GROUP BY kind ORDER BY kind"),
         checks=rows("SELECT name, title_bg, is_ok AS ok, detail FROM pub_partii.health WHERE kind = 'check' ORDER BY name"))
+
+
+def annual_lists():
+    return rows("""SELECT report_year, category, source_count, read_at FROM pub_partii.annual_list
+                   ORDER BY report_year DESC, category""")
+
+
+def annual_reports(year, search):
+    return rows("""SELECT a.party, a.report_id, a.category, a.report_year, a.read_at,
+                          EXISTS (SELECT FROM pub_partii.participant p
+                                  WHERE p.kind='party' AND lower(p.name)=lower(a.party)) AS name_match
+                   FROM pub_partii.annual_report a WHERE a.report_year=%s AND strpos(lower(a.party),lower(%s))>0
+                   ORDER BY a.party, a.report_id""", (year, search))
+
+
+def court_parties(search):
+    return rows("""SELECT case_year, case_number, party, registered_on, statute_url, read_at FROM pub_partii.court_party
+                   WHERE strpos(lower(party),lower(%s))>0 ORDER BY party, case_year, case_number""", (search,))

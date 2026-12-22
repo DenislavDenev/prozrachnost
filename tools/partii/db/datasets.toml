@@ -184,3 +184,47 @@ title_bg = "Разходи по отчет"
 unit_code = "EUR"
 kind = "flow"
 definition_bg = "Редът „Общ размер на разходите, извършени по време на предизборната кампания“ от отчета на участника, както е подаден."
+
+[[dataset]]
+dataset = "partii.annual"
+title_bg = "Годишни финансови отчети на политическите партии"
+description_bg = "Годината, категорията, наименованието на партията и източниковият номер от четирите списъка на Сметната палата."
+source_org = "Сметна палата"
+source_url = "https://gfopp.bulnao.government.bg/Public"
+channel = "site-json"
+licence = "не е посочен"
+personal_data = "none"
+cadence = "месечно"
+tables = ["partii_src.annual_list", "partii_src.annual_report", "partii.annual_report", "pub_partii.annual_report", "pub_partii.annual_list"]
+
+[[source]]
+source = "gfopp"
+title_bg = "Годишни отчети на партиите"
+url = "https://gfopp.bulnao.government.bg/Public"
+channel = "site-json"
+dataset = "partii.annual"
+cadence = "месечно"
+stale_after = "35 days"
+hold_alert_after = "2 days"
+
+[[dataset]]
+dataset = "partii.court"
+title_bg = "Съдебен регистър на политическите партии"
+description_bg = "Фирмено дело по година, наименование, дата на регистрация и връзка към устав в Софийския градски съд."
+source_org = "Софийски градски съд"
+source_url = "https://sgs.justice.bg/bg/14755"
+channel = "html"
+licence = "не е посочен"
+personal_data = "none"
+cadence = "месечно"
+tables = ["partii_src.court_party", "partii.court_party", "pub_partii.court_party"]
+
+[[source]]
+source = "sgs"
+title_bg = "СГС: регистър на политическите партии"
+url = "https://sgs.justice.bg/bg/14755"
+channel = "html"
+dataset = "partii.court"
+cadence = "месечно"
+stale_after = "35 days"
+hold_alert_after = "2 days"

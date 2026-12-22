@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Годишни отчети{% endblock %}
+{% block main %}
+<h1>Годишни отчети на партиите</h1>
+{% if groups %}<p class="lede">За {{ year }} г. Сметната палата е разпределила <b>{{ groups.values()|sum(attribute='source_count') }} отчета или регистрации без отчет</b> в четири списъка.</p>
+<details class="explain"><summary>С прости думи</summary><p>Партията може да е подала отчет навреме и той да има пропуски. За {{ year }} г. в списъка „В срок, но неизрядни“ има {{ groups.invalid.source_count }} записа. Данните са прочетени на {{ groups.invalid.read_at|date }}.</p></details>
+{% else %}<p>Няма прието четене за избраната година.</p>{% endif %}
+<form class="ctl" method="get">{% if years|length > 1 %}<label>Година <select name="year">{% for y in years %}<option value="{{ y }}" {% if y==year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>{% endif %}
+<label>Търси партия в таблицата <input type="search" name="q" value="{{ q }}"></label><button>Покажи</button></form>
+<section class="p"><div class="scroll tall"><table class="sortable"><thead><tr><th>Партия</th><th>Списък</th><th>Документи</th><th>Съвпадение по име</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.party }}</td><td>{{ r.status }}</td><td>{% if r.url %}<a href="{{ r.url }}">Документи</a>{% else %}Няма подаден отчет{% endif %}</td><td>{{ r.match }}</td></tr>
+{% else %}<tr><td colspan="4">Няма редове за този избор.</td></tr>{% endfor %}</tbody></table></div>
+<div class="src"><a href="{{ source }}{% if year %}?name={{ year }}{% endif %}">Сметна палата · Годишни финансови отчети</a> · <a href="{{ csv }}">CSV</a></div></section>
+{% endblock %}
