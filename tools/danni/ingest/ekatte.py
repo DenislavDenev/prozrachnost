@@ -45,9 +45,14 @@ def parse(raw, settlements=None):
     ShapeError on anything else unexpected."""
     try:
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
-            members = {name: z.read(name) for name in FILES}
+            missing = FILES.keys() - set(z.namelist())
+            members = {name: z.read(name) for name in FILES.keys() - missing}
     except (ValueError, KeyError, zipfile.BadZipFile) as e:
         raise ShapeError('Невалиден архив ЕКАТТЕ') from e
+    # НСИ published the archive on 17.12.2026 with ek_atte.json only; all five missing is another file, not a cut one
+    if missing:
+        error = Partial if members else ShapeError
+        raise error(f'Архивът на ЕКАТТЕ е без {", ".join(sorted(missing))}')
     out = {}
     for name, (key, required, optional, keep) in FILES.items():
         try:
