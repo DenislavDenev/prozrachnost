@@ -22,9 +22,10 @@ REFERENCE = {'Номенклатура на службите по вписван
 
 
 def done(conn):
-    """The sha256 of the extracts already taken in. A held one is read again, so that it can be confirmed."""
+    """The sha256 of the extracts already taken in. A held one is read again, so that it can be confirmed, and a refused
+    one, so that a corrected parser takes it."""
     return {s for (s,) in conn.execute('''SELECT DISTINCT f.sha256 FROM ops.load l JOIN ops.raw_file f USING (raw_file_id)
-        WHERE l.tool = %s AND l.source = 'register' AND l.status <> 'held' ''', (TOOL,))}
+        WHERE l.tool = %s AND l.source = 'register' AND l.status IN ('loaded', 'confirmed', 'unchanged')''', (TOOL,))}
 
 
 def _registered(conn, r, ref, line, root):

@@ -61,7 +61,7 @@ def test_a_month_without_data_is_not_zero(client):
     july = next(r for r in rows if r.startswith('2026-07'))
     assert july.endswith(',,,,,')
     points = client.get('/api/series.json?k=acts&g=prodazhbi').json()['series'][0]['points']
-    assert points == [['2026-08', 43]]
+    assert points == [['2026-07', None], ['2026-08', 43]]       # a break in the line, never a zero
     assert 'порталът не дава файла' in client.get('/how').text
 
 

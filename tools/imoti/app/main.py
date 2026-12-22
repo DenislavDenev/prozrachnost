@@ -314,7 +314,7 @@ def forced_csv(o: str | None = None, k: str | None = None, c=Depends(snap)):
 
 @app.get('/api/series.json')
 def series(k: str, ob: str | None = None, g: str = 'prodazhbi', c=Depends(snap)):
-    """{'unit', 'series': [{'name', 'points': [[month, value]]}]}; a month without data has no point."""
+    """{'unit', 'series': [{'name', 'points': [[month, value]]}]}; a month without data is a point with no value, so the line breaks."""
     if k != 'acts':
         raise HTTPException(400, 'Непозната графика')
     ref, _ = queries.reference(c)
@@ -322,7 +322,7 @@ def series(k: str, ob: str | None = None, g: str = 'prodazhbi', c=Depends(snap))
     wanted = [x for x in g.split(',') if x in labels.GROUPS]
     rows = series_of(c, code=code)
     return {'unit': 'актове', 'series': [{'name': labels.GROUPS[x][0],
-                                          'points': [[r['month'].strftime('%Y-%m'), r[x]] for r in rows if r[x] is not None]}
+                                          'points': [[r['month'].strftime('%Y-%m'), r[x]] for r in rows]}
                                          for x in wanted]}
 
 
