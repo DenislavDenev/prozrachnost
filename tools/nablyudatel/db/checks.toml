@@ -27,13 +27,13 @@ name = "catalog_matches_portal"
 title_bg = "Прочетените набори са колкото брои порталът"
 kind = "reconcile"
 tolerance = 20
-sql = "SELECT total_records, datasets FROM nablyudatel.sweep WHERE status <> 'held' ORDER BY sweep_id DESC LIMIT 1"
+sql = "SELECT COALESCE(max(total_records), 0), COALESCE(max(datasets), 0) FROM (SELECT total_records, datasets FROM nablyudatel.sweep WHERE status <> 'held' ORDER BY sweep_id DESC LIMIT 1) s"
 
 [[check]]
 name = "catalog_current_matches_sweep"
 title_bg = "Наборите, видени в последния обход, са колкото прочетените в него"
 kind = "reconcile"
-sql = "SELECT (SELECT datasets FROM nablyudatel.sweep WHERE status <> 'held' ORDER BY sweep_id DESC LIMIT 1), count(*) FROM nablyudatel.dataset WHERE gone_at IS NULL AND missing_since IS NULL"
+sql = "SELECT COALESCE((SELECT datasets FROM nablyudatel.sweep WHERE status <> 'held' ORDER BY sweep_id DESC LIMIT 1), 0), count(*) FROM nablyudatel.dataset WHERE gone_at IS NULL AND missing_since IS NULL"
 
 [[check]]
 name = "gone_needs_two_reads"

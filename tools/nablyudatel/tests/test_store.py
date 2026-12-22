@@ -171,3 +171,9 @@ def test_the_tools_keep_what_was_known_when_one_stops_answering(catalogue):
     assert len(problems) == 1 and "sreda" in problems[0]
     status, last_ok = one(conn, "SELECT status, last_ok FROM pub_nablyudatel.tool_source")
     assert status == "unreachable" and last_ok == dt.datetime(2026, 12, 22, 6, 25, tzinfo=dt.timezone.utc)
+
+
+def test_the_tools_step_publishes_before_the_first_sweep(catalogue):
+    """The rules of the catalogue hold on an empty catalogue: the hourly lane runs before the daily one."""
+    with pipeline.run(catalogue, "nablyudatel", "check") as r:
+        assert pipeline.run_checks(catalogue, r) == []
