@@ -49,10 +49,11 @@ def test_a_month_is_loaded_once_and_published(conn):
     assert one(conn, "SELECT mismatch FROM pub_trud.unemployment WHERE month = '2026-07-01' AND place = 'BG'") == 'vacancies'
     assert one(conn, "SELECT count(*) FROM pub_trud.unemployment WHERE oblast_code IS NOT NULL") == 56
     changes = one(conn, "SELECT count(*) FROM ops.change_log WHERE tool = 'trud'")
-    publications = one(conn, "SELECT count(*) FROM pub.publication WHERE tool = 'trud'")
+    # xmin changes when a row is rewritten. A second read moves only the time of the last read, which the pages show.
+    shown = conn.execute('SELECT month, place, xmin::text FROM pub_trud.unemployment ORDER BY 1, 2').fetchall()
     assert month(conn, 2026, 10, '2026-10-ei1.xlsx', 'xlsx')[0] == []
     assert one(conn, "SELECT count(*) FROM ops.change_log WHERE tool = 'trud'") == changes
-    assert one(conn, "SELECT count(*) FROM pub.publication WHERE tool = 'trud'") == publications
+    assert conn.execute('SELECT month, place, xmin::text FROM pub_trud.unemployment ORDER BY 1, 2').fetchall() == shown
     assert one(conn, 'SELECT count(*) FROM trud.unemployment') == 58
 
 
