@@ -426,3 +426,25 @@ def test_a_bill_its_steps_and_its_votes(conn):
     src.files["bill/167546"] = json.dumps(b).encode()
     assert bills.load(conn, {}, get=src.get, today=TODAY)["bills"] == {"held": 1}
     assert q("SELECT count(*) FROM parlament.bill_step WHERE bill = 167546")[0][0] == 5
+
+
+def test_a_file_that_does_not_read_gives_way_to_another_upload_of_its_kind(conn):
+    """03.04.2020: a summary among the files by group does not read ("item 5: two different totals"), the file by
+    group beside it does. A sitting whose only file by group does not read is refused and reported."""
+    src = Source()
+    s = json.loads(src.files["pl-sten/11174"])
+    gv, iv = (next(f for f in s["files"] if k in f["Pl_StenDfile"] and f["Pl_StenDfile"].endswith(".csv")) for k in ("_gv", "_iv"))
+    name = lambda f: f["Pl_StenDfile"].rsplit("/", 1)[-1]   # noqa: E731
+    newer = [dict(f, Pl_StenDfile=f["Pl_StenDfile"].replace("20260924", "20260925")) for f in (gv, iv)]   # read first
+    src.files[name(newer[0])] = src.files[name(gv)].replace(b"ALL_DEPUTIES", b"ALL", 1)
+    src.files[name(newer[1])] = src.files[name(iv)].replace(",3839,ГЕРБ - СДС,52,2,+".encode(), ",3839,ГЕРБ - СДС,52,2,?".encode())
+    s["files"] += newer
+    src.files["pl-sten/11174"] = json.dumps(s).encode()
+    assert run(conn, src)["sittings"] == {"stored": 2}
+    assert conn.execute("SELECT gv, iv FROM parlament.sitting WHERE id = 11174").fetchone() == (gv["Pl_StenDfile"], iv["Pl_StenDfile"])
+    conn.execute("DELETE FROM parlament.sitting WHERE id = 11174")
+    s["files"] = [newer[0], iv]
+    src.files["pl-sten/11174"] = json.dumps(s).encode()
+    st = run(conn, src)
+    assert st["sittings"] == {"invalid": 1, "unchanged": 1}
+    assert any("заседание 11174" in p and "unexpected header of the file by group" in p for p in st["problems"])

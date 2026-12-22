@@ -87,8 +87,8 @@ def urls(st, http, full, deadline):
                 raise Bad(f"answer {code}")
             check(body, fmt)
             out[name] = "new" if st.put(name, "latest", body, fmt, name=today().isoformat()) else "same"
-        except (Bad, Blocked) as e:   # one address down does not stop the others; it is reported at the end
-            bad.append(f"{name}: {e}")
+        except Exception as e:   # one address down (a 5xx, a 52x of a proxy, anything) does not stop the others
+            bad.append(f"{name}: {e}" if isinstance(e, (Bad, Blocked)) else f"{name}: {type(e).__name__}: {e}")
     if bad:
         raise Bad("; ".join(bad))
     return out

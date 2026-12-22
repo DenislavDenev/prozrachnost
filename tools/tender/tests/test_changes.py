@@ -886,3 +886,15 @@ def test_offers_check_records_the_result_and_report(conn, monkeypatch, ok):
         WHERE tool = 'tender' AND step = 'eop-check' ORDER BY run_id DESC LIMIT 1""").fetchone()
     assert status == ("ok" if ok else "failed")
     assert stats == report and finished is not None
+
+
+def test_the_candidates_for_public_figures_are_written_in_one_commit(conn, monkeypatch):
+    """A commit for every row made the step crawl; all of them or none."""
+    from ingest import enrich
+    monkeypatch.setattr(enrich, "wikidata_people", lambda: [{"qid": q, "label": "Иван Петров", "desc": "x", "img": None}
+                                                             for q in ("Q1", "Q2", "Q3")])
+    conn.execute("INSERT INTO tender_src.tr_person (id, indent, name, name_key) VALUES ('T1', %s, 'ИВАН ПЕТРОВ', 'ИВАН ПЕТРОВ')", ("a" * 64,))
+    stats = {}
+    enrich.public_figure_candidates(conn, stats)
+    assert stats["candidates"] == 3
+    assert conn.execute("SELECT count(*), count(DISTINCT xmin::text) FROM tender_src.ed_public_figure").fetchone() == (3, 1)
