@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools, periods %}
+{% block title %}Спирки{% endblock %}
+{% block main %}
+<h1>Спирки</h1>
+<p class="lede">Закъснения по спирки.</p>
+{{ periods('/spirki', p) }}
+<section class="p">{{ tools('По спирки', 'stops', 'Търси спирка или номер') }}<div class="scroll tall"><table id="stops" class="sortable"><thead><tr><th>Спирка</th><th>Номер</th><th class="n">Навреме {{ help('on_time') }}</th><th class="n">Типично {{ help('median') }}</th><th class="n">Преминавания</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="l" href="/spirki/{{ r.stop_id|q }}">{{ r.name }}</a></td><td>{{ r.code }}</td><td class="n" data-v="{{ share(r.on_time, r.passes) if r.passes else '' }}">{{ share(r.on_time, r.passes)|percent }}</td><td class="n" data-v="{{ r.median_s }}">{{ r.median_s|minutes }}</td><td class="n">{{ r.passes|num }}</td></tr>
+{% else %}<tr><td colspan="5">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">ЦГМ · <a href="{{ dataset_url }}">GTFS</a> · <a href="/spirki.csv?p={{ p }}">CSV</a></div></section>
+{% endblock %}

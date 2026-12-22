@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools, periods %}
+{% block title %}Карта{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/vendor/maplibre-gl.css?v={{ v }}">{% endblock %}
+{% block main %}
+<h1>Спирките на картата</h1>
+<p class="lede">Колкото по-тъмна е точката, толкова по-голямо е типичното закъснение на спирката.</p>
+{{ periods('/karta', p) }}
+<div class="grid">
+<section class="p s8"><div id="stopmap" class="stopmap" data-src="/api/spirki.json?p={{ p }}"></div><div class="src">ЦГМ · <a href="{{ dataset_url }}">GTFS</a> · © OpenStreetMap contributors · <a href="/spirki.csv?p={{ p }}">CSV</a></div></section>
+<section class="p s4 fill places">{{ tools('Спирки', 'stops', 'Търси спирка') }}<div class="box"><div class="scroll"><table id="stops" class="sortable"><thead><tr><th>Спирка</th><th class="n">Типично {{ help('median') }}</th></tr></thead><tbody>
+{% for r in rows %}<tr data-id="{{ r.stop_id }}"><td><button type="button" class="map-pick">{{ r.name }}</button> <span class="mut">{{ r.code }}</span></td><td class="n" data-v="{{ r.median_s }}">{{ r.median_s|minutes }}</td></tr>
+{% else %}<tr><td colspan="2">Няма данни.</td></tr>{% endfor %}</tbody></table></div></div></section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/karta.js?v={{ v }}"></script>{% endblock %}

@@ -1,4 +1,4 @@
-/* Икономика: design „София“ (tokens as in Тендер). Light only: the sites are white by decision. */
+/* Транспорт: design „София“ (tokens as in Тендер). Light only: the sites are white by decision. */
 :root {
   color-scheme: light;
   --accent: #0b7a5e; --accent-2: #0e9170; --accent-soft: #e2f2ec; --accent-ink: #075842;
@@ -170,7 +170,7 @@ th.n .sort { flex-direction: row-reverse; }
 
 .map-pick{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}.notice{color:#b25b06;background:#fcefd9;padding:12px;border-radius:6px}.nowrap{white-space:nowrap}.wrap > .p + .p{margin-top:16px}.chart{height:340px}.prose{max-width:900px}.prose p{line-height:1.6}
 
-/* Околна среда */
+/* Транспорт */
 .scroll.short { max-height: 320px; overflow-y: auto; }
 .scroll.tall { max-height: 480px; overflow-y: auto; }
 .scroll table thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
@@ -184,10 +184,7 @@ th.n .sort { flex-direction: row-reverse; }
 .help-pop[hidden] { display: none; }
 .help-pop p { margin: 8px 0; } .help-pop a { color: var(--accent-ink); }
 .help-pop button { float: right; border: 0; background: #fff; color: var(--accent-ink); padding: 0; cursor: pointer; font: inherit; }
-/* the earthquakes: circles on the map, their borders in the white of the map so that overlapping ones are told apart */
-.points circle { fill: rgba(11, 122, 94, .55); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; }
-.points circle:hover, .points circle.hov { stroke: var(--ink); stroke-width: 1.6; }
-.top circle { fill: none; stroke: var(--ink); stroke-width: 2.4; vector-effect: non-scaling-stroke; pointer-events: none; }
-.top circle.halo { stroke: #fff; stroke-width: 6; }
-.layers path.plain { fill: #e9f1ee; stroke: #fff; cursor: default; }
-.tabs[hidden], .ctl label[hidden] { display: none; }
+/* the map of the stops: MapLibre over the OpenStreetMap tiles */
+.stopmap { width: 100%; height: 620px; border-radius: var(--radius); }
+@media (max-width: 720px) { .stopmap { height: 420px; } }
+.tabs[hidden] { display: none; }

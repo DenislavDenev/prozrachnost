@@ -136,6 +136,16 @@ def test_trips_during_a_gap_are_not_counted_as_missed(conn, archive, tmp_path):
     assert planned == 13 and observable < 13 and seen <= observable and gap > 1800
 
 
+def test_a_line_the_feed_never_reports_is_not_counted_as_missed(conn, archive, tmp_path):
+    evening(conn, archive, tmp_path)
+    whole_day(conn)
+    conn.execute("UPDATE transport.trip_day SET seen = false, delays = NULL WHERE route_id = 'A12'")
+    store.aggregate_day(conn, DAY)
+    assert conn.execute("SELECT planned, observable FROM transport.route_day WHERE route_id = 'A12'").fetchone()[1] == 0
+    planned, observable, seen, _, _ = day_row(conn)
+    assert planned == 13 and observable < 13
+
+
 def test_a_day_never_read_has_no_sums(conn, archive):
     archive.timetable()
     static_step(conn, archive)

@@ -133,10 +133,11 @@ FROM transport.trip_day t JOIN transport.pattern p USING (pattern_id),
      LATERAL unnest(t.delays) WITH ORDINALITY u(d, i)
 WHERE t.service_date = %(day)s AND u.d IS NOT NULL'''
 
-# a trip can be judged only if we were reading for the whole of its timetable
+# a trip can be judged only if we were reading for the whole of its timetable, and only on a line the feed reports: a line
+# without one trip in the feed all day (the metro is never there) cannot be told apart from a line that did not run
 TRIPS = '''CREATE TEMP TABLE pz_trip ON COMMIT DROP AS
 SELECT x.route_id, x.seen, x.cancelled,
-       COALESCE(x.s >= %(first)s AND x.e <= %(last)s
+       COALESCE(x.s >= %(first)s AND x.e <= %(last)s AND bool_or(x.seen OR x.cancelled) OVER (PARTITION BY x.route_id)
                 AND NOT EXISTS (SELECT 1 FROM transport.gap g WHERE g.from_at < x.e AND g.to_at > x.s), false) AS observable
 FROM (SELECT t.route_id, t.seen, t.cancelled,
              %(base)s::timestamptz + make_interval(secs => t.start_s) AS s,

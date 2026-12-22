@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools, periods %}
+{% block title %}Линии{% endblock %}
+{% block main %}
+<h1>Линии</h1>
+<p class="lede">Закъснения и курсове по линии{% if last %} до {{ last|date }}{% endif %}.</p>
+{{ periods('/linii', p) }}
+<section class="p">{{ tools('По линии', 'lines', 'Търси линия') }}<div class="scroll"><table id="lines" class="sortable"><thead><tr><th>Линия</th><th>Вид</th><th class="n">Навреме {{ help('on_time') }}</th><th class="n">Типично {{ help('median') }}</th><th class="n">9 от 10 {{ help('p90') }}</th><th class="n">Курсове</th><th class="n">Наблюдаеми {{ help('observable') }}</th><th class="n">Не са се появили {{ help('missed') }}</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="l" href="/linii/{{ r.route_id|q }}">{{ r.short_name }}</a></td><td>{{ labels.TYPES.get(r.route_type, 'друг') }}</td><td class="n" data-v="{{ share(r.on_time, r.passes) if r.passes else '' }}">{{ share(r.on_time, r.passes)|percent }}</td><td class="n" data-v="{{ r.median_s if r.median_s is not none }}">{{ r.median_s|minutes }}</td><td class="n" data-v="{{ r.p90_s if r.p90_s is not none }}">{{ r.p90_s|minutes }}</td><td class="n">{{ r.planned|num }}</td><td class="n">{{ r.observable|num }}</td><td class="n">{{ r|missed|num }}</td></tr>
+{% else %}<tr><td colspan="8">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">ЦГМ · <a href="{{ rt_url }}">GTFS-RT</a> · <a href="/linii.csv?p={{ p }}">CSV</a></div></section>
+{% endblock %}

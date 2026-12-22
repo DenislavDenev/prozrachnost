@@ -571,6 +571,7 @@ jobs:
           set -o pipefail
           python -m pytest -q -rs 2>&1 | tee "$RUNNER_TEMP/pytest.out"
           ! grep -q SKIPPED "$RUNNER_TEMP/pytest.out"
+      - run: python tests/mutations.py
 
   ci-ok:
     if: always()

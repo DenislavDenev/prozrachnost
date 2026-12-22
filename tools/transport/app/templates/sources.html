@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Източници{% endblock %}
+{% block main %}
+<h1>Източници</h1>
+<p class="lede">Всеки отговор се проверява, преди да се запише. При грешка остават последните проверени данни.</p>
+<section class="p"><h2>Състояние на източниците</h2><div class="scroll"><table class="sortable"><thead><tr><th>Източник</th><th>Последно четене</th><th>Последно успешно</th><th>Състояние</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{% if r.url %}<a class="l" href="{{ r.url }}">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}{% if r.error %}<details><summary>1 проблем</summary>{{ r.error }}</details>{% endif %}</td><td data-v="{{ r.last_read.isoformat() }}">{{ r.last_read|moment }}</td><td data-v="{{ r.last_ok.isoformat() if r.last_ok else '' }}">{{ r.last_ok|moment }}</td><td>{{ r.state }}</td></tr>
+{% else %}<tr><td colspan="4">Източниците още не са прочетени.</td></tr>{% endfor %}</tbody></table></div><div class="src">Състоянието е към последната публикация · <a href="/sources.csv">CSV</a></div></section>
+<section class="p"><h2>Дни с непълни данни за последните 30 дни</h2>{% if gaps %}<ul>{% for d in gaps %}<li>{{ d.service_date|date }}: {{ (d.gap_s / 60)|num }} минути без четене</li>{% endfor %}</ul>{% else %}<p>Няма.</p>{% endif %}</section>
+{% endblock %}
