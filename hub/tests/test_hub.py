@@ -13,6 +13,12 @@ client = TestClient(hub.app)
 REG = json.loads((ROOT / "tools.json").read_text(encoding="utf-8"))
 
 
+@pytest.fixture
+def soon(monkeypatch):
+    """Every tool works now; the page of a tool in preparation is still tested, on one marked so for the test."""
+    monkeypatch.setitem(hub.TOOLS["obshtina"], "status", "soon")
+
+
 def test_registry_shape():
     tools = REG["tools"]
     assert len(tools) == 27
@@ -47,7 +53,7 @@ def test_live_cards_link_out():
     assert hub.TOOLS["byudzhet"]["status"] == "active"
 
 
-def test_tool_page_and_404():
+def test_tool_page_and_404(soon):
     r = client.get("/instrumenti/obshtina")
     assert r.status_code == 200
     for s in next(t for t in REG["tools"] if t["slug"] == "obshtina")["sources"]:
@@ -80,7 +86,7 @@ def test_broken_registry_refuses_to_start(tmp_path):
 
 
 @pytest.mark.parametrize("path", ["/", "/instrumenti/obshtina", "/podkrepi"])
-def test_feedback_is_last_in_the_header_and_support_last_in_the_footer(path):
+def test_feedback_is_last_in_the_header_and_support_last_in_the_footer(soon, path):
     html = client.get(path).text
     header = html.split("<header", 1)[1].split("</header>", 1)[0]
     assert header.rstrip().endswith("</script></div>") and 'popovertarget="fb-pop"' in header

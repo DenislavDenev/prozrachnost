@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Моята община</h1>
+<p class="lede">{% if pop %}В <b>{{ d.ref|length }} общини</b> по адресна регистрация живеят <b>{{ figure(pop_total, 'души') }}</b> (ГРАО, {{ pop.label }}). Изберете общината си, за да видите дълга, поръчките, субсидиите, училищата, изборите и още, с източник и дата.{% else %}Още няма данни.{% endif %}</p>
+<p class="mut">С прости думи: страницата събира на едно място какво другите инструменти на Прозрачност знаят за една община. Пример: ако дългът е 10 млн. € и жителите са 20 000 души, „дълг на човек“ е 500 €. Това не означава, че всеки жител дължи тези пари; така само се сравняват общини с различна големина. Липсващо число не е нула.</p>
+{% include "_search.html" %}
+<section class="p">
+  <div class="tools"><h2>Общините в числа</h2>
+    <form method="get" action="/"><label>Област <select name="oblast" onchange="this.form.submit()"><option value="">всички</option>{% for o in d.oblasts %}<option {{ 'selected' if o == d.oblast }}>{{ o }}</option>{% endfor %}</select></label><noscript><button type="submit">Покажи</button></noscript></form>
+    <input type="search" data-filter="all" aria-label="Търси в таблицата" placeholder="Търси в таблицата">
+  </div>
+  <div class="scroll"><table id="all" class="sortable"><thead><tr><th>Община</th><th>Област</th>
+    {% for h in d.heads %}<th class="n">{{ h.title }}<small class="mut">{{ h.unit }} · {{ h.period }}{% if h.people_date %} · жители към {{ h.people_date|date }}{% endif %}</small></th>{% endfor %}</tr></thead><tbody>
+    {% for r in d.rows %}<tr><td><a class="l" href="/obshtini/{{ r.place.eik }}">{{ r.place.name }}</a></td><td>{{ r.place.oblast }}</td>
+      {% for v in r['values'] %}<td class="n" data-v="{{ v if v is not none else '' }}">{{ v|num(d.heads[loop.index0].digits) }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody></table></div>
+  <div class="src">Инструментите на Прозрачност · <a href="/sources">източници и дати</a> · <a href="/export.csv{% if d.oblast %}?oblast={{ d.oblast|urlencode }}{% endif %}">CSV</a> (редовете от избраната област; търсенето ограничава само таблицата)</div>
+</section>
+{% endblock %}

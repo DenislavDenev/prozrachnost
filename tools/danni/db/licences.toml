@@ -463,3 +463,9 @@ dataset = "izbori.results"
 checked_on = 2026-12-22
 display = true
 note = "results.cik.bg publishes the data for re-use under Directive (EU) 2019/1024 and ZDOI, without naming a licence: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "obshtina.facts"
+checked_on = 2026-12-23
+display = true
+note = "read from the serving layers of the other tools, only from datasets with the right to be shown, each with its source and period: follows them; not handed out"

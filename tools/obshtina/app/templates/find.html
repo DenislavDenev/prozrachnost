@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Търсене{% endblock %}
+{% block main %}
+<h1>Коя община?</h1>
+<p class="lede">{% if found %}Има няколко общини за „{{ q }}“. Изберете по областта.{% elif q %}Няма община с „{{ q }}“.{% else %}Напишете име на община.{% endif %}</p>
+{% include "_search.html" %}
+{% if found %}<section class="p"><ul>{% for r in found %}<li><a class="l" href="/obshtini/{{ r.eik }}">{{ r.name }}, област {{ r.oblast }}</a></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

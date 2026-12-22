@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}{{ place.name }}{% endblock %}
+{% macro help(code) %}<button type="button" class="help-trigger" data-help="{{ code }}" aria-label="Обяснение: {{ helps[code].title }}">?</button>{% endmacro %}
+{% block main %}
+<a class="l" href="/">Всички общини</a>
+<h1>{{ place.name }}</h1>
+<p class="lede">Община в област {{ place.oblast }}.{% if head.pop_current %} <b>{{ figure(head.pop_current.value, 'души') }}</b> по настоящ адрес ({{ head.pop_current.period }}).{% endif %}{% if head.debt and head.debt.per_person is not none %} Дълг <b>{{ figure(head.debt.per_person, '€') }} на човек</b> ({{ head.debt.period }}).{% endif %}</p>
+<p class="mut">С прости думи: всеки блок идва от отделен инструмент и носи своя период. „В областта“ и „за страната“ са за същия период, от общините с данни: сборове за суми и бройки, средни за дялове и оценки. Пример: „на човек“ дели числото на жителите по ГРАО към датата му.</p>
+<div class="tools"><a class="l" href="/sravni?a={{ place.eik }}">Сравни с друга община</a><a class="l" href="/obshtini/{{ place.eik }}.csv">Всички числа в CSV</a><a class="l" href="/api/obshtini/{{ place.eik }}.json">JSON</a></div>
+{% for b in blocks %}
+<section class="p" id="{{ b.key }}">
+  <div class="tools"><h2>{{ b.title }}</h2><a class="l" href="{{ b.url }}" rel="noopener">виж в {{ tool_names[b.tool] }} →</a></div>
+  {% if b.troubles %}<p class="sub">{% for t in b.troubles %}{% if loop.first %}Без ново четене: {% else %}; {% endif %}{{ t.title }} ({{ t.status }}{% if t.last_ok %}, последно {{ t.last_ok|date }}{% endif %}){% endfor %}. Показва се запазеното.</p>{% endif %}
+  {% if b.empty %}<p class="mut">Още няма данни за тази община.</p>{% endif %}
+  {% if b.facts %}<div class="scroll"><table class="sortable facts"><thead><tr><th>Показател</th><th class="n">Общината</th><th>Период</th><th class="n">На човек</th><th class="n">В областта</th><th class="n">За страната</th></tr></thead><tbody>
+  {% for f in b.facts %}<tr><td>{{ f.ind.title }} {{ help(f.ind.code) }}{% if f.ind.scope == 'oblast' %}<small class="mut">за областта, не за общината</small>{% endif %}{% if f.point.note %}<small class="mut">{{ f.point.note }}</small>{% endif %}</td>
+    <td class="n" data-v="{{ f.value }}">{{ figure(f.value, f.ind.unit, f.ind.digits) }}</td>
+    <td class="nowrap">{{ f.period }}</td>
+    <td class="n" data-v="{{ f.per_person if f.per_person is not none else '' }}">{% if f.per_person is not none %}{{ figure(f.per_person, f.ind.unit, 0 if f.ind.unit == '€' else 2) }}<small class="mut">жители към {{ f.people_date|date }}</small>{% elif f.ind.per_person %}няма данни{% endif %}</td>
+    <td class="n" data-v="{{ f.oblast if f.oblast is not none else '' }}">{% if f.oblast is not none %}{{ figure(f.oblast, f.ind.unit, f.ind.digits) }}{% if f.oblast_per is not none %}<small class="mut">{{ figure(f.oblast_per, f.ind.unit, 2) }} на човек</small>{% endif %}{% endif %}</td>
+    <td class="n" data-v="{{ f.country if f.country is not none else '' }}">{% if f.country is not none %}{{ figure(f.country, f.ind.unit, f.ind.digits) }}{% if f.country_per is not none %}<small class="mut">{{ figure(f.country_per, f.ind.unit, 2) }} на човек</small>{% endif %}<small class="mut">{{ f.places }} общини с данни</small>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}
+  {% if b['items'].parties %}<h3>Най-много гласове, {{ b['items'].parties[0].period_end|date }} {{ help('parties') }}</h3><div class="scroll"><table class="sortable"><thead><tr><th>Листа</th><th class="n">Дял от действителните гласове</th></tr></thead><tbody>
+    {% for p in b['items'].parties %}<tr><td><a class="l" href="{{ link(p, 'izbori') }}" rel="noopener">{{ p.label }}</a></td><td class="n" data-v="{{ p.value }}">{{ figure(p.value, '%', 1) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  {% for code in ['audits', 'inspections'] %}{% if b['items'].get(code) %}<h3>{{ helps[code].title }}: {{ b['items'][code]|length }} {{ help(code) }}</h3><div class="scroll list"><table class="sortable"><thead><tr><th>Документ</th><th>Година / период</th></tr></thead><tbody>
+    {% for p in b['items'][code] %}<tr><td><a class="l" href="{{ link(p, 'kontrol') }}" rel="noopener">{{ p.label }}</a></td><td>{{ p.note }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endfor %}
+  {% if b.chart %}<h3>{{ b.chart_ind.title }} във времето{% if b.chart_ind.scope == 'oblast' %} (за областта){% endif %}</h3><div class="chart" data-src="/api/obshtini/{{ place.eik }}/series.json?i={{ b.chart }}" data-digits="{{ b.chart_ind.digits }}"></div>{% endif %}
+  {% if not b.empty %}<div class="src">{{ tool_names[b.tool] }} · <a href="{{ tool_url(b.tool) }}/sources" rel="noopener">източник и набор</a> · <a href="/obshtini/{{ place.eik }}.csv">CSV</a></div>{% endif %}
+</section>
+{% endfor %}
+<script type="application/json" id="state-help">{{ {'rows': [], 'columns': helps}|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="/static/state-help.js?v={{ v }}"></script>{% endblock %}
