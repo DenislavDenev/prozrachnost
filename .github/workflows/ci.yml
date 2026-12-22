@@ -21,7 +21,7 @@ jobs:
           for t in subsidii zakoni sigurnost; do [ -f tools/$t/app/feedback.py ] && cmp hub/feedback.py tools/$t/app/feedback.py; [ -f tools/$t/tests/test_feedback.py ] && cmp hub/tests/test_feedback.py tools/$t/tests/test_feedback.py; done; true
           for t in naselenie partii tender byudzhet obrazovanie ikonomika nablyudatel kontrol sigurnost sobstvenost zakoni parlament subsidii pazar patna-obstanovka sreda; do cmp tools/danni/pipeline.py tools/$t/ingest/pipeline.py; done   # the shared ingest module: the original is in tools/danni
           cmp tools/ikonomika/app/static/europe.json tools/tender/app/static/europe.json   # the outlines of Europe: Икономика builds, Тендер copies
-          cmp hub/feedback.py tools/izbori/app/feedback.py; cmp hub/tests/test_feedback.py tools/izbori/tests/test_feedback.py; cmp tools/danni/pipeline.py tools/izbori/ingest/pipeline.py
+          cmp hub/feedback.py tools/izbori/app/feedback.py; cmp hub/tests/test_feedback.py tools/izbori/tests/test_feedback.py; cmp tools/danni/pipeline.py tools/izbori/ingest/pipeline.py; cmp tools/tender/app/static/europe.json tools/izbori/app/static/europe.json
 
   hub:
     runs-on: ubuntu-latest
@@ -572,6 +572,8 @@ jobs:
           set -o pipefail
           python -m pytest -q -rs 2>&1 | tee "$RUNNER_TEMP/pytest.out"
           ! grep -q SKIPPED "$RUNNER_TEMP/pytest.out"
+      - run: python tests/mutations.py
+      - run: node --check app/static/app.js && node --check app/static/karta.js
 
   ci-ok:
     if: always()

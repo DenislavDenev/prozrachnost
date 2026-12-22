@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import help %}{% import "_e.html" as f %}
+{% block title %}Преференции{% endblock %}
+{% block main %}
+<h1>Преференции</h1>
+<p class="lede">{% if not e %}Изборите още не са прочетени.{% elif rows %}{{ e.title_bg }}: най-много преференции има {{ rows[0].candidate_name or 'кандидат без име в листата' }} ({{ rows[0].party_name }}, МИР {{ rows[0].mir|int }}): <b>{{ rows[0].votes|num }}</b>.{% else %}{{ e.title_bg }}: няма данни за преференции.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>Преференцията {{ help('preference') }} е гласът за конкретен човек в листата. Тук са събрани преференциите на всеки кандидат в неговия многомандатен район. Двама кандидати с еднакви имена в различни райони са отделни редове.</p></details>
+{% if e %}
+<form class="ctl" method="get" action="/preferentsii" data-auto>{{ f.pick(e, elections) }}
+<label>Район (МИР) <select name="mir"><option value="">Всички</option>{% for m in mirs %}<option value="{{ m }}" {% if m == mir %}selected{% endif %}>{{ names.get(m, m) }}</option>{% endfor %}</select></label>
+<label>Партия <select name="party"><option value="">Всички</option>{% for p in parties %}<option value="{{ p.party_id }}" {% if p.party_id == party %}selected{% endif %}>{{ p.party_name }}</option>{% endfor %}</select></label><noscript><button type="submit">Покажи</button></noscript></form>
+<section class="p"><div class="tools"><h2>Кандидати</h2><input type="search" data-filter="prefs" aria-label="Търси кандидат" placeholder="Търси"></div>
+{% if rows|length == limit %}<p class="sub">Показани са първите {{ limit|num }} по брой преференции. Всички са в CSV.</p>{% endif %}
+<div class="scroll tall"><table id="prefs" class="sortable"><thead><tr><th>Кандидат</th><th>Партия или коалиция</th><th class="n">МИР</th><th class="n">Номер</th><th class="n">Преференции</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.candidate_name or 'няма данни' }}</td><td>{{ r.party_name }}</td><td class="n">{{ r.mir|int }}</td><td class="n">{{ r.candidate_no }}</td><td class="n" data-v="{{ r.votes }}">{{ r.votes|num }}</td></tr>
+{% else %}<tr><td colspan="5">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="{{ source }}">ЦИК</a> · <a href="/preferentsii.csv?{{ query }}">CSV</a></div></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_m.html" import tools %}
+{% block title %}Източници{% endblock %}
+{% block main %}
+<h1>Източници</h1>
+<p class="lede">Всички числа са от файловете за повторно ползване на Централната избирателна комисия. Един избор се показва само ако сборът на секциите е колкото обявения от ЦИК общ резултат.</p>
+<section class="p">{{ tools('Изборите и четенето им', 'sources', 'Търси избор') }}<div class="scroll tall"><table id="sources" class="sortable"><thead><tr><th>Избор</th><th>Дата</th><th>Последно четене</th><th>Състояние</th><th>Бележка</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="l" href="{{ r.results_url }}">{{ r.title_bg }}</a>{% if r.export_url %} · <a class="l" href="{{ r.export_url }}">архив</a>{% endif %}{% if r.error %}<details><summary>1 проблем</summary>{{ r.error }}</details>{% endif %}</td><td data-v="{{ r.held_on.isoformat() }}">{{ r.held_on|date }}</td><td data-v="{{ r.last_read.isoformat() if r.last_read else '' }}">{{ r.last_read|moment }}</td><td>{{ r.state if r.is_imported else 'не се чете' }}</td><td class="mut">{{ r.note or '' }}</td></tr>{% else %}<tr><td colspan="5">Източниците още не са прочетени.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/sources.csv">CSV</a></div></section>
+{% endblock %}

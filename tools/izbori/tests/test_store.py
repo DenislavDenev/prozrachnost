@@ -11,8 +11,8 @@ FOLDER = 'Актуализирана база данни'
 BANSKO = 'BLG01'
 
 
-def listed(code='pe202604', date='2026-04-19', kind='ns', url='https://results.cik.bg/x/export.zip'):
-    return {'code': code, 'kind': kind, 'date': date, 'round': '1', 'title': code, 'results_url': 'https://results.cik.bg/',
+def listed(code='pe202604', date='2026-04-19', kind='ns', url='https://results.cik.bg/x/export.zip', round_='1'):
+    return {'code': code, 'kind': kind, 'date': date, 'round': round_, 'title': code, 'results_url': 'https://results.cik.bg/',
             'export_url': url, 'folder': FOLDER, 'imported': '1', 'note': ''}
 
 
@@ -168,6 +168,16 @@ def test_a_jump_of_turnout_compares_the_same_section_in_the_same_place(conn):
     assert signals(conn, 'turnout_jump') == [('pe202604', '010100001')]
     # the same number in another settlement is another section
     conn.execute("UPDATE izbori.section SET ekatte = '68134' WHERE section_id = '010100001' AND election_code = 'ns2023'")
+    store.signals(conn)
+    assert signals(conn, 'turnout_jump') == []
+
+
+def test_a_runoff_is_not_compared_for_a_jump(conn):
+    raw = export('pvr202610_1')
+    step(conn, raw, listed('first', '2026-10-25', 'pvr'))
+    step(conn, raw, listed('second', '2026-11-01', 'pvr', round_='2'))
+    conn.execute("UPDATE izbori.section SET voters_list = 500, added = 0, "
+                 "voted = CASE election_code WHEN 'first' THEN 100 ELSE 400 END WHERE section_id = '010100001'")
     store.signals(conn)
     assert signals(conn, 'turnout_jump') == []
 
