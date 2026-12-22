@@ -331,3 +331,15 @@ dataset = "sreda.air"
 checked_on = 2026-12-22
 distribute = true
 note = "data.egov.bg, terms of use 1 (CC0) or 2 (CC BY) on each of the data sets of ИАОС (organisation 76), read from the portal"
+
+[[licence]]
+dataset = "imoti.register"
+checked_on = 2026-12-22
+distribute = true
+note = "data.egov.bg, dataset 9391b0c9, terms of use 1 (CC0), read from the portal; only counts of acts, no names, no amounts"
+
+[[licence]]
+dataset = "imoti.sales"
+checked_on = 2026-12-22
+display = true
+note = "public list of the Chamber of private bailiffs, no licence stated: shown with a link to the source, not handed out; no addresses, no names"
