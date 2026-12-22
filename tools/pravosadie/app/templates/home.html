@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_m.html" import help, chips, tools %}
+{% block main %}
+<h1>Правосъдие</h1>
+<p class="lede">{% if facts %}През {{ facts.year }} г. в съдилищата са постъпили <b>{{ facts.received|count('дело', 'дела') }}</b>{% if facts.change %} (<b>{{ facts.change }}</b> спрямо {{ facts.year - 1 }} г.){% endif %} и са свършени <b>{{ facts.finished|count('дело', 'дела') }}</b>.{% if facts.share is not none %} В срок до 3 месеца са приключили <b>{{ facts.share|pct }}</b> от свършените.{% endif %}{% else %}Източниците още не са прочетени.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Всяко дело влиза в някой съд, чака реда си и накрая приключва. Тук броим колко дела са влезли, колко са приключили, колко бързо и колко съдии са ги гледали, по отчетите на Висшия съдебен съвет.</p>
+<p>Пример: ако в един съд постъпят 100 дела {{ help('received') }}, приключат 90 и 72 от тях са приключили в срок до 3 месеца, срочността е 80% {{ help('share_3m') }}.</p>
+<p>Бърз съд не значи по-добър съд: видът и трудността на делата са различни. Сравнявайте съдилища от един вид.</p></details>
+{% if facts %}
+<div class="grid">
+<section class="p s12"><h2>Дела по години</h2><p class="sub">всички съдилища · брой дела · последната публикация за всяка година · постъпилите дела са в отчетите за 2016 г. и след това</p>
+{{ chips('cases', 'i', [('received', 'Постъпили дела'), ('finished', 'Свършени дела'), ('pending_end', 'Висящи в края на годината'), ('for_review', 'Дела за разглеждане')]) }}
+<div id="cases" class="chart" data-src="/api/series.json?k=national&i=received,finished" data-type="bar" data-digits="0"></div><div class="src">ВСС · <a href="{{ labels.SOURCES.vss[1] }}">сравнителни отчети</a> · <a href="/api/series.json?k=national">JSON</a></div></section>
+<section class="p s12"><h2>Свършени в срок до 3 месеца {{ help('share_3m') }}</h2><p class="sub">процент от свършените дела, по вид съдилища</p>
+{{ chips('speed', 'i', [('all', labels.GROUPS.all), ('district_center', labels.GROUPS.district_center), ('regional', labels.GROUPS.regional), ('admin', labels.GROUPS.admin), ('appellate', labels.GROUPS.appellate), ('district_other', labels.GROUPS.district_other), ('military', labels.GROUPS.military)], on=3) }}
+<div id="speed" class="chart" data-src="/api/series.json?k=speed&i=all,district_center,regional" data-digits="1"></div><div class="src">ВСС · <a href="{{ labels.SOURCES.vss[1] }}">сравнителни отчети</a></div></section>
+</div>
+<section class="p">{{ tools('Срочност по съдилища, ' ~ year ~ ' г.', 'speed-table', 'Търси съд') }}
+<p class="sub">{% for code, title in labels.KINDS.items() %}{% if code == kind %}<b>{{ title }}</b>{% else %}<a class="l" href="/?k={{ code }}">{{ title }}</a>{% endif %}{{ ' · ' if not loop.last }}{% endfor %}</p>
+<div class="scroll tall"><table id="speed-table" class="sortable"><thead><tr><th>Съд</th><th class="n">Дял до 3 месеца {{ help('share_3m') }}</th><th class="n">Свършени дела</th><th class="n">Висящи {{ help('pending_end') }}</th></tr></thead><tbody>
+{% for r in ranked %}<tr><td><a class="l" href="/sadilishta/{{ r.court_code }}">{{ r.title }}</a></td><td class="n" data-v="{{ r.share_3m }}">{{ r.share_3m|pct(1) }}</td><td class="n" data-v="{{ r.finished }}">{{ r.finished|num }}</td><td class="n" data-v="{{ r.pending_end if r.pending_end is not none else '' }}">{{ r.pending_end|num }}</td></tr>
+{% else %}<tr><td colspan="4">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">ВСС · <a href="/sadilishta?y={{ year }}&k={{ kind }}">всички показатели</a> · <a href="/sadilishta.csv?y={{ year }}&k={{ kind }}">CSV</a></div></section>
+{% endif %}
+{% endblock %}

@@ -333,6 +333,12 @@ distribute = true
 note = "data.egov.bg, terms of use 1 (CC0) or 2 (CC BY) on each of the data sets of ИАОС (organisation 76), read from the portal"
 
 [[licence]]
+dataset = "evrofondove.isun"
+checked_on = 2026-12-22
+display = true
+note = "public module of ИСУН, © Council of Ministers, no licence stated on the OpenData page: shown with a link to the source, not handed out"
+
+[[licence]]
 dataset = "nablyudatel.catalog"
 checked_on = 2026-12-22
 display = true
@@ -355,6 +361,72 @@ dataset = "imoti.sales"
 checked_on = 2026-12-22
 display = true
 note = "public list of the Chamber of private bailiffs, no licence stated: shown with a link to the source, not handed out; no addresses, no names"
+
+[[licence]]
+dataset = "trud.az"
+checked_on = 2026-12-22
+display = true
+note = "az.government.bg, legal page: content that is not public information is protected; the monthly statistics are public information with no licence stated: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "trud.noi"
+checked_on = 2026-12-22
+distribute = true
+note = "data.egov.bg, terms of use 1 (no protected copyright, CC0) on each of the six data sets of НОИ (organisation 123), read from the portal"
+
+[[licence]]
+dataset = "trud.wages"
+checked_on = 2026-12-22
+display = true
+note = "licence 2.0 of НСИ: reuse with the source named, no derived or compiled works: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "pravosadie.vss"
+checked_on = 2026-12-22
+display = true
+note = "vss.justice.bg states all rights reserved and publishes the tables as open machine readable files: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "pravosadie.prb"
+checked_on = 2026-12-22
+display = true
+note = "open data portal of the Prosecutor's office, no licence stated: shown with a link to the source, not handed out; only totals, no persons"
+
+[[licence]]
+dataset = "administracia.foi"
+checked_on = 2026-12-22
+display = true
+note = "public information of a state body on pitay.government.bg, no licence stated: metadata shown with a link to each application, not handed out; no request or answer text is read"
+
+[[licence]]
+dataset = "administracia.register"
+checked_on = 2026-12-22
+display = true
+note = "iisda.government.bg/legal_information: the software, design and content that is not public information are protected, no reuse licence stated: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "administracia.ombudsman"
+checked_on = 2026-12-22
+display = true
+note = "public register of the Ombudsman, no licence stated: shown as counts with a link to the source, not handed out"
+
+[[licence]]
+dataset = "energia.load"
+checked_on = 2026-12-22
+display = true
+note = "eso.bg states no licence: operational values shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "energia.gen"
+checked_on = 2026-12-22
+display = true
+note = "eso.bg states no licence: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "energia.gas"
+checked_on = 2026-12-22
+display = true
+note = "bulgargaz.bg states all rights reserved: the prices set by decisions of КЕВР are shown with a link to the page, not handed out"
 
 [[licence]]
 dataset = "deklaracii.register"

@@ -1,0 +1,65 @@
+# The quality rules of Енергия. Each query returns one row: expected, actual. They run after every step.
+
+[[check]]
+name = "load_days_complete"
+title_bg = "Всеки записан ден с товар има всичките си часове (дни с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM (SELECT day, count(*) n FROM energia.load_hour WHERE superseded_at IS NULL GROUP BY day) d WHERE n <> energia.hours_in(day)"
+
+[[check]]
+name = "gen_days_complete"
+title_bg = "Всеки записан ден с производство има всичките си часове за всеки вид централа (разлики)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM (SELECT day, fuel, count(*) n FROM energia.gen_hour WHERE superseded_at IS NULL GROUP BY day, fuel) d WHERE n <> energia.hours_in(day)"
+
+[[check]]
+name = "gen_as_read"
+title_bg = "Производството в чистата таблица е това от действащите прочити"
+kind = "reconcile"
+sql = "SELECT (SELECT COALESCE(sum(s.mw), 0) FROM energia_src.gen_row s JOIN ops.load l USING (load_id) WHERE l.is_current), (SELECT COALESCE(sum(mw), 0) FROM energia.gen_hour WHERE superseded_at IS NULL)"
+
+[[check]]
+name = "load_as_read"
+title_bg = "Товарът в чистата таблица е този от действащите прочити"
+kind = "reconcile"
+sql = "SELECT (SELECT COALESCE(sum(s.mw), 0) FROM energia_src.load_row s JOIN ops.load l USING (load_id) WHERE l.is_current AND l.source = 'eso-load'), (SELECT COALESCE(sum(mw), 0) FROM energia.load_hour WHERE superseded_at IS NULL)"
+
+[[check]]
+name = "load_suspect_hours"
+title_bg = "Часове с товар извън възможното в последните 30 дни"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM energia.load_hour WHERE superseded_at IS NULL AND suspect AND day > current_date - 30"
+gating = false
+
+[[check]]
+name = "gen_load_balance"
+title_bg = "Дни от последните 30 с производство и потребление, различни с над 60%"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM (SELECT day, sum(mw) g FROM energia.gen_hour WHERE superseded_at IS NULL AND day > current_date - 30 GROUP BY day) g JOIN (SELECT day, sum(mw) l FROM energia.load_hour WHERE superseded_at IS NULL AND NOT suspect GROUP BY day HAVING count(*) >= 23) l USING (day) WHERE abs(g - l) > 0.6 * l"
+gating = false
+
+[[check]]
+name = "gas_conversion"
+title_bg = "Месеци, в които левовете и еврото на „Булгаргаз“ не са един и същи курс"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM energia.gas_price WHERE superseded_at IS NULL AND abs(eur_mwh * 1.95583 - bgn_mwh) > 0.02"
+gating = false
+
+# Judged inside the transaction of a publication, against the new content of the serving layer.
+[[check]]
+name = "published_gen_mwh"
+title_bg = "Публикуваното производство по дни е сборът в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(mw), 0) FROM energia.gen_hour WHERE superseded_at IS NULL), (SELECT COALESCE(sum(mwh), 0) FROM pub_energia.gen_day)"
+
+[[check]]
+name = "published_load_mwh"
+title_bg = "Публикуваното потребление по дни е сборът без невъзможните стойности"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(mw), 0) FROM energia.load_hour WHERE superseded_at IS NULL AND NOT suspect), (SELECT COALESCE(sum(mwh), 0) FROM pub_energia.load_day)"
+
+[[check]]
+name = "published_gas"
+title_bg = "Публикуваните цени на газа са колкото действащите"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM energia.gas_price WHERE superseded_at IS NULL), (SELECT count(*) FROM pub_energia.gas_price)"

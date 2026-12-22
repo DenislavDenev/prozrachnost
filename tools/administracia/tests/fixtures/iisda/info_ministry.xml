@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?><xjx><cmd cmd="as" id="info-box-content" prop="innerHTML"><![CDATA[S<div class="organigram-section">
+ <h2>Министерство на външните работи</h2>
+</div>
+ <div class="organigram-section">
+ <h2>ЕИК/БУЛСТАТ</h2>
+ <ul>
+ <li>000695228</li>
+ </ul>
+ </div>
+ <div class="organigram-section">
+ <h2>Седалище и адрес</h2>
+ <ul>
+ <li>Област: София (столица)</li>
+ <li>Община: Столична</li>
+ <li>Населено място: гр. София</li>
+ <li>Адрес: МАХНАТ</li>
+ </ul>
+ </div>
+ <div class="organigram-section">
+ <div class="additional-info">
+ <h2 class="show-additional-info hide-content">Численост</h2>
+ <div class="additional-info-content clear">
+ <strong>Щатна численост</strong><br />
+ <ul>
+ <li>Общо: 1368.00</li>
+ <li>По служебно правоотношение: 1027.00</li>
+ <li>По трудово правоотношение: 341.00</li>
+ </ul>
+ <strong>Незаети места</strong>
+ <ul>
+ <li>Общо: 107.00</li>
+ <li>По служебно правоотношение: 85.00</li>
+ <li>По трудово правоотношение: 22.00</li>
+ </ul>
+ </div>
+ <div class="clear"></div>
+ </div>
+</div>
+]]></cmd><cmd cmd="js"><![CDATA[S$("#waiting").hide()]]></cmd><cmd cmd="js"><![CDATA[S$(".hide-content").each(function(){
+ $(this).next(".additional-info-content").toggle();
+ })]]></cmd><cmd cmd="js"><![CDATA[S$(".show-additional-info").on("click", function() {
+ $(this).toggleClass("hide-content show-content");
+ $(this).next(".additional-info-content").toggle();
+ $("#info-box").scrollTop($("#info-box")[0].scrollHeight);
+ })]]></cmd><cmd cmd="js">S$('#info-box').show();</cmd><cmd cmd="js">S$('#info-box-content').scrollTop(0);</cmd><cmd cmd="js">S$('.organigram-section').first().css('margin-top', '0');</cmd></xjx>
