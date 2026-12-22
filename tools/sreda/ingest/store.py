@@ -69,7 +69,7 @@ def write_quakes(read_at):
                          (int(key), when, e['lat'], e['lon'], e['depth'], e['mag'], e['region'], places[eik] if eik else None,
                           x, y, load_id, first))
         for key, old in current.items():
-            if key not in rows and old[1] >= since and old[-1] is None:
+            if key not in rows and old[-1] is None:   # `current` holds no older event
                 conn.execute('UPDATE sreda.quake SET gone_at = %s WHERE quake_id = %s', (read_at, old[0]))
     return write
 
