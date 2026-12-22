@@ -331,3 +331,9 @@ dataset = "sreda.air"
 checked_on = 2026-12-22
 distribute = true
 note = "data.egov.bg, terms of use 1 (CC0) or 2 (CC BY) on each of the data sets of ИАОС (organisation 76), read from the portal"
+
+[[licence]]
+dataset = "izbori.results"
+checked_on = 2026-12-22
+display = true
+note = "results.cik.bg publishes the data for re-use under Directive (EU) 2019/1024 and ZDOI, without naming a licence: shown with a link to the source, not handed out"

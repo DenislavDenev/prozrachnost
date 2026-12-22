@@ -1,0 +1,1 @@
+SELECT e.election_code, e.kind, e.held_on, e.round, e.title_bg, e.results_url, e.export_url, e.note, e.is_imported, s.last_read, s.status, s.error FROM izbori.election e LEFT JOIN izbori.election_state s USING (election_code)

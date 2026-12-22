@@ -346,7 +346,11 @@ def parse_preferences(data, sections, has_form):
     """{(rik, party number, candidate number): votes}. The rows without a preference ("Без") are not kept."""
     out = {}
     start = 1 if has_form else 0
-    for n, line in enumerate(lines(data, 'preferences'), 1):
+    # one row per candidate and section: millions of rows, read one at a time
+    for n, line in enumerate(io.TextIOWrapper(io.BytesIO(data), encoding='utf-8-sig', newline=None), 1):
+        line = line.rstrip('\n')
+        if not line.strip():
+            continue
         f = line.split(';')
         if len(f) - start not in (4, 6):
             raise ShapeError(f'preferences ред {n}: {len(f)} полета')
