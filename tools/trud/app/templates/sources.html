@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_m.html" import tools %}
+{% block title %}Източници{% endblock %}
+{% block main %}
+<h1>Източници</h1>
+<p class="lede">Всеки отговор се проверява, преди да се запише. При грешка остават последните проверени данни.</p>
+<section class="p">{{ tools('Състояние на източниците', 'sources', 'Търси източник') }}<div class="scroll"><table id="sources" class="sortable"><thead><tr><th>Източник</th><th>Последно четене</th><th>Последно успешно</th><th>Състояние</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{% if r.url %}<a class="l" href="{{ r.url }}">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}{% if r.error %}<details><summary>1 проблем</summary>{{ r.error }}</details>{% endif %}</td><td data-v="{{ r.last_read.isoformat() if r.last_read else '' }}">{{ r.last_read|moment }}</td><td data-v="{{ r.last_ok.isoformat() if r.last_ok else '' }}">{{ r.last_ok|moment }}</td><td>{{ r.state }}</td></tr>{% else %}<tr><td colspan="4">Източниците още не са прочетени.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/sources.csv">CSV</a></div></section>
+<section class="p">{{ tools('Задържани и отхвърлени ресурси', 'problems', 'Търси') }}<div class="scroll tall"><table id="problems" class="sortable"><thead><tr><th>Източник</th><th>Ресурс</th><th>Състояние</th><th>Кога</th></tr></thead><tbody>
+{% for p in problems %}<tr><td>{{ p.title }}</td><td>{{ p.ref }}{% if p.error %}<details><summary>1 проблем</summary>{{ p.error }}</details>{% endif %}</td><td>{{ p.state }}</td><td data-v="{{ p.last_read.isoformat() }}">{{ p.last_read|moment }}</td></tr>{% else %}<tr><td colspan="4">Няма задържани или отхвърлени ресурси.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

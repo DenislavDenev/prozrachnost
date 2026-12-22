@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Пенсии и обезщетения{% endblock %}
+{% block main %}
+<h1>Пенсии и обезщетения</h1>
+<p class="lede">{% if total %}{{ labels.NOI[d][0] }} през {{ year }} г.: <b>{{ total.value|num }}</b> ({{ labels.NOI[d][1] }}){% if total.change is not none %}, <b>{{ total.change|signed }}</b> спрямо предходната година{% endif %}.{% else %}Източникът още не е прочетен.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>НОИ дава колко пенсии, пенсионери и хора с обезщетения има във всяко поделение {{ help('tp') }}. Пенсиите са повече от пенсионерите, защото един човек може да получава повече от една.</p><p>Числата са средни за годината и не се събират по години.</p></details>
+<form class="ctl" method="get">
+  <label>Какво <select name="d" onchange="this.form.submit()">{% for k, v in labels.NOI.items() %}<option value="{{ k }}" {% if k == d %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}</select></label>
+  {% if years %}<label>Година <select name="y" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>{% endif %}
+  <noscript><button>Покажи</button></noscript>
+</form>
+{% if total and total.excludes_foreign %}<p class="warn">В оригинала „Общо“ за {{ year }} г. не включва реда „Граждани на други държави“, за разлика от други години.</p>{% endif %}
+<section class="p"><h2>{{ labels.NOI[d][0] }} за страната по години</h2><p class="sub">{{ labels.NOI[d][1] }}</p><div class="chart" data-src="/api/series.json?k=noi&d={{ d }}" data-type="bar" data-digits="0"></div><div class="src">НОИ · <a href="{{ source }}">набор в data.egov.bg</a> · <a href="/pensii.csv?d={{ d }}{% if year %}&y={{ year }}{% endif %}">CSV</a></div></section>
+<section class="p">{{ tools('По поделения' ~ (', ' ~ year ~ ' г.' if year else ''), 'tp', 'Търси поделение') }}<div class="scroll tall"><table id="tp" class="sortable"><thead><tr><th>Поделение {{ help('tp') }}</th><th class="n">{{ labels.NOI[d][1] }}</th><th class="n">Спрямо предходната година</th></tr></thead><tbody>
+{% for r in table %}<tr><td>{% if r.oblast_code %}<a class="l" href="/oblasti/{{ r.oblast_code }}">{{ r.tp_name }}</a>{% else %}{{ r.tp_name }}{% endif %}</td><td class="n" data-v="{{ r.value if r.value is not none else '' }}">{{ r.value|num }}</td><td class="n" data-v="{{ r.change if r.change is not none else '' }}">{{ r.change|signed }}</td></tr>{% else %}<tr><td colspan="3">Няма данни.</td></tr>{% endfor %}
+{% if total %}</tbody><tfoot><tr class="total"><td>Общо</td><td class="n">{{ total.value|num }}</td><td class="n">{{ total.change|signed }}</td></tr></tfoot>{% else %}</tbody>{% endif %}</table></div><div class="src">НОИ · <a href="{{ source }}">набор</a> · <a href="/pensii.csv?d={{ d }}{% if year %}&y={{ year }}{% endif %}">CSV</a> · <a href="/pensii.json?d={{ d }}{% if year %}&y={{ year }}{% endif %}">JSON</a></div></section>
+{% endblock %}
