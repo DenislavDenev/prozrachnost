@@ -73,7 +73,7 @@ def test_a_changed_status_keeps_the_old_row(conn):
     read_app(conn, source.app(20023, status='| Одобрено |'), 20023, NOW + DAY)
     assert conn.execute('SELECT status, superseded_at IS NULL FROM administracia.application ORDER BY id').fetchall() \
         == [('refused', False), ('approved', True)]
-    assert one(conn, "SELECT count(*) FROM ops.change_log WHERE tool = 'administracia' AND field = 'status'") == 1
+    assert one(conn, "SELECT count(*) FROM ops.change_log WHERE tool = 'administracia' AND field = '20023/status'") == 1
 
 
 def test_a_missing_application_is_gone_only_after_two_reads_a_day_apart(conn):
@@ -226,7 +226,7 @@ def test_a_category_short_of_its_own_count_is_refused(conn):
         .replace(b'>28</span>', b'>29</span>')
     source.pages['xjxargs%5B%5D=N29&xjxr=1'] = fixture('iisda/page2_executive.xml')
     problems, _, _ = step(conn, 'iisda', run.read_iisda, get=source, now=NOW, categories=['district_administrations'])
-    assert problems and one(conn, 'SELECT count(*) FROM administracia.structure') == 0
+    assert 'брои 29' in problems[0] and one(conn, 'SELECT count(*) FROM administracia.structure') == 0
 
 
 # ---------------------------------------------------------------- the Ombudsman
