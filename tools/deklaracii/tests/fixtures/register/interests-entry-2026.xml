@@ -1,0 +1,82 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<?xml-stylesheet type="text/xsl" href="decl2.xsl"?>
+<PublicPersonDekl2>
+  <ExportVersion>A1</ExportVersion>
+  <RegionalSettings>
+    <DecimalSeparator>.</DecimalSeparator>
+    <DateFormat>dd.MM.yyyy</DateFormat>
+  </RegionalSettings>
+  <Personal>
+    <Name>Нели Примерен Образцов</Name>
+    <EGN>
+    </EGN>
+    <Work>Общински съвет - Плевен</Work>
+    <Position>общински съветник</Position>
+    <WorkCode>32</WorkCode>
+  </Personal>
+  <DeclarationData>
+    <EntryNumber>В1864</EntryNumber>
+    <EntryDate>04.06.2026</EntryDate>
+    <ReversalDeclaration>False</ReversalDeclaration>
+    <ControlHash>E5F217BA</ControlHash>
+    <DeclarationDate>03.06.2026</DeclarationDate>
+  </DeclarationData>
+  <Tables>
+    <Table Num="15" Description="Към датата на избирането или назначаването на длъжност: Имам участие в следните търговски дружества, в граждански дружества, участие в тайни и/или неформални организации и общества" Declared="True">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Дружество">МЦ "Еврика 2010" гр. Плевен</Cell>
+        <Cell Num="3" Description="Размер на дяловото участие">50%</Cell>
+      </Row>
+    </Table>
+    <Table Num="16" Description="Към датата на избирането или назначаването на длъжност: Съм управител или член на орган на управление или контрол на търговски дружества, на юридически лица с нестопанска цел или на кооперации" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Дружество" />
+        <Cell Num="3" Description="Участие" />
+      </Row>
+    </Table>
+    <Table Num="17" Description="Към датата на избирането или назначаването на длъжност: Развивам дейност като едноличен търговец" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Наименование на ЕТ" />
+        <Cell Num="3" Description="Предмет на дейност" />
+      </Row>
+    </Table>
+    <Table Num="18" Description="Дванадесет месеца преди датата на избирането или назначаването ми на длъжност: Имам участие в следните търговски дружества" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Дружество" />
+        <Cell Num="3" Description="Размер на дяловото участие" />
+      </Row>
+    </Table>
+    <Table Num="19" Description="Дванадесет месеца преди датата на избирането или назначаването ми на длъжност: Съм управител или член на орган на управление или контрол на търговски дружества, на юридически лица с нестопанска цел или на кооперации" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Дружество" />
+        <Cell Num="3" Description="Участие" />
+      </Row>
+    </Table>
+    <Table Num="20" Description="Дванадесет месеца преди датата на избирането или назначаването ми на длъжност: Развивам дейност като едноличен търговец" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Наименование на ЕТ" />
+        <Cell Num="3" Description="Предмет на дейност" />
+      </Row>
+    </Table>
+    <Table Num="21" Description="Договори с лица, които извършват дейност в области, свързани с вземаните от лицето, заемащо публична длъжност, решения в кръга на неговите правомощия или задължения по служба" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Трите имена на лицето, с което е сключен договора" />
+        <Cell Num="3" Description="Предмет на договора" />
+      </Row>
+    </Table>
+    <Table Num="22" Description="Данни за свързани лица, към дейността на които лицето, заемащо публична длъжност, има частен интерес" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Трите имена на лицето" />
+        <Cell Num="3" Description="Област на дейност на свързаните лица" />
+      </Row>
+    </Table>
+  </Tables>
+</PublicPersonDekl2>

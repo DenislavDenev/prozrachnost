@@ -1,0 +1,910 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<?xml-stylesheet type="text/xsl" href="decl1.xsl"?>
+<PublicPerson>
+  <ExportVersion>C1</ExportVersion>
+  <RegionalSettings>
+    <DecimalSeparator>.</DecimalSeparator>
+    <DateFormat>dd.MM.yyyy</DateFormat>
+  </RegionalSettings>
+  <Personal>
+    <Name>Андрей Примерен Образцов</Name>
+    <Work>Областна администрация Варна</Work>
+    <Position>заместник областен управител</Position>
+    <WorkCode>31</WorkCode>
+    <EGN>
+    </EGN>
+    <PassportNumber>
+    </PassportNumber>
+    <PassportData>
+    </PassportData>
+    <Address>
+    </Address>
+    <Phone>
+    </Phone>
+  </Personal>
+  <Spouse>
+  </Spouse>
+  <Children>
+  </Children>
+  <DeclarationData>
+    <EntryNumber>Г223</EntryNumber>
+    <EntryDate>11.01.2022</EntryDate>
+    <ReversalDeclaration>False</ReversalDeclaration>
+    <DeclarationType>Annualy</DeclarationType>
+    <Year>2021</Year>
+    <DeclarationDate>10.01.2022</DeclarationDate>
+    <AgreementDate>10.01.2022</AgreementDate>
+    <NAOConclusion />
+    <ControlHash>89D4E1AC</ControlHash>
+  </DeclarationData>
+  <Tables>
+    <Table Num="1" Description="Право на собственост и ограничени вещни права" Declared="True">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на имота /правото/">апартамент</Cell>
+        <Cell Num="3" Description="Местонахождение">ул. Примерна 1</Cell>
+        <Cell Num="4" Description="Община">София-град (Столична)</Cell>
+        <Cell Num="5" Description="Площ кв.м.">86</Cell>
+        <Cell Num="6" Description="Разгъната застроена площ - кв.м.">86</Cell>
+        <Cell Num="7" Description="Година на придобиване">2003</Cell>
+        <Cell Num="8" Parent="Собственик" Description="Име: собствено, бащино, фамилно">Борис Примерен Образцов</Cell>
+        <Cell Num="9" Parent="Собственик" Description="ЕГН">
+        </Cell>
+        <Cell Num="10" Parent="Собственик" Description="Идеална част">1/2</Cell>
+        <Cell Num="11" Description="Цена на придобиване /лева/">43224</Cell>
+        <Cell Num="12" Description="Правно основание за придобиване">покупко-продажба</Cell>
+        <Cell Num="13" Description="Произход на средствата">заплата</Cell>
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2">апартамент</Cell>
+        <Cell Num="3">ул. Примерна 1</Cell>
+        <Cell Num="4">София-град (Столична)</Cell>
+        <Cell Num="5">86</Cell>
+        <Cell Num="6">86</Cell>
+        <Cell Num="7">2003</Cell>
+        <Cell Num="8">Веско Примерен Образцов</Cell>
+        <Cell Num="9">
+        </Cell>
+        <Cell Num="10">1/2</Cell>
+        <Cell Num="11">43224</Cell>
+        <Cell Num="12">покупко-продажба</Cell>
+        <Cell Num="13">заплата</Cell>
+      </Row>
+    </Table>
+    <Table Num="1.1" Description="Земеделски земи и гори" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на имота /правото/" />
+        <Cell Num="3" Description="Местонахождение" />
+        <Cell Num="4" Description="Община" />
+        <Cell Num="5" Description="Площ /декара/" />
+        <Cell Num="6" Description="Разгъната застроена площ /кв.м./" />
+        <Cell Num="7" Description="Година на придобиване" />
+        <Cell Num="8" Parent="Собственик" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="9" Parent="Собственик" Description="ЕГН">
+        </Cell>
+        <Cell Num="10" Parent="Собственик" Description="Идеална част" />
+        <Cell Num="11" Description="Цена на придобиване /лева/" />
+        <Cell Num="12" Description="Правно основание за придобиване" />
+        <Cell Num="13" Description="Произход на средствата" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9">
+        </Cell>
+        <Cell Num="10" />
+        <Cell Num="11" />
+        <Cell Num="12" />
+        <Cell Num="13" />
+      </Row>
+    </Table>
+    <Table Num="1.2" Description="Чуждо недвижимо имущество" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на имота /правото/" />
+        <Cell Num="3" Description="Местонахождение" />
+        <Cell Num="4" Description="Община" />
+        <Cell Num="5" Description="Площ /декара/" />
+        <Cell Num="6" Description="Разгъната застроена площ /кв.м./" />
+        <Cell Num="7" Description="Година на придобиване" />
+        <Cell Num="8" Parent="Ползвател" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="9" Parent="Ползвател" Description="ЕГН">
+        </Cell>
+        <Cell Num="10" Parent="Ползвател" Description="Идеална част" />
+        <Cell Num="11" Description="Цена по договор /лева/" />
+        <Cell Num="12" Description="Правно основание за ползване" />
+        <Cell Num="13" Description="Произход на средствата" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9">
+        </Cell>
+        <Cell Num="10" />
+        <Cell Num="11" />
+        <Cell Num="12" />
+        <Cell Num="13" />
+      </Row>
+    </Table>
+    <Table Num="2" Description="Прехвърляне на имоти през предходната година" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на имота" />
+        <Cell Num="3" Description="Местонахождение" />
+        <Cell Num="4" Description="Община" />
+        <Cell Num="5" Description="Площ кв.м. /декара/" />
+        <Cell Num="6" Parent="Прехвърлител" Description="Разгъната застроена площ - кв.м." />
+        <Cell Num="7" Parent="Прехвърлител" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="8" Parent="Собственик" Description="ЕГН">
+        </Cell>
+        <Cell Num="9" Description="Идеална част" />
+        <Cell Num="10" Description="Цена на сделката /лева/" />
+        <Cell Num="11" Description="Правно основание за отчуждаване на имота" />
+      </Row>
+    </Table>
+    <Table Num="3" Description="Моторни сухопътни превозни средства" Declared="True">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на превозното средство">лек автомобил</Cell>
+        <Cell Num="3" Description="Марка на превозното средство">Пежо 301</Cell>
+        <Cell Num="4" Description="Цена на придобиване /лв./">30000</Cell>
+        <Cell Num="5" Description="Година на придобиване">2014</Cell>
+        <Cell Num="6" Parent="Собственик" Description="Име: собствено, бащино, фамилно">Борис Примерен Образцов</Cell>
+        <Cell Num="7" Parent="Собственик" Description="ЕГН">
+        </Cell>
+        <Cell Num="8" Parent="Собственик" Description="Идеална част">1</Cell>
+        <Cell Num="9" Description="Правно основание за придобиване">покупко-продажба</Cell>
+        <Cell Num="10" Description="Произход на средствата">заеми</Cell>
+      </Row>
+    </Table>
+    <Table Num="3.1" Description="Земеделска и горска техника" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на земеделската или горската техника" />
+        <Cell Num="3" Description="Марка на техниката" />
+        <Cell Num="4" Description="Цена на придобиване /лв./" />
+        <Cell Num="5" Description="Година на придобиване" />
+        <Cell Num="6" Parent="Собственик" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="7" Parent="Собственик" Description="ЕГН">
+        </Cell>
+        <Cell Num="8" Parent="Собственик" Description="Идеална част" />
+        <Cell Num="9" Description="Правно основание за придобиване" />
+        <Cell Num="10" Description="Произход на средствата" />
+      </Row>
+    </Table>
+    <Table Num="3.2" Description="Водни и въздухоплавателни превозни средства" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на превозното средство" />
+        <Cell Num="3" Description="Марка на превозното средство" />
+        <Cell Num="4" Description="Цена на придобиване /лв./" />
+        <Cell Num="5" Description="Година на придобиване" />
+        <Cell Num="6" Parent="Собственик" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="7" Parent="Собственик" Description="ЕГН">
+        </Cell>
+        <Cell Num="8" Parent="Собственик" Description="Идеална част" />
+        <Cell Num="9" Description="Правно основание за придобиване" />
+        <Cell Num="10" Description="Произход на средствата" />
+      </Row>
+    </Table>
+    <Table Num="3.3" Description="Други превозни средства, които подлежат на регистрация по закон" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на превозното средство" />
+        <Cell Num="3" Description="Марка на превозното средство" />
+        <Cell Num="4" Description="Цена на придобиване /лв./" />
+        <Cell Num="5" Description="Година на придобиване" />
+        <Cell Num="6" Parent="Собственик" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="7" Parent="Собственик" Description="ЕГН">
+        </Cell>
+        <Cell Num="8" Parent="Собственик" Description="Идеална част" />
+        <Cell Num="9" Description="Правно основание за придобиване" />
+        <Cell Num="10" Description="Произход на средствата" />
+      </Row>
+    </Table>
+    <Table Num="3.4" Description="Чужди моторни сухопътни, водни и въздухоплавателни превозни средства на стойност над 10000 лева" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на превозното средство" />
+        <Cell Num="3" Description="Марка на превозното средство" />
+        <Cell Num="4" Description="Цена по договор /лв./" />
+        <Cell Num="5" Description="Година на сключване на договора" />
+        <Cell Num="6" Parent="Ползвател" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="7" Parent="Ползвател" Description="ЕГН">
+        </Cell>
+        <Cell Num="8" Parent="Ползвател" Description="Идеална част" />
+        <Cell Num="9" Description="Правно основание за ползване" />
+        <Cell Num="10" Description="Произход на средствата" />
+      </Row>
+    </Table>
+    <Table Num="3.5" Description="Прехвърляне на притежаваните моторни сухопътни, водни и въздухоплавателни превозни средства през предходната година" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на превозното средство" />
+        <Cell Num="3" Description="Марка на превозното средство" />
+        <Cell Num="4" Description="Цена на отчужда ването /лв./" />
+        <Cell Num="5" Parent="Прехвърлител" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="6" Parent="Прехвърлител" Description="ЕГН">
+        </Cell>
+        <Cell Num="7" Parent="Прехвърлител" Description="Идеална част" />
+        <Cell Num="8" Description="Правно основание за отчуждаването" />
+      </Row>
+    </Table>
+    <Table Num="4" Description="Налични парични средства" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Размер на средствата" />
+        <Cell Num="3" Description="Вид на валутата" />
+        <Cell Num="4" Description="Равностойност в лв." />
+        <Cell Num="5" Parent="Собственик" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="6" Parent="Собственик" Description="ЕГН">
+        </Cell>
+        <Cell Num="7" Description="Произход на средствата" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6">
+        </Cell>
+        <Cell Num="7" />
+      </Row>
+    </Table>
+    <Table Num="5" Description="Банкови влогове /депозити/" Declared="True">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Размер на средствата">60000</Cell>
+        <Cell Num="3" Description="Вид на валутата">EUR</Cell>
+        <Cell Num="4" Description="Равностойност в лв.">117400</Cell>
+        <Cell Num="5" Parent="Титуляр на влога" Description="Име: собствено, бащино, фамилно">Борис Примерен Образцов</Cell>
+        <Cell Num="6" Parent="Титуляр на влога" Description="ЕГН">
+        </Cell>
+        <Cell Num="7" Description="В страната">да</Cell>
+        <Cell Num="8" Description="В чужбина">не</Cell>
+        <Cell Num="9" Description="Произход на средствата">спестяване</Cell>
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6">
+        </Cell>
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+      <Row Num="3">
+        <Cell Num="1">3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6">
+        </Cell>
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+    </Table>
+    <Table Num="6" Description="Вземания над 10000 лева" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид  на вземането" />
+        <Cell Num="3" Description="Размер на вземането" />
+        <Cell Num="4" Description="Вид на валутата" />
+        <Cell Num="5" Description="Равностойност в лв." />
+        <Cell Num="6" Parent="Титуляр на вземането" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="7" Parent="Титуляр на вземането" Description="ЕГН">
+        </Cell>
+        <Cell Num="8" Description="Правно основание за вземането" />
+        <Cell Num="9" Description="От местни лица" />
+        <Cell Num="10" Description="От чуждестранни лица" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7">
+        </Cell>
+        <Cell Num="8" />
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+      <Row Num="3">
+        <Cell Num="1">3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7">
+        </Cell>
+        <Cell Num="8" />
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+    </Table>
+    <Table Num="7" Description="Задължения над 10000 лева" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид  на задължението" />
+        <Cell Num="3" Description="Размер на задължението" />
+        <Cell Num="4" Description="Вид на валутата" />
+        <Cell Num="5" Description="Равностойност в лв." />
+        <Cell Num="6" Parent="Титуляр на задължението" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="7" Parent="Титуляр на задължението" Description="ЕГН">
+        </Cell>
+        <Cell Num="8" Description="Правно основание за задължението" />
+        <Cell Num="9" Description="Към банки" />
+        <Cell Num="10" Description="Към физически и юридически лица" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7">
+        </Cell>
+        <Cell Num="8" />
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+      <Row Num="3">
+        <Cell Num="1">3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7">
+        </Cell>
+        <Cell Num="8" />
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+    </Table>
+    <Table Num="8" Description="Вложения в инвестиционни и пенсионни фондове и еквивалентни форми на спестявания и инвестиции, ако общата им стойност надвишава 10000 лв." Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Размер на вложенията" />
+        <Cell Num="3" Description="Вид на валутата" />
+        <Cell Num="4" Description="Равностойност в лв." />
+        <Cell Num="5" Parent="Титуляр на вложението" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="6" Parent="Титуляр на вложението" Description="ЕГН">
+        </Cell>
+        <Cell Num="7" Description="В страната" />
+        <Cell Num="8" Description="В чужбина" />
+        <Cell Num="9" Description="Произход на средствата" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6">
+        </Cell>
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+      <Row Num="3">
+        <Cell Num="1">3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6">
+        </Cell>
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+    </Table>
+    <Table Num="9" Description="Ценни книги, поименни акции в акционерни дружества, в това число придобити чрез участие в приватизационни сделки извън случаите на бонова /масова/ приватизация" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на ценните книги" />
+        <Cell Num="3" Description="Брой на ценните книги" />
+        <Cell Num="4" Parent="Поверени на инвест. посредник" Description="Ценни книжа" />
+        <Cell Num="5" Parent="Поверени на инвест. посредник" Description="и/или пари" />
+        <Cell Num="6" Description="Емитент" />
+        <Cell Num="7" Description="Цена на придобиването /лв./" />
+        <Cell Num="8" Parent="Собственик или титуляр на правото" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="9" Parent="Собственик или титуляр на правото" Description="ЕГН">
+        </Cell>
+        <Cell Num="10" Description="Правно основание за придобиването" />
+        <Cell Num="11" Description="Произход на средствата" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9">
+        </Cell>
+        <Cell Num="10" />
+        <Cell Num="11" />
+      </Row>
+    </Table>
+    <Table Num="10" Description="Дялове в дружества с ограничена отговорност и командитни дружества" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на имуществото" />
+        <Cell Num="3" Description="Размер на дяловото участие" />
+        <Cell Num="4" Description="Наименование на дружеството" />
+        <Cell Num="5" Description="Седалище" />
+        <Cell Num="6" Description="Стойност на дяловото участие" />
+        <Cell Num="7" Parent="Собственик или титуляр на правото" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="8" Parent="Собственик или титуляр на правото" Description="ЕГН">
+        </Cell>
+        <Cell Num="9" Description="Правно основание за придобиването" />
+        <Cell Num="10" Description="Произход на средствата" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8">
+        </Cell>
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+      <Row Num="3">
+        <Cell Num="1">3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8">
+        </Cell>
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+      <Row Num="4">
+        <Cell Num="1">4.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8">
+        </Cell>
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+      <Row Num="5">
+        <Cell Num="1">5.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8">
+        </Cell>
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+      <Row Num="6">
+        <Cell Num="1">6.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8">
+        </Cell>
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+      <Row Num="7">
+        <Cell Num="1">7.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8">
+        </Cell>
+        <Cell Num="9" />
+        <Cell Num="10" />
+      </Row>
+    </Table>
+    <Table Num="11" Description="Прехвърляне на дялове в дружества с ограничена отговорност и командитни дружества" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на имуществото" />
+        <Cell Num="3" Description="Размер на дяловото участие" />
+        <Cell Num="4" Description="Наименование на дружеството" />
+        <Cell Num="5" Description="Седалище" />
+        <Cell Num="6" Description="Цена на отчуждаването /лв./" />
+        <Cell Num="7" Parent="Прехвърлител" Description="Име: собствено, бащино, фамилно" />
+        <Cell Num="8" Parent="Прехвърлител" Description="ЕГН">
+        </Cell>
+        <Cell Num="9" Description="Правно основание за отчуждаването" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8">
+        </Cell>
+        <Cell Num="9" />
+      </Row>
+      <Row Num="3">
+        <Cell Num="1">3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8">
+        </Cell>
+        <Cell Num="9" />
+      </Row>
+      <Row Num="4">
+        <Cell Num="1">4.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8">
+        </Cell>
+        <Cell Num="9" />
+      </Row>
+    </Table>
+    <Table Num="12" Description="Доходи извън тези за заеманата длъжност, получени през предходната календарна година, когато са общо над 1000 лева и трудови доходи, получени през предходната календарна година" Declared="True">
+      <Row Num="1" Parent="I. Облагаем доход от">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Видове доход от">Годишна данъчна основа от трудови доходи</Cell>
+        <Cell Num="3" Parent="Размер на дохода" Description="На декларатора /лв./">21552</Cell>
+        <Cell Num="4" Parent="Размер на дохода" Description="На съпруга/та, лицето при факт. съжителство на съпруж. начала /лв./" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2">Годишна данъчна основа за доходи от трудови правоотношения, извън тези за заеманата длъжност</Cell>
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="3">
+        <Cell Num="1">3.</Cell>
+        <Cell Num="2">Годишна данъчна основа за доходи от стопанска дейност като едноличен търговец</Cell>
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="4">
+        <Cell Num="1">4.</Cell>
+        <Cell Num="2">Годишна данъчна основа за доходи от друга стопанска дейност</Cell>
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="5">
+        <Cell Num="1">5.</Cell>
+        <Cell Num="2">Годишна данъчна основа за доходи от наем или друго възмездно предоставяне за ползване на права или имущество</Cell>
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="6">
+        <Cell Num="1">6.</Cell>
+        <Cell Num="2">Годишна данъчна основа за доходи от прехвърляне на права или имущество</Cell>
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="7">
+        <Cell Num="1">7.</Cell>
+        <Cell Num="2">Годишна данъчна основа за доходи от други източници по чл. 35 от ЗДДФЛ</Cell>
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="8">
+        <Cell Num="1">8.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="9">
+        <Cell Num="1">9.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="10">
+        <Cell Num="1">10.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="11">
+        <Cell Num="1">11.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="12">
+        <Cell Num="1">12.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="13">
+        <Cell Num="1">13.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="14">
+        <Cell Num="1">14.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="15">
+        <Cell Num="1">15.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="16">
+        <Cell Num="1">16.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="17" Parent="II. Други доходи, извън посочените в т. I.">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Видове доход от">Доходи от непреработена растителна и животинска продукция от регистрирани земеделски производители и тютюнопроизводители.</Cell>
+        <Cell Num="3" Parent="Размер на дохода" Description="На декларатора /лв./" />
+        <Cell Num="4" Parent="Размер на дохода" Description="На съпруга/та, лицето при факт. съжителство на съпруж. начала /лв./" />
+      </Row>
+      <Row Num="18">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="19">
+        <Cell Num="1">3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="20">
+        <Cell Num="1">4.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+      <Row Num="21">
+        <Cell Num="1">5.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+      </Row>
+    </Table>
+    <Table Num="13" Description="Дадени обезпечения и направени разходи от или в полза на декларатора, неговия съпруг /съпруга/, лица при фактическо съжителство на съпружески начала или ненавършилите пълнолетие деца с тяхно съгласие, когато те не са платени със собствени средства, с публични средства или със средства на институцията, в която заемат длъжността" Declared="False">
+      <Row Num="1">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на обезпечението" />
+        <Cell Num="3" Description="Размер на обезпечението" />
+        <Cell Num="4" Parent="Характер на обезпечението" Description="От декларатора" />
+        <Cell Num="5" Parent="Характер на обезпечението" Description="В полза на декларатора" />
+        <Cell Num="6" Parent="Характер на обезпечението" Description="От съпруг/а, лица при факт. съжителство на съпружески начала или ненавършили пълн. деца" />
+        <Cell Num="7" Parent="Характер на обезпечението" Description="В полза на съпруг/а, лица при факт. съжителство на съпружески начала или ненавършили пълн. деца" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+      </Row>
+      <Row Num="3">
+        <Cell Num="1">3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+      </Row>
+      <Row Num="4">
+        <Cell Num="1">4.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+      </Row>
+      <Row Num="5">
+        <Cell Num="1">5.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+      </Row>
+    </Table>
+    <Table Num="14" Description="Направени разходи от или в полза на декларатора, неговия съпруг /съпруга/, лица при фактическо съжителство на съпружески начала или ненавършилите пълнолетие деца с тяхно съгласие, когато те не са платени със собствени средства или със средства на институцията, в която заемат длъжността" Declared="False">
+      <Row Num="1" Parent="Обучение">
+        <Cell Num="1" Description="Ном. по ред">1.</Cell>
+        <Cell Num="2" Description="Вид на разхода" />
+        <Cell Num="3" Description="Размер на разхода" />
+        <Cell Num="4" Description="Вид на валутата" />
+        <Cell Num="5" Description="Равностойност в лева" />
+        <Cell Num="6" Parent="Разходите са направени" Description="В полза на декларатора" />
+        <Cell Num="7" Parent="Разходите са направени" Description="За чия сметка е направен разхода" />
+        <Cell Num="8" Parent="Разходите са направени" Description="В полза на съпруг/а, лица при факт.съжит.на съпруж.начала или ненавършили пълн.деца" />
+        <Cell Num="9" Parent="Разходите са направени" Description="За чия сметка е направен разхода" />
+      </Row>
+      <Row Num="2">
+        <Cell Num="1">2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+      <Row Num="3">
+        <Cell Num="1">3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+      <Row Num="4" Parent="Пътуване извън страната">
+        <Cell Num="1" Description="Ном. по ред">2.2.1.</Cell>
+        <Cell Num="2" Description="Вид на разхода" />
+        <Cell Num="3" Description="Размер на разхода" />
+        <Cell Num="4" Description="Вид на валутата" />
+        <Cell Num="5" Description="Равностойност в лева" />
+        <Cell Num="6" Parent="Разходите са направени" Description="В полза на декларатора" />
+        <Cell Num="7" Parent="Разходите са направени" Description="За чия сметка е направен разхода" />
+        <Cell Num="8" Parent="Разходите са направени" Description="В полза на съпруг/а, лица при факт.съжит.на съпруж.начала или ненавършили пълн.деца" />
+        <Cell Num="9" Parent="Разходите са направени" Description="За чия сметка е направен разхода" />
+      </Row>
+      <Row Num="5">
+        <Cell Num="1">2.2.2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+      <Row Num="6">
+        <Cell Num="1">2.2.3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+      <Row Num="7">
+        <Cell Num="1">2.2.4.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+      <Row Num="8" Parent="Други плащания с единична цена над 1000 лева">
+        <Cell Num="1" Description="Ном. по ред">2.3.1.</Cell>
+        <Cell Num="2" Description="Вид на разхода" />
+        <Cell Num="3" Description="Размер на разхода" />
+        <Cell Num="4" Description="Вид на валутата" />
+        <Cell Num="5" Description="Равностойност в лева" />
+        <Cell Num="6" Parent="Разходите са направени" Description="В полза на декларатора" />
+        <Cell Num="7" Parent="Разходите са направени" Description="За чия сметка е направен разхода" />
+        <Cell Num="8" Parent="Разходите са направени" Description="В полза на съпруг/а, лица при факт.съжит.на съпруж.начала или ненавършили пълн.деца" />
+        <Cell Num="9" Parent="Разходите са направени" Description="За чия сметка е направен разхода" />
+      </Row>
+      <Row Num="9">
+        <Cell Num="1">2.3.2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+      <Row Num="10">
+        <Cell Num="1">2.3.3.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+      <Row Num="11" Parent="Разходи за обучение извън случаите по т.10 в т.ч. в полза на лицата по ал.4, чиято еднократна стойност надхвърля 1000 лева">
+        <Cell Num="1" Description="Ном. по ред">2.4.1.</Cell>
+        <Cell Num="2" Description="Вид на разхода" />
+        <Cell Num="3" Description="Размер на разхода" />
+        <Cell Num="4" Description="Вид на валутата" />
+        <Cell Num="5" Description="Равностойност в лева" />
+        <Cell Num="6" Parent="Разходите са направени" Description="В полза на декларатора" />
+        <Cell Num="7" Parent="Разходите са направени" Description="За чия сметка е направен разхода" />
+        <Cell Num="8" Parent="Разходите са направени" Description="В полза на съпруг/а, лица при факт.съжит.на съпруж.начала или ненавършили пълн.деца" />
+        <Cell Num="9" Parent="Разходите са направени" Description="За чия сметка е направен разхода" />
+      </Row>
+      <Row Num="12">
+        <Cell Num="1">2.4.2.</Cell>
+        <Cell Num="2" />
+        <Cell Num="3" />
+        <Cell Num="4" />
+        <Cell Num="5" />
+        <Cell Num="6" />
+        <Cell Num="7" />
+        <Cell Num="8" />
+        <Cell Num="9" />
+      </Row>
+    </Table>
+  </Tables>
+</PublicPerson>
