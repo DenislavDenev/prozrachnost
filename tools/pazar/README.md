@@ -25,7 +25,7 @@ FastAPI, Jinja, Postgres 17. Булмаг не е част от инструме
 до второ четене на същия файл поне 20 часа по-късно. Подробностите са в [методологията](docs/methodology.md),
 източниците в [docs/sources.md](docs/sources.md).
 
-**Стъпки.** `python -m ingest.run --step migrate | build | rebuild --month YYYY-MM | gold | fuel | replay | parity |
+**Стъпки.** `python -m ingest.run --step migrate | build | rebuild --month YYYY-MM | gold | currency | fuel | replay | parity |
 publish | check | freshness | report | sample`. `build` строи всеки непостроен ден от архива, дневните му наблюдения,
 проверява правилата и публикува; отказва архив с последно успешно четене преди над 30 часа. `replay` строи всичко от
 архива наново, без задържане (преминаването); `parity` сравнява старата база със общата ден по ден и верига по верига.

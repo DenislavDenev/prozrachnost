@@ -5,6 +5,8 @@ build        every archived day that is not built yet (or --from/--to), its dail
              publication; refuses an archive whose last good read is older than 30 hours
 rebuild      one month again from its accepted files (--month YYYY-MM), its observations, the publication
 gold         the daily observations for the built days that have none (or --from/--to, --rebuild), the publication
+currency     the currency of the built days found again from their prices (--from/--to), then the daily observations
+             of the changed days and the publication
 fuel         the weekly Oil Bulletin of the European Commission (one request), the publication
 replay       the move to the shared database: every day of the archive and every bulletin read before, through the same
              parser, without holds; then the observations and the publication. Resumable: a built day is not built again
@@ -17,14 +19,14 @@ report       the weekly summary
 
 Ingest and serving are apart. The steps fill pazar_src and pazar; the pages read pub_pazar, which changes only by a
 publication at the end of a step whose rules all hold (db/publish/*.sql). The heavy steps (build, rebuild, gold,
-replay, parity) are run by pazar-step under the common lock /run/lock/prozrachnost-heavy.lock. Nothing is downloaded
+currency, replay, parity) are run by pazar-step under the common lock /run/lock/prozrachnost-heavy.lock. Nothing is downloaded
 from "Колко струва": the archive of Наблюдател is read.
 """
 import argparse
 import datetime as dt
 import sys
 
-from . import archive, build, config, db, fuel, gold, parity, pipeline, verify
+from . import archive, build, config, db, fuel, gold, load, parity, pipeline, verify
 from .config import ROOT, TOOL
 
 FAR = dt.date(9999, 1, 1)     # a window with nothing in it: the step changed no price and no observation
@@ -106,6 +108,14 @@ def step_gold(c, r, a):
     return rep
 
 
+def step_currency(c, r, a):
+    rep = load.recurrency(c, r, a.first, a.last)
+    if rep["first"]:
+        rep["gold"] = gold.build_missing(c, rep["first"], a.last, rebuild=True, limit_secs=a.budget)
+        rep["problems"] += checked_publish(c, r, since_of(rep["first"]))
+    return rep
+
+
 def step_fuel(c, r, a):
     rep = fuel.store(c, r, fuel.fetch())
     rep["problems"] = rep["problems"] + checked_publish(c, r, FAR)
@@ -152,7 +162,7 @@ def step_report(c, r, a):
     return {"problems": [], "days": row[0], "valid": row[1], "bad": row[2], "chains": row[3], "stores": row[4], "last": str(last)}
 
 
-STEPS = {"build": step_build, "rebuild": step_rebuild, "gold": step_gold, "fuel": step_fuel, "replay": step_replay,
+STEPS = {"build": step_build, "rebuild": step_rebuild, "gold": step_gold, "currency": step_currency, "fuel": step_fuel, "replay": step_replay,
          "parity": step_parity, "publish": step_publish, "sample": step_sample, "check": step_check, "report": step_report}
 
 

@@ -99,6 +99,67 @@ def _ensure_products(c, r, chain_id, rows, day):
     return {code: v[0] for code, v in have.items()}
 
 
+def currencies(c, day, chain_ids, own):
+    """{chain_id: (currency, matched, share, before)} of the chains of a day.
+
+    The file has no currency mark, so it is found from the prices: the rows of the day are compared with the same store
+    and product on the last day on which the chain filed a file of its own, within MEMORY_DAYS. A file that is a copy
+    of another chain's file says nothing about the chain (comparing with one is how the change on 01.01 was missed), so
+    it is neither compared nor used as the earlier day. `own` are the chains whose file of the day is their own."""
+    refs = {cid: (ref_day, cur) for cid, ref_day, cur in c.execute(
+        """SELECT DISTINCT ON (chain_id) chain_id, day, currency FROM pazar.chain_day
+           WHERE chain_id = ANY(%s) AND day < %s AND day >= %s AND filed AND copy_of IS NULL ORDER BY chain_id, day DESC""",
+        (chain_ids, day, day - dt.timedelta(days=MEMORY_DAYS))).fetchall()}
+    compared = sorted(cid for cid in own if cid in refs)
+    found = {}
+    if compared:
+        first = min(refs[cid][0] for cid in compared).replace(day=1)
+        found = {cid: (m, dn, up) for cid, m, dn, up in c.execute(
+            """SELECT r.chain_id, count(*), count(*) FILTER (WHERE n.retail::numeric / o.retail BETWEEN %(dlo)s AND %(dhi)s),
+                      count(*) FILTER (WHERE n.retail::numeric / o.retail BETWEEN %(ulo)s AND %(uhi)s)
+               FROM unnest(%(chains)s::integer[], %(refs)s::date[]) AS r(chain_id, ref_day)
+               JOIN pazar.store st ON st.chain_id = r.chain_id
+               JOIN pazar.price_span n ON n.store_id = st.store_id AND n.from_day BETWEEN %(ms)s AND %(d)s AND coalesce(n.to_day, 'infinity') >= %(d)s
+               JOIN pazar.price_span o ON o.store_id = n.store_id AND o.product_id = n.product_id AND o.from_day BETWEEN %(first)s AND %(d)s
+                    AND o.from_day >= date_trunc('month', r.ref_day)::date AND o.from_day <= r.ref_day AND coalesce(o.to_day, 'infinity') >= r.ref_day
+               GROUP BY 1""",
+            dict(chains=compared, refs=[refs[cid][0] for cid in compared], d=day, ms=day.replace(day=1), first=first,
+                 dlo=DOWN * (1 - BAND), dhi=DOWN * (1 + BAND), ulo=config.BGN_PER_EUR * (1 - BAND), uhi=config.BGN_PER_EUR * (1 + BAND))).fetchall()}
+    out = {}
+    for cid in chain_ids:
+        before = refs[cid][1] if cid in refs else default_currency(day)
+        matched, dn, up = found.get(cid, (0, 0, 0))
+        now_cur, share = before, None
+        if matched >= MIN_MATCHED:
+            if before == "BGN" and dn / matched >= 0.6:
+                now_cur, share = "EUR", dn / matched
+            elif before == "EUR" and up / matched >= 0.6:
+                now_cur, share = "BGN", up / matched
+        out[cid] = (now_cur, matched or None, share, before)
+    return out
+
+
+def recurrency(c, r, first=None, last=None):
+    """The currency of every built day found again, in order, from the spans already built (no file is read). Returns
+    what changed. The daily observations depend on it and are built again after it (gold --rebuild)."""
+    days = [x for (x,) in c.execute("""SELECT day FROM pazar.day WHERE status = 'built' AND (%s::date IS NULL OR day >= %s)
+                                       AND (%s::date IS NULL OR day <= %s) ORDER BY day""", (first, first, last, last))]
+    changed = []
+    for day in days:
+        with c.transaction():
+            c.execute("SET LOCAL max_parallel_workers_per_gather = 0")
+            rows = {cid: (cur, filed, copy_of) for cid, cur, filed, copy_of in
+                    c.execute("SELECT chain_id, currency, filed, copy_of FROM pazar.chain_day WHERE day = %s", (day,))}
+            own = [cid for cid, (_, filed, copy_of) in rows.items() if filed and copy_of is None]
+            for cid, (cur, matched, share, _) in currencies(c, day, sorted(rows), own).items():
+                c.execute("UPDATE pazar.chain_day SET currency = %s, matched = %s, switch_share = %s WHERE day = %s AND chain_id = %s",
+                          (cur, matched, share, day, cid))
+                if cur != rows[cid][0]:
+                    pipeline.log_change(c, r, "kolkostruva", f"{day}/{cid}", "currency", rows[cid][0], cur, "rewritten")
+                    changed.append((str(day), cid, rows[cid][0], cur))
+    return dict(days=len(days), changed=len(changed), first=changed[0][0] if changed else None, problems=[])
+
+
 CLOSED = "CREATE TEMP TABLE IF NOT EXISTS pz_closed (store_id integer NOT NULL, product_id integer NOT NULL, retail integer NOT NULL)"
 
 
@@ -180,19 +241,6 @@ def build_day(c, r, day, parsed, sha, zip_path, zip_bytes, load_id, note=None, r
             WHERE NOT EXISTS (SELECT 1 FROM pazar.price_span s WHERE s.to_day IS NULL AND s.from_day >= %(ms)s AND s.from_day < %(d)s
                               AND s.store_id = n.store_id AND s.product_id = n.product_id AND {MATCH})""", p).rowcount
         mark("open")
-        # currency: how many of the rows that had a price before moved by the rate of the changeover
-        cont = dict(c.execute("""SELECT n.chain_id, count(*) FROM pazar_src.day_row n JOIN pazar.price_span s
-                                 ON s.to_day IS NULL AND s.from_day >= %(ms)s AND s.from_day < %(d)s AND s.store_id = n.store_id
-                                    AND s.product_id = n.product_id AND s.retail = n.retail GROUP BY 1""", p).fetchall())
-        moved = {cid: (m, dn, up) for cid, m, dn, up in c.execute(
-            """SELECT n.chain_id, count(*), count(*) FILTER (WHERE n.retail::numeric / k.retail BETWEEN %s AND %s),
-                      count(*) FILTER (WHERE n.retail::numeric / k.retail BETWEEN %s AND %s)
-               FROM pazar_src.day_row n JOIN pz_closed k ON k.store_id = n.store_id AND k.product_id = n.product_id AND k.retail <> n.retail
-               GROUP BY 1""", (DOWN * (1 - BAND), DOWN * (1 + BAND), config.BGN_PER_EUR * (1 - BAND), config.BGN_PER_EUR * (1 + BAND)))}
-        # the currency of the chain's last filing, if it was within a week; after a longer break the date decides
-        last_cur = dict(c.execute("""SELECT DISTINCT ON (chain_id) chain_id, currency FROM pazar.chain_day
-                                     WHERE day < %s AND day >= %s ORDER BY chain_id, day DESC""", (day, day - dt.timedelta(days=MEMORY_DAYS))).fetchall())
-        mark("currency")
         # reconcile: what the spans return for the day is what the file holds
         got = {cid: (n, rt, pr) for cid, n, rt, pr in c.execute(
             """SELECT st.chain_id, count(*), sum(s.retail), coalesce(sum(s.promo), 0) FROM pazar.price_span s JOIN pazar.store st USING (store_id)
@@ -205,29 +253,22 @@ def build_day(c, r, day, parsed, sha, zip_path, zip_bytes, load_id, note=None, r
         mark("reconcile")
         # chain_day, the day
         switched = []
+        in_day = {chain_ids[f.eik]: f for f in parsed.files if f.eik}
+        cur_of = currencies(c, day, sorted(in_day), [cid for cid, f in in_day.items() if f.rows and not f.error and not f.copy_of])
+        mark("currency")
         with c.cursor() as cur:
             for f in parsed.files:
                 if not f.eik:
                     continue
                 cid = chain_ids[f.eik]
-                before = last_cur.get(cid, default_currency(day))
-                m_cont = cont.get(cid, 0)
-                m_chg, dn, up = moved.get(cid, (0, 0, 0))
-                matched = m_cont + m_chg
-                share = None
-                now_cur = before
-                if matched >= MIN_MATCHED:
-                    if before == "BGN" and dn / matched >= 0.6:
-                        now_cur, share = "EUR", dn / matched
-                    elif before == "EUR" and up / matched >= 0.6:
-                        now_cur, share = "BGN", up / matched
+                now_cur, matched, share, before = cur_of[cid]
                 if now_cur != before:
                     switched.append((f.chain_name, before, now_cur))
                 filed = bool(f.rows) and not f.error
                 cur.execute("""INSERT INTO pazar.chain_day (day, chain_id, file_name, delimiter, bom, encoding, truncated, records, valid, dups, bad, stores,
                                filed, error, copy_of, currency, matched, switch_share) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                             (day, cid, f.member, f.delimiter, f.bom, f.encoding, f.truncated, f.records, len(f.rows), f.dups, len(f.bad),
-                             len({(x.place_raw, x.store) for x in f.rows}), filed, f.error, f.copy_of, now_cur, matched or None, share))
+                             len({(x.place_raw, x.store) for x in f.rows}), filed, f.error, f.copy_of, now_cur, matched, share))
         reasons = collections.Counter(b[1] for f in parsed.files for b in f.bad)
         copies = [(f.chain_name, f.copy_of) for f in parsed.files if f.copy_of]
         report = dict(day=str(day), files=len(parsed.files), chains=len(filing), stores=n_stores, records=parsed.records,

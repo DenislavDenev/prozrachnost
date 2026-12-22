@@ -4,7 +4,7 @@ import datetime as dt
 import pytest
 
 from ingest import build, load, parse
-from tests.helpers import EUR, archive_dir, csv_idents, csv_rows, day_rows, derive, fixture, make_zip, put, run_, spans
+from tests.helpers import EUR, archive_dir, csv_of, csv_idents, csv_rows, day_rows, derive, fixture, make_zip, put, run_, spans
 
 D1, D2, D3 = "2026-09-29", "2026-09-30", "2026-10-01"
 LIDL, KAUFLAND, TMARKET, GRIZLI = "131071587", "131129282", "131324923", "823077024"
@@ -170,6 +170,38 @@ def test_currency_switch_is_found_from_the_prices(c):
     assert got and all(cur == "EUR" and share >= 0.6 for cur, share in got)
     # and the jump flag is not raised by it: a change by the rate is not a price jump
     assert count(c, "SELECT count(*) FROM pazar.price_span WHERE flags & %s <> 0", parse.JUMP) == 0
+
+
+def currency_of(c, day, eik):
+    return c.execute("""SELECT cd.currency FROM pazar.chain_day cd JOIN pazar.chain ch USING (chain_id)
+                        WHERE cd.day = %s AND ch.eik = %s""", (dt.date.fromisoformat(day), eik)).fetchone()[0]
+
+
+def lidl_with_kauflands_rows():
+    """The day after: Lidl's file holds exactly the rows of Kaufland's (a copy), so it says nothing about Lidl."""
+    day = parse.parse_day(fixture("2025-10-16"))
+    kaufland = next(f for f in day.files if f.eik == KAUFLAND)
+    return make_zip({f.member: csv_of(kaufland.rows if f.eik == LIDL else f.rows) for f in day.files})
+
+
+def test_a_change_of_currency_is_found_across_a_day_with_another_chains_file(c):
+    put(c, "2025-10-16", fixture("2025-10-16"))
+    put(c, "2025-10-17", lidl_with_kauflands_rows())
+    assert count(c, """SELECT count(*) FROM pazar.chain_day cd JOIN pazar.chain ch USING (chain_id)
+                       WHERE cd.day = '2025-10-17' AND ch.eik = %s AND cd.copy_of IS NOT NULL""", LIDL) == 1
+    assert currency_of(c, "2025-10-17", LIDL) == "BGN"             # a copy changes nothing
+    put(c, "2025-10-18", derive("2025-10-16", scale=EUR))           # Lidl's own file again, now in euro
+    assert currency_of(c, "2025-10-18", LIDL) == "EUR"
+
+
+def test_the_currency_of_built_days_can_be_found_again(c):
+    put(c, "2025-10-16", fixture("2025-10-16"))
+    put(c, "2025-10-17", derive("2025-10-16", scale=EUR))
+    c.execute("UPDATE pazar.chain_day SET currency = 'BGN' WHERE day = '2025-10-17'")       # as the old detection left it
+    rep = load.recurrency(c, run_(c, "currency"))
+    assert currency_of(c, "2025-10-17", LIDL) == "EUR" and rep["changed"] >= 1
+    assert count(c, "SELECT count(*) FROM ops.change_log WHERE tool = 'pazar' AND field = 'currency'") == rep["changed"]
+    assert load.recurrency(c, run_(c, "currency"))["changed"] == 0    # a second pass changes nothing
 
 
 def test_a_price_five_times_higher_or_lower_is_marked_but_kept(c):
