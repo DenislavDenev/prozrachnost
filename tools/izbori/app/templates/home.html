@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_m.html" import help %}
+{% block main %}
+<h1>Избори</h1>
+<p class="lede">{% if e and total %}На {{ e.held_on|date }} ({{ e.title_bg }}) са гласували <b>{{ total.voted|num }}</b> души, <b>{{ turnout_of(total)|pct }}</b> активност.{% if top %} Най-много гласове за партии има {{ top[0].party_name }}: <b>{{ top[0].share|pct }}</b>.{% endif %}{% else %}Изборите още не са прочетени.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Тук са резултатите от изборите така, както ги публикува Централната избирателна комисия: колко души са гласували и за кого, по области, общини, населени места и секции.</p>
+<p>Активността {{ help('turnout') }} е делът на гласувалите. Пример: при 500 души в списъка, 20 дописани и 208 гласували активността е 40%.</p>
+<p>Списъкът на избирателите включва и хора, които живеят в чужбина, затова ниска активност не значи непременно, че толкова хора са си останали вкъщи.</p></details>
+{% if e %}
+<section class="p"><h2>{{ e.title_bg }}: гласове за партии и коалиции {{ help('share') }}</h2>
+<ul class="bars">{% for r in top %}<li><span class="name" title="{{ r.party_name }}">{{ r.party_name }}</span><span class="bar-t"><i style="width:{{ (100 * r.votes / top[0].votes)|round(1) if top[0].votes else 0 }}%"></i></span><span class="val"><b>{{ r.share|pct }}</b> · {{ r.votes|num }}</span></li>{% endfor %}</ul>
+<div class="src"><a href="{{ e.results_url }}">ЦИК</a> · <a href="/rezultati?e={{ e.election_code|q }}">всички партии</a> · <a href="/rezultati.csv?e={{ e.election_code|q }}">CSV</a></div></section>
+{% endif %}
+<div class="grid">
+<section class="p s6"><h2>Активност по избори</h2><p class="sub">Процент от избирателите по списък и дописаните. Всеки вид избор е отделна линия.</p><div class="chart" data-src="/api/series.json?k=turnout" data-digits="1"></div><div class="src">ЦИК · <a href="/sources.csv">източниците (CSV)</a></div></section>
+<section class="p s6"><h2>Гласували в чужбина</h2><p class="sub">души, първи тур</p><div class="chart" data-src="/api/series.json?k=abroad" data-type="bar" data-digits="0"></div><div class="src">ЦИК · <a href="/rezultati?o=abroad">секции в чужбина</a></div></section>
+</div>
+<section class="p"><div class="tools"><h2>Изборите</h2><input type="search" data-filter="elections" aria-label="Търси избор" placeholder="Търси"></div><div class="scroll tall"><table id="elections" class="sortable"><thead><tr><th>Дата</th><th>Избор</th><th class="n">Активност</th><th>Бележка</th></tr></thead><tbody>
+{% for x in elections %}<tr><td data-v="{{ x.held_on.isoformat() }}">{{ x.held_on|date }}</td><td>{% if x.read %}<a class="l" href="/rezultati?e={{ x.election_code|q }}">{{ x.title_bg }}</a>{% else %}<a class="l" href="{{ x.results_url }}">{{ x.title_bg }}</a>{% endif %}</td><td class="n" data-v="{{ turnouts.get(x.election_code) if turnouts.get(x.election_code) is not none else '' }}">{{ turnouts.get(x.election_code)|pct }}</td><td class="mut">{{ x.note or '' }}</td></tr>
+{% else %}<tr><td colspan="4">Изборите още не са прочетени.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/sources.csv">CSV</a></div></section>
+{% endblock %}

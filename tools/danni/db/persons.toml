@@ -755,3 +755,24 @@ kind = "not-a-person"
 shown_as = "full"
 decided_on = 2026-12-22
 basis = "Притежателят на разрешение за употреба на лекарство в списъка на НЗОК е дружество."
+
+[[person]]
+column = "izbori_src.candidate.candidate_name"
+kind = "public-office"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "a candidate on a list, named by the election commission in that role"
+
+[[person]]
+column = "izbori.preference.candidate_name"
+kind = "public-office"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "a candidate on a list, named by the election commission in that role"
+
+[[person]]
+column = "pub_izbori.preference.candidate_name"
+kind = "public-office"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "a candidate on a list, named by the election commission in that role"

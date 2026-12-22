@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import help %}{% import "_e.html" as f %}
+{% block title %}Секция {{ s.section_id }}{% endblock %}
+{% block main %}
+<h1>Секция {{ s.section_id }}</h1>
+<p class="lede">{{ e.title_bg }}. {% if place %}<a class="l" href="/myasto?ekatte={{ place.ekatte }}">{{ place.kind_prefix or '' }} {{ place.name_bg }}</a>, община {{ place.municipality }}, област {{ place.oblast }}.{% else %}{{ s.place }}.{% endif %}{% if s.address %} {{ s.address }}.{% endif %} Гласували <b>{{ s.voted|num }}</b>, активност <b>{{ turnout_of(s)|pct }}</b>.</p>
+{% if signals %}<div class="warn">{% for g in signals %}<p><b>{{ labels.SIGNALS[g.kind][0] }}.</b> {{ labels.SIGNALS[g.kind][1] }} <a class="l" href="/how">Как се смята</a></p>{% endfor %}<p>Това е индикатор за необичайна стойност, не обвинение.</p></div>{% endif %}
+<div class="grid">
+<section class="p s8"><div class="tools"><h2>Гласове по партии {{ help('share') }}</h2><input type="search" data-filter="parties" aria-label="Търси партия" placeholder="Търси партия"></div>{{ f.votes(table, 'parties') }}<div class="src"><a href="{{ source }}">ЦИК</a> · <a href="/sektsia.csv?e={{ e.election_code|q }}&id={{ s.section_id }}">CSV</a>{% if s.mobile %} · подвижна секция{% endif %}{% if s.ship %} · на кораб{% endif %}</div></section>
+<section class="p s4"><h2>Протокол</h2>{{ f.figures(s) }}</section>
+</div>
+{% if history %}<section class="p"><h2>Секция със същия номер в същото населено място</h2><div class="scroll"><table id="same" class="sortable"><thead><tr><th>Дата</th><th>Избор</th><th class="n">По списък</th><th class="n">Гласували</th><th class="n">Активност</th></tr></thead><tbody>
+{% for h in history %}<tr><td data-v="{{ h.held_on.isoformat() }}">{{ h.held_on|date }}</td><td><a class="l" href="/sektsia?e={{ h.election_code|q }}&id={{ s.section_id }}">{{ h.title_bg }}</a></td><td class="n" data-v="{{ h.voters_list if h.voters_list is not none else '' }}">{{ h.voters_list|num }}</td><td class="n" data-v="{{ h.voted if h.voted is not none else '' }}">{{ h.voted|num }}</td><td class="n" data-v="{{ h.turnout if h.turnout is not none else '' }}">{{ h.turnout|pct }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}

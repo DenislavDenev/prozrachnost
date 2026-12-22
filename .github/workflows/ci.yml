@@ -21,6 +21,7 @@ jobs:
           for t in subsidii zakoni sigurnost evrofondove; do [ -f tools/$t/app/feedback.py ] && cmp hub/feedback.py tools/$t/app/feedback.py; [ -f tools/$t/tests/test_feedback.py ] && cmp hub/tests/test_feedback.py tools/$t/tests/test_feedback.py; done; true
           for t in naselenie partii tender byudzhet obrazovanie ikonomika nablyudatel kontrol sigurnost sobstvenost zakoni parlament subsidii pazar patna-obstanovka sreda imoti trud evrofondove pravosadie administracia energia deklaracii zdrave; do cmp tools/danni/pipeline.py tools/$t/ingest/pipeline.py; done   # the shared ingest module: the original is in tools/danni
           cmp tools/ikonomika/app/static/europe.json tools/tender/app/static/europe.json   # the outlines of Europe: Икономика builds, Тендер copies
+          cmp hub/feedback.py tools/izbori/app/feedback.py; cmp hub/tests/test_feedback.py tools/izbori/tests/test_feedback.py; cmp tools/danni/pipeline.py tools/izbori/ingest/pipeline.py; cmp tools/tender/app/static/europe.json tools/izbori/app/static/europe.json
 
   hub:
     runs-on: ubuntu-latest
@@ -752,9 +753,36 @@ jobs:
           ! grep -q SKIPPED "$RUNNER_TEMP/pytest.out"
       - run: python tests/mutations.py
 
+  izbori:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: tools/izbori } }
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: izbori_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      IZBORI_TEST_DSN: host=localhost user=postgres password=postgres dbname=izbori_test
+      IZBORI_DATA: /tmp/izbori-data
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements.txt httpx2
+      - run: |
+          set -o pipefail
+          python -m pytest -q -rs 2>&1 | tee "$RUNNER_TEMP/pytest.out"
+          ! grep -q SKIPPED "$RUNNER_TEMP/pytest.out"
+      - run: python tests/mutations.py
+      - run: node --check app/static/app.js && node --check app/static/karta.js
+
   ci-ok:
     if: always()
-    needs: [shared, hub, patna-obstanovka, tender, ikonomika, parlament, nablyudatel, danni, naselenie, obrazovanie, byudzhet, pazar, sobstvenost, kontrol, subsidii, zakoni, sigurnost, partii, api, sreda, imoti, trud, evrofondove, pravosadie, administracia, energia, deklaracii, zdrave]
+    needs: [shared, hub, patna-obstanovka, tender, ikonomika, parlament, nablyudatel, danni, naselenie, obrazovanie, byudzhet, pazar, sobstvenost, kontrol, subsidii, zakoni, sigurnost, partii, api, sreda, imoti, trud, evrofondove, pravosadie, administracia, energia, deklaracii, zdrave, izbori]
     runs-on: ubuntu-latest
     steps:
       - run: |

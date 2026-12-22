@@ -1,0 +1,25 @@
+# The datasets and sources of Избори. pipeline.sync_registry() loads this at `migrate`.
+# Whether a dataset may be distributed is decided only in tools/danni/db/licences.toml.
+
+[[dataset]]
+dataset = "izbori.results"
+title_bg = "Резултати от изборите по секции"
+description_bg = "Секциите, протоколите, гласовете по партии, преференциите и кандидатите от файловете за повторно ползване на ЦИК."
+source_org = "Централна избирателна комисия"
+source_url = "https://results.cik.bg/"
+channel = "file"
+licence = "повторна употреба по Директива (ЕС) 2019/1024 и ЗДОИ, посочена на страницата „Отворени данни“"
+licence_url = "https://results.cik.bg/pe202604/opendata/"
+personal_data = "public-role"
+cadence = "след всеки избор всеки ден 30 дни, после веднъж месечно"
+tables = ["pub_izbori.election", "pub_izbori.section", "pub_izbori.party", "pub_izbori.turnout", "pub_izbori.result", "pub_izbori.preference", "pub_izbori.signal", "izbori.election", "izbori.section", "izbori.party", "izbori.turnout", "izbori.result", "izbori.preference", "izbori.signal", "izbori_src.section", "izbori_src.party", "izbori_src.candidate", "izbori_src.preference"]
+
+[[source]]
+source = "cik"
+title_bg = "Архивите на ЦИК по избори"
+url = "https://results.cik.bg/"
+channel = "file"
+dataset = "izbori.results"
+cadence = "1-во число; след избор всеки ден"
+stale_after = "40 days"
+hold_alert_after = "2 days"
