@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_m.html" import help %}
+{% block main %}
+<h1>Имоти</h1>
+<p class="lede">{% if now %}През {{ last.month|month }} г. в Имотния регистър са вписани <b>{{ now.prodazhbi|num }} покупко-продажби</b>, <b>{{ now.ipoteki|num }} ипотеки</b> и <b>{{ now.darenia|num }} дарения</b>.{% if before %} Година по-рано покупко-продажбите са <b>{{ before.prodazhbi|num }}</b>.{% endif %}{% else %}Източниците още не са прочетени.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Всяка сделка с имот се вписва в Имотния регистър с акт {{ help('akt') }}. Тук броим актовете: колко продажби, ипотеки {{ help('ipoteka') }}, дарения и възбрани {{ help('vazbrana') }} има всеки месец.</p>
+<p>Пример: „9 000 покупко-продажби“ значи 9 000 нотариални акта с дата в месеца, не 9 000 апартамента: един акт може да има няколко имота, включително ниви.</p>
+<p>Суми не показваме: в данните не е посочена валутата на декларираната стойност.</p></details>
+<section class="p"><h2>Вписани актове по месеци</h2>
+<div class="chips" data-for="c-acts" data-param="g" role="group" aria-label="Видове актове"><div class="row">{% for k, g in labels.GROUPS.items() %}<button type="button" value="{{ k }}" aria-pressed="{{ 'true' if k in ['prodazhbi', 'ipoteki', 'darenia'] else 'false' }}">{{ g[0] }}</button>{% endfor %}</div></div>
+<div class="chart" id="c-acts" data-src="/api/series.json?k=acts&g=prodazhbi,ipoteki,darenia" data-digits="0"></div>
+<div class="src">Агенция по вписванията · <a href="/sdelki">по месеци и общини</a> · <a href="/sdelki.csv">CSV</a></div>
+{% if missing %}<p class="sub">Без данни (порталът не дава файла): {% for m in missing %}{{ m|month }}{{ ', ' if not loop.last }}{% endfor %}. В графиката тези месеци са прекъсване, не нула.</p>{% endif %}</section>
+<section class="p"><h2>Цени</h2><p>Регистърът няма площ на имота, затова от него не излиза цена на квадратен метър. Индексът на цените на жилищата (Евростат) е в <a class="l" href="https://ikonomika.denev.work">Икономика</a>.</p></section>
+{% endblock %}

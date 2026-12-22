@@ -1,0 +1,47 @@
+# The quality rules of Имоти. Each query returns one row: expected, actual. They run after every step.
+# The shape of an extract and of a sales page is checked by the parsers, which refuse it.
+
+[[check]]
+name = "month_documents_split"
+title_bg = "Всеки документ е точно в едно: в месеца, в друг месец или без дата (месеци с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM imoti.month WHERE superseded_at IS NULL AND has_data AND documents <> in_month + other_month + no_date"
+
+[[check]]
+name = "month_acts_add_up"
+title_bg = "Сборът по вид акт е броят актове на месеца (месеци с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM imoti.month m WHERE m.superseded_at IS NULL AND m.has_data AND m.in_month <> (SELECT COALESCE(sum(n), 0) FROM imoti.act_count c WHERE c.month = m.month AND c.superseded_at IS NULL)"
+
+# an act in two municipalities is counted once for the country and once in each of them
+[[check]]
+name = "place_acts_cover"
+title_bg = "Общините с „неизвестна“ покриват всеки акт (месеци с по-малък сбор)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM imoti.month m WHERE m.superseded_at IS NULL AND m.has_data AND m.in_month > (SELECT COALESCE(sum(n), 0) FROM imoti.place_count c WHERE c.month = m.month AND c.superseded_at IS NULL)"
+
+[[check]]
+name = "unmatched_municipality"
+title_bg = "Имоти с община, която не е в ЕКАТТЕ, над 0,1% от документите (месеци)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM imoti.month m JOIN (SELECT DISTINCT ON (e.month) e.month, e.unmatched_municipality, e.documents FROM imoti_src.extract e ORDER BY e.month, e.load_id DESC) e USING (month) WHERE m.superseded_at IS NULL AND e.unmatched_municipality > e.documents * 0.001"
+
+[[check]]
+name = "month_volume"
+title_bg = "Последният месец има поне 40% от медианата на предходните 12"
+kind = "reconcile"
+gating = false
+sql = "SELECT 0, count(*) FROM (SELECT in_month, (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY p.in_month) FROM (SELECT in_month FROM imoti.month WHERE superseded_at IS NULL AND has_data AND month < m.month ORDER BY month DESC LIMIT 12) p) AS usual FROM imoti.month m WHERE superseded_at IS NULL AND has_data ORDER BY month DESC LIMIT 1) x WHERE in_month < usual * 0.4"
+
+# Judged inside the transaction of a publication, against the new content of the serving layer.
+[[check]]
+name = "published_acts"
+title_bg = "Публикуваните актове са колкото действащите в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(n), 0) FROM imoti.act_count WHERE superseded_at IS NULL), (SELECT COALESCE(sum(n), 0) FROM pub_imoti.act_count)"
+
+[[check]]
+name = "published_sales"
+title_bg = "Публикуваните продажби са колкото в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM imoti.forced_sale), (SELECT count(*) FROM pub_imoti.forced_sale)"

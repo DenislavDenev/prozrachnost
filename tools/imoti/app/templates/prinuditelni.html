@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_m.html" import tools %}
+{% block title %}Публични продажби{% endblock %}
+{% block main %}
+<h1>Публични продажби</h1>
+<p class="lede">{% if rows %}В регистъра на частните съдебни изпълнители са обявени <b>{{ rows|length|num }} имота</b> за публична продажба{% if o or k %} за избраното{% endif %}.{% else %}Няма обяви за показване.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>Когато дълг не се плаща, съдебен изпълнител може да продаде имота с наддаване. Началната цена е тази, от която започва наддаването, не цената, на която се продава. Данни за длъжника и адрес на имота не пазим; подробностите са в обявата.</p></details>
+<form class="ctl" method="get" action="/prinuditelni">
+  <label>Област <select name="o" onchange="this.form.submit()"><option value="">Всички</option>{% for name, c in oblasts %}<option value="{{ c }}" {{ 'selected' if c == o }}>{{ name }}</option>{% endfor %}</select></label>
+  <label>Вид <select name="k" onchange="this.form.submit()"><option value="">Всички</option>{% for x in kinds %}<option {{ 'selected' if x == k }}>{{ x }}</option>{% endfor %}</select></label>
+  <noscript><button type="submit">Покажи</button></noscript>
+</form>
+<section class="p">{{ tools('Обяви', 'sales') }}<div class="scroll tall"><table id="sales" class="sortable"><thead><tr><th>Вид</th><th class="n">Площ, кв. м</th><th class="n">Начална цена</th><th>Населено място</th><th>Съд</th><th>Срок до</th><th>Обява</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.kind }}</td><td class="n" data-v="{{ r.area_m2 if r.area_m2 is not none else '' }}">{{ r.area_m2|num(2) }}</td><td class="n" data-v="{{ r.price }}">{{ r.price|num }} {{ '€' if r.currency == 'EUR' else r.currency }}</td><td>{{ r.settlement or 'няма данни' }}</td><td>{{ r.court }}</td><td data-v="{{ r.term_to.isoformat() }}">{{ r.term_to|date }}</td><td><a class="l" href="{{ source }}/{{ r.id }}" rel="noopener">{{ r.id }} ↗</a></td></tr>
+{% else %}<tr><td colspan="7">Няма обяви.</td></tr>{% endfor %}</tbody></table></div><div class="src">Камара на частните съдебни изпълнители · <a href="{{ source }}">sales.bcpea.org</a> · <a href="/prinuditelni.csv{{ '?' ~ query if query }}">CSV</a></div></section>
+{% endblock %}
