@@ -140,8 +140,17 @@ def test_a_refusal_stops_the_read_and_is_reported(conn):
     get = Source(**{'8010777': http.Refused('сайтът отказва достъп (Request Rejected): x'),
                     '1': http.Refused('сайтът отказва достъп (Request Rejected): x')})
     problems, _, _ = step(conn, get)
-    assert problems == ['сайтът отказва достъп (Request Rejected): x']
-    assert len([a for a in get.asked if a.isdigit()]) == 1
+    assert len(problems) == 3 and 'две поредни' in problems[-1]
+    assert len([a for a in get.asked if a.isdigit()]) == 2
+    assert one(conn, "SELECT count(*) FROM pub_evrofondove.source_problem WHERE status = 'rejected'") == (2,)
+
+
+def test_one_refused_programme_does_not_stop_the_others(conn):
+    get = source()
+    get.answers['1'] = http.Refused('сайтът отказва достъп (Request Rejected): x')
+    problems, _, _ = step(conn, get)
+    assert len(problems) == 1 and 'Добро управление' in problems[0]
+    assert one(conn, 'SELECT count(*) FROM pub_evrofondove.project') == (4,)
 
 
 def test_a_bad_answer_keeps_what_is_stored(conn):

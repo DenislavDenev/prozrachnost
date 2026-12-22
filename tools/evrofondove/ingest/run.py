@@ -93,7 +93,7 @@ def read_totals(conn, r, get):
 
 
 def read_programme(conn, r, programme, label, totals, get, now=None, known=None):
-    """One programme. Returns (problem or None, the totals used)."""
+    """One programme. Returns (problem or None, the totals used, whether the site refused it)."""
     pid = programme['id']
     ref, file = f'programme/{pid}', None
     title = programme['name']
@@ -112,20 +112,21 @@ def read_programme(conn, r, programme, label, totals, get, now=None, known=None)
                 raise ShapeError(reason)
         elif label:
             raise ShapeError(f'редът „{label}“ липсва в обобщението на ИСУН')
-    except http.Refused:
-        raise
+    except http.Refused as e:   # the site may refuse one programme and serve the next: the caller decides
+        pipeline.reject(conn, r, SOURCE, ref, e, None)
+        return f'{title}: {e}', totals, True
     except Exception as e:   # one bad programme does not stop the others
         pipeline.reject(conn, r, SOURCE, ref, e, file.raw_file_id if file else None)
-        return f'{title}: {e}', totals
+        return f'{title}: {e}', totals, False
     now = now or pipeline.utcnow()
     loaded = pipeline.load(conn, r, SOURCE, ref, rows, store.write(pid, ref, now), raw_file_id=file.raw_file_id,
                            current=store.read, now=now, hold_when=hold_when)
     if loaded.status == 'held':
-        return None, totals   # reported by freshness once it is older than hold_alert_after
+        return None, totals, False   # reported by freshness once it is older than hold_alert_after
     store.accepted(conn, pid, source, now, agreement(rows, source, known) if source else SAME)
     if not label:
         r.count('without_source_totals')
-    return None, totals
+    return None, totals, False
 
 
 def fetch(conn, r, get=http.fetch, periods=(), only=(), now=None):
@@ -135,18 +136,22 @@ def fetch(conn, r, get=http.fetch, periods=(), only=(), now=None):
         listed = parse.criteria(gzip.decompress(body))
         store.programmes(conn, listed, now or pipeline.utcnow())
         totals = read_totals(conn, r, get)
-        names, pinned, failed = labels(), differences(), 0
+        names, pinned, failed, refused = labels(), differences(), 0, 0
         chosen = [p for p in listed if (not periods or p['period_id'] in periods) and (not only or p['id'] in only)]
         r.stats['programmes'] = len(chosen)
         for programme in chosen:
             unmapped = programme['id'] not in names
             if unmapped:
                 problems.append(f'{programme["name"]}: нова програма без ред в db/ref/programmes.csv')
-            problem, totals = read_programme(conn, r, programme, names.get(programme['id']), totals, get, now,
-                                             pinned.get(programme['id']))
+            problem, totals, denied = read_programme(conn, r, programme, names.get(programme['id']), totals, get, now,
+                                                     pinned.get(programme['id']))
+            refused = refused + 1 if denied else 0
             if problem:
                 problems.append(problem)
                 failed += 1
+                if refused >= 2:   # two in a row: the site is refusing us, not one programme
+                    problems.append('сайтът отказа две поредни програми, останалите не са четени')
+                    break
                 if failed >= 5:
                     problems.append('пет поредни неуспешни програми, останалите не са четени')
                     break
