@@ -10,6 +10,7 @@ MUTATIONS = [
     ('a person with BULSTAT named', 'ingest/parse.py', "if eik_valid(uin) and name and not person_like(name):", 'if eik_valid(uin) and name:'),
     ('the counts of the answer not checked', 'ingest/parse.py', 'if seen[name] != totals[total]:', 'if False:'),
     ('no payments read as zero', 'db/publish/02_pub_evrofondove.project.sql', '(SELECT sum(a) FROM unnest(p.paid_parts) a)', 'COALESCE((SELECT sum(a) FROM unnest(p.paid_parts) a), 0)'),
+    ('any difference taken for the pinned one', 'ingest/run.py', 'if agreement(rows, source, known) is not None:', 'if known or agreement(rows, source, known) is not None:'),
     ('the totals of the source not compared', 'ingest/run.py', 'if projects != s_projects:', 'return None\n    if projects != s_projects:'),
     ('a smaller answer not held', 'ingest/run.py', 'return missing\n', 'return 0\n'),
     ('a gone record not marked', 'ingest/store.py', "SET gone_at = %(now)s WHERE", "SET gone_at = NULL WHERE"),

@@ -11,13 +11,13 @@ sql = "SELECT count(DISTINCT (programme_id, project_id)), count(*) FROM evrofond
 name = "projects_match_source"
 title_bg = "Броят проекти на програмата е този от обобщението на ИСУН (програми с разлика)"
 kind = "reconcile"
-sql = "SELECT 0, count(*) FROM evrofondove.programme g WHERE g.source_projects IS NOT NULL AND g.source_projects <> (SELECT count(*) FROM evrofondove.project p WHERE p.programme_id = g.programme_id AND p.superseded_at IS NULL AND p.gone_at IS NULL)"
+sql = "SELECT 0, count(*) FROM evrofondove.programme g WHERE g.source_projects IS NOT NULL AND g.source_projects + g.diff_projects <> (SELECT count(*) FROM evrofondove.project p WHERE p.programme_id = g.programme_id AND p.superseded_at IS NULL AND p.gone_at IS NULL)"
 
 [[check]]
 name = "totals_match_source"
 title_bg = "Стойността и изплатеното на програмата са тези от обобщението на ИСУН (програми с разлика)"
 kind = "reconcile"
-sql = "SELECT 0, count(*) FROM evrofondove.programme g CROSS JOIN LATERAL (SELECT COALESCE(sum(p.total_eur), 0) AS total, COALESCE(sum((SELECT sum(a) FROM unnest(p.paid_parts) a)), 0) AS paid FROM evrofondove.project p WHERE p.programme_id = g.programme_id AND p.superseded_at IS NULL AND p.gone_at IS NULL) o WHERE g.source_projects IS NOT NULL AND (abs(o.total - g.source_total_eur) > 0.01 * g.source_projects + 1 OR abs(o.paid - g.source_paid_eur) > 0.01 * g.source_projects + 1)"
+sql = "SELECT 0, count(*) FROM evrofondove.programme g CROSS JOIN LATERAL (SELECT COALESCE(sum(p.total_eur), 0) AS total, COALESCE(sum((SELECT sum(a) FROM unnest(p.paid_parts) a)), 0) AS paid FROM evrofondove.project p WHERE p.programme_id = g.programme_id AND p.superseded_at IS NULL AND p.gone_at IS NULL) o WHERE g.source_projects IS NOT NULL AND (abs(o.total - g.diff_total_eur - g.source_total_eur) > 0.01 * g.source_projects + 1 OR abs(o.paid - g.diff_paid_eur - g.source_paid_eur) > 0.01 * g.source_projects + 1)"
 
 [[check]]
 name = "parties_listed"

@@ -174,8 +174,9 @@ def programmes(conn, listed, now):
                  (now, [p['id'] for p in listed]))
 
 
-def accepted(conn, programme_id, source, now):
+def accepted(conn, programme_id, source, now, diff=(0, 0, 0)):
     """A read of the programme was taken in (or found unchanged): when, and the source's own totals for it."""
     projects, total, paid = source or (None, None, None)
     conn.execute('''UPDATE evrofondove.programme SET read_at = %s, source_projects = %s, source_total_eur = %s,
-        source_paid_eur = %s WHERE programme_id = %s''', (now, projects, total, paid, programme_id))
+        source_paid_eur = %s, diff_projects = %s, diff_total_eur = %s, diff_paid_eur = %s WHERE programme_id = %s''',
+                 (now, projects, total, paid, *diff, programme_id))

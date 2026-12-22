@@ -24,6 +24,7 @@ from .pipeline import ShapeError
 SOURCE = 'isun'
 # the source's totals sum the unrounded amounts, ours the amounts rounded to cents
 CENT, SLACK = Decimal('0.01'), Decimal('1')
+SAME = (0, Decimal(0), Decimal(0))
 
 
 def labels():
@@ -32,11 +33,30 @@ def labels():
         return {int(r['programme_id']): r['totals_label'] for r in csv.DictReader(f)}
 
 
-def difference(rows, source):
+def differences():
+    """{programme id: (projects, total, paid): ours minus the source's totals} where ИСУН disagrees with itself."""
+    with open(ROOT / 'db' / 'ref' / 'differences.csv', encoding='utf-8', newline='') as f:
+        return {int(r['programme_id']): (int(r['projects']), Decimal(r['total_eur']), Decimal(r['paid_eur']))
+                for r in csv.DictReader(f)}
+
+
+def agreement(rows, source, known=None):
+    """The difference under which the programme agrees with the source's totals: none, or the pinned one; None when it
+    agrees under neither."""
+    ours, tolerance = parse.sums(rows), CENT * source[0] + SLACK
+    for diff in (SAME, known):
+        if diff and ours[0] - diff[0] == source[0] and all(abs(ours[i] - diff[i] - source[i]) <= tolerance for i in (1, 2)):
+            return diff
+    return None
+
+
+def difference(rows, source, known=None):
     """Why the parsed programme does not agree with the source's totals; None when it does."""
     projects, total, paid = parse.sums(rows)
     s_projects, s_total, s_paid = source
     tolerance = CENT * s_projects + SLACK
+    if agreement(rows, source, known) is not None:
+        return None
     if projects != s_projects:
         return f'проекти {projects}, а по обобщението на ИСУН {s_projects}'
     if abs(total - s_total) > tolerance:
@@ -72,7 +92,7 @@ def read_totals(conn, r, get):
     return parse.totals(gzip.decompress(body))
 
 
-def read_programme(conn, r, programme, label, totals, get, now=None):
+def read_programme(conn, r, programme, label, totals, get, now=None, known=None):
     """One programme. Returns (problem or None, the totals used)."""
     pid = programme['id']
     ref, file = f'programme/{pid}', None
@@ -83,11 +103,11 @@ def read_programme(conn, r, programme, label, totals, get, now=None):
             rows = parse.programme(stream)
         source = totals.get(label) if label else None
         if source:
-            reason = difference(rows, source)
+            reason = difference(rows, source, known)
             if reason:   # the register is live: ask for the totals once more before refusing
                 totals = read_totals(conn, r, get)
                 source = totals.get(label)
-                reason = difference(rows, source) if source else 'редът липсва в обобщението на ИСУН'
+                reason = difference(rows, source, known) if source else 'редът липсва в обобщението на ИСУН'
             if reason:
                 raise ShapeError(reason)
         elif label:
@@ -102,7 +122,7 @@ def read_programme(conn, r, programme, label, totals, get, now=None):
                            current=store.read, now=now, hold_when=hold_when)
     if loaded.status == 'held':
         return None, totals   # reported by freshness once it is older than hold_alert_after
-    store.accepted(conn, pid, source, now)
+    store.accepted(conn, pid, source, now, agreement(rows, source, known) if source else SAME)
     if not label:
         r.count('without_source_totals')
     return None, totals
@@ -115,14 +135,15 @@ def fetch(conn, r, get=http.fetch, periods=(), only=(), now=None):
         listed = parse.criteria(gzip.decompress(body))
         store.programmes(conn, listed, now or pipeline.utcnow())
         totals = read_totals(conn, r, get)
-        names, failed = labels(), 0
+        names, pinned, failed = labels(), differences(), 0
         chosen = [p for p in listed if (not periods or p['period_id'] in periods) and (not only or p['id'] in only)]
         r.stats['programmes'] = len(chosen)
         for programme in chosen:
             unmapped = programme['id'] not in names
             if unmapped:
                 problems.append(f'{programme["name"]}: нова програма без ред в db/ref/programmes.csv')
-            problem, totals = read_programme(conn, r, programme, names.get(programme['id']), totals, get, now)
+            problem, totals = read_programme(conn, r, programme, names.get(programme['id']), totals, get, now,
+                                             pinned.get(programme['id']))
             if problem:
                 problems.append(problem)
                 failed += 1

@@ -14,6 +14,9 @@ CREATE TABLE pub_evrofondove.programme (
   source_projects  integer,
   source_total_eur numeric,
   source_paid_eur  numeric,
+  diff_projects    integer NOT NULL,
+  diff_total_eur   numeric NOT NULL,
+  diff_paid_eur    numeric NOT NULL,
   read_at          timestamptz NOT NULL,
   CONSTRAINT programme_pk PRIMARY KEY (programme_id)
 );

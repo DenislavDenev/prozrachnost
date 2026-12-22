@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from ingest import parse
+from ingest import parse, run
 from ingest.pipeline import ShapeError
 
 FIX = Path(__file__).resolve().parent / 'fixtures' / 'isun'
@@ -137,3 +137,19 @@ def test_programmes_and_the_totals_of_the_source():
         parse.totals(b'<Container/>')
     with pytest.raises(ShapeError):
         parse.totals(b'<html>Request Rejected')
+
+
+def test_the_totals_of_the_source_must_agree_or_be_the_pinned_difference():
+    rows = read(answer())
+    n, total, paid = parse.sums(rows)
+    assert run.difference(rows, (n, total, paid)) is None
+    assert run.difference(rows, (n, total + 2, paid))
+    assert run.difference(rows, (n - 1, total, paid))
+    # ИСУН disagrees with itself by a known amount: accepted under exactly that difference, under no other
+    known = (1, Decimal('500.00'), Decimal('20.00'))
+    source = (n - 1, total - 500, paid - 20)
+    assert run.difference(rows, source, known) is None and run.agreement(rows, source, known) == known
+    assert run.difference(rows, (n - 1, total - 600, paid - 20), known)
+    assert run.difference(rows, (n - 2, total - 500, paid - 20), known)
+    # the source repaired itself: taken in with no difference
+    assert run.agreement(rows, (n, total, paid), known) == run.SAME

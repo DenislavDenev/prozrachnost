@@ -70,6 +70,11 @@ CREATE TABLE evrofondove.programme (
   source_projects  integer,
   source_total_eur numeric(20,2),
   source_paid_eur  numeric(20,2),
+  -- ours minus the source's totals, when the source disagrees with itself and the difference is pinned in
+  -- db/ref/differences.csv; the source's numbers stay as published
+  diff_projects    integer NOT NULL DEFAULT 0,
+  diff_total_eur   numeric(20,2) NOT NULL DEFAULT 0,
+  diff_paid_eur    numeric(20,2) NOT NULL DEFAULT 0,
   read_at          timestamptz,
   gone_at          timestamptz,
   CONSTRAINT programme_pk PRIMARY KEY (programme_id)
