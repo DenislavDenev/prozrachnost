@@ -28,6 +28,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SYNC_LOCK = int.from_bytes(hashlib.sha256(b"nablyudatel-register").digest()[:8], "big", signed=True)
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 BATCH = 500   # lines registered in one transaction
+# the sources of the catalogue (ingest/): their files are registered by their own steps and are not lines of the index
+CATALOGUE = ["catalog", "tools"]
 
 
 class BadIndex(ValueError):
@@ -70,7 +72,8 @@ def registered(conn):
     """{(source, key, at, sha256): [bytes, ...]} of every fetch of the archive in the register."""
     out = {}
     for source, ref, at, sha, size in conn.execute('''SELECT f.source, f.ref, f.fetched_at, r.sha256, r.bytes
-            FROM ops.fetch f JOIN ops.raw_file r USING (raw_file_id) WHERE f.tool = %s''', (TOOL,)):
+            FROM ops.fetch f JOIN ops.raw_file r USING (raw_file_id)
+            WHERE f.tool = %s AND NOT (f.source = ANY(%s))''', (TOOL, CATALOGUE)):
         out.setdefault((source, ref, stamp(at), sha), []).append(size)
     return out
 
