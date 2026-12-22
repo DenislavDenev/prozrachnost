@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Заплати{% endblock %}
+{% block main %}
+<h1>Заплати</h1>
+<p class="lede">{% if oblasts %}Средна годишна брутна заплата за {{ year }} г.: най-висока в {{ oblasts[0].label_bg }}, <b>{{ oblasts[0].wage_eur|money }}</b>, най-ниска в {{ oblasts[-1].label_bg }}, <b>{{ oblasts[-1].wage_eur|money }}</b>.{% else %}Източникът още не е прочетен.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>НСИ дава средната брутна заплата за година на наетите във всяка област {{ help('wage') }}. Няма общ ред за страната в тази таблица.</p><p>Пример: 12 000 € на година са 1 000 € на месец преди данъци и осигуровки.</p></details>
+{% if years %}<form class="ctl" method="get"><label>Година <select name="y" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></label><noscript><button>Покажи</button></noscript></form>{% endif %}
+<section class="p"><h2>По години</h2><p class="sub">€, до три области</p>
+<div class="chips" data-for="wage-chart" data-param="s"><div class="row">{% for r in chips %}<button type="button" value="{{ r.oblast_code }}" aria-pressed="{{ 'true' if r.oblast_code in chosen else 'false' }}">{{ r.label_bg }}</button>{% endfor %}</div></div>
+<div class="chart" id="wage-chart" data-src="/api/series.json?k=wage&s={{ chosen|join(',') }}" data-digits="0"></div><div class="src">НСИ · <a href="{{ source }}">таблица</a> · <a href="/zaplati.csv">CSV</a></div></section>
+<div class="grid">
+<section class="p s8">{{ tools('По области' ~ (', ' ~ year ~ ' г.' if year else ''), 'oblasts', 'Търси област') }}<div class="scroll tall"><table id="oblasts" class="sortable"><thead><tr><th>Област</th><th class="n">€ на година {{ help('wage') }}</th><th class="n">Спрямо предходната, %</th></tr></thead><tbody>
+{% for r in oblasts %}<tr><td><a class="l" href="/oblasti/{{ r.oblast_code }}">{{ r.label_bg }}</a></td><td class="n" data-v="{{ r.wage_eur if r.wage_eur is not none else '' }}">{{ r.wage_eur|num }}</td><td class="n" data-v="{{ r.change if r.change is not none else '' }}">{{ r.change|signed(1) }}</td></tr>{% else %}<tr><td colspan="3">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">НСИ · <a href="/zaplati.csv{% if year %}?y={{ year }}{% endif %}">CSV</a> · <a href="/zaplati.json{% if year %}?y={{ year }}{% endif %}">JSON</a></div></section>
+<section class="p s4"><h2>По статистически райони</h2><table class="sortable"><thead><tr><th>Район</th><th class="n">€ на година</th></tr></thead><tbody>
+{% for r in regions %}<tr><td>{{ r.name }}</td><td class="n" data-v="{{ r.wage_eur if r.wage_eur is not none else '' }}">{{ r.wage_eur|num }}</td></tr>{% else %}<tr><td colspan="2">Няма данни.</td></tr>{% endfor %}</tbody></table><div class="src">НСИ · <a href="{{ source }}">таблица</a></div></section>
+</div>
+{% endblock %}

@@ -361,3 +361,21 @@ dataset = "imoti.sales"
 checked_on = 2026-12-22
 display = true
 note = "public list of the Chamber of private bailiffs, no licence stated: shown with a link to the source, not handed out; no addresses, no names"
+
+[[licence]]
+dataset = "trud.az"
+checked_on = 2026-12-22
+display = true
+note = "az.government.bg, legal page: content that is not public information is protected; the monthly statistics are public information with no licence stated: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "trud.noi"
+checked_on = 2026-12-22
+distribute = true
+note = "data.egov.bg, terms of use 1 (no protected copyright, CC0) on each of the six data sets of НОИ (organisation 123), read from the portal"
+
+[[licence]]
+dataset = "trud.wages"
+checked_on = 2026-12-22
+display = true
+note = "licence 2.0 of НСИ: reuse with the source named, no derived or compiled works: shown with a link to the source, not handed out"
