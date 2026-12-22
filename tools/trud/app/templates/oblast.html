@@ -10,5 +10,5 @@
 <section class="p s6"><h2>Пенсионери</h2><div class="chart" data-src="/api/series.json?k=noi&d=pensioners&o={{ oblast.oblast_code }}" data-type="bar" data-digits="0"></div><div class="src">НОИ · <a href="/pensii">по поделения</a></div></section>
 </div>
 <section class="p">{{ tools('Пенсии и обезщетения по години', 'noi', 'Търси година') }}<div class="scroll"><table id="noi" class="sortable"><thead><tr><th>Година</th>{% for k, v in labels.NOI.items() %}<th class="n">{{ v[0] }}</th>{% endfor %}</tr></thead><tbody>
-{% for year, values in noi %}<tr><td>{{ year }}</td>{% for k in labels.NOI %}<td class="n" data-v="{{ values[k] if values.get(k) is not none else '' }}">{{ values.get(k)|num }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="7">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">НОИ · <a href="{{ noi_source }}">data.egov.bg</a></div></section>
+{% for year, values in noi %}<tr><td>{{ year }}</td>{% for k in labels.NOI %}<td class="n" data-v="{{ values[k] if values.get(k) is not none else '' }}">{{ values.get(k)|num }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="7">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">НОИ · <a href="{{ noi_source }}">data.egov.bg</a> · <a href="/pensii.csv?o={{ oblast.oblast_code }}">CSV</a></div></section>
 {% endblock %}

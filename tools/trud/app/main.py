@@ -365,7 +365,9 @@ def pensions(request: Request, d: str = 'pensioners', y: int | None = None, c=De
 
 
 @app.get('/pensii.csv')
-def pensions_csv(d: str = 'pensioners', y: int | None = None, c=Depends(snap)):
+def pensions_csv(d: str = 'pensioners', y: int | None = None, o: str | None = None, c=Depends(snap)):
+    if known_oblast(c, o):      # the oblast page: every set and year of one office
+        return csv_response('trud-noi', [N_HEAD] + noi_table(queries.noi(c, oblast=o)))
     _, year = noi_scope(c, d, y)
     return csv_response('trud-noi', [N_HEAD] + noi_table(queries.noi(c, d, year) if year else []))
 

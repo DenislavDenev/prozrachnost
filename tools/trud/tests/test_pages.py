@@ -75,6 +75,7 @@ def test_csv_and_json_have_the_scope_of_the_page(client, conn):
     history = client.get(f'/bezrabotica.json?o={code}').json()
     assert [r['Месец'] for r in history] == ['2026-07', '2026-10'] and {r['Място'] for r in history} == {'Варна'}
     assert len(client.get('/pensii.json?d=pensions&y=2025').json()) == 30
+    assert len(client.get(f'/pensii.csv?o={code}').text.strip().splitlines()) == 1 + 6 * 16
     assert len(client.get('/zaplati.csv?y=2025').text.strip().splitlines()) == 35
     assert len(client.get(f'/zaplati.json?o={code}').json()) == 6
     for url in ['/karta.csv', '/sources.csv', '/pensii.csv', '/zaplati.csv']:
