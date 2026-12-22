@@ -1,0 +1,4 @@
+{% macro help(key) %}<button type="button" class="help-trigger" data-help="{{ key }}" aria-label="Обяснение: {{ labels.HELP[key].title }}">?</button>{% endmacro %}
+{% macro tools(title, table, placeholder='Търси') %}<div class="tools"><h2>{{ title }}</h2><input type="search" data-filter="{{ table }}" aria-label="{{ placeholder }}" placeholder="{{ placeholder }}"></div>{% endmacro %}
+{# series a chart can show: [(value, title)], the first `on` are pressed #}
+{% macro chips(chart, param, items, on=2, sep=',') %}<div class="chips" data-for="{{ chart }}" data-param="{{ param }}" data-sep="{{ sep }}"><div class="row">{% for value, title in items %}<button type="button" value="{{ value }}" aria-pressed="{{ 'true' if loop.index0 < on else 'false' }}">{{ title }}</button>{% endfor %}</div></div>{% endmacro %}

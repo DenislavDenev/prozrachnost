@@ -63,7 +63,7 @@
      "questions": ["Какво приема Министерският съвет всяка седмица?", "Кои проекти на актове са на обществено обсъждане и колко дълго?", "Кога и в кой брой на Държавен вестник е обнародван актът?"],
      "sources": [{"name": "Портал за обществени консултации", "url": "https://www.strategy.bg/bg/public-consultations"}, {"name": "Държавен вестник", "url": "https://dv.parliament.bg/"}],
      "cta": "Отвори инструмента"},
-    {"slug": "pravosadie", "no": 12, "name": "Правосъдие", "group": "vlast", "status": "soon", "visual": "bars",
+    {"slug": "pravosadie", "no": 12, "name": "Правосъдие", "group": "vlast", "status": "new", "url_env": "PRAVOSADIE_URL", "url_default": "https://pravosadie.denev.work", "visual": "bars", "cta": "Отвори инструмента",
      "line": "Колко дела, колко бързо, колко осъдени.",
      "questions": ["Колко дела постъпват и приключват във всеки съд и колко бързо?", "Колко е натоварен всеки съд?", "Какво показва статистиката на прокуратурата?"],
      "sources": [{"name": "Висш съдебен съвет, статистика", "url": "https://vss.justice.bg/page/view/7820"}, {"name": "Прокуратура, отворени данни", "url": "https://opendata.prb.bg/odp-ui/"}]},

@@ -1,0 +1,2 @@
+# real answers of the sources, byte for byte: some are recognised by their sha256
+tests/fixtures/** -text

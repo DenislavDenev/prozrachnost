@@ -379,3 +379,15 @@ dataset = "trud.wages"
 checked_on = 2026-12-22
 display = true
 note = "licence 2.0 of НСИ: reuse with the source named, no derived or compiled works: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "pravosadie.vss"
+checked_on = 2026-12-22
+display = true
+note = "vss.justice.bg states all rights reserved and publishes the tables as open machine readable files: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "pravosadie.prb"
+checked_on = 2026-12-22
+display = true
+note = "open data portal of the Prosecutor's office, no licence stated: shown with a link to the source, not handed out; only totals, no persons"
