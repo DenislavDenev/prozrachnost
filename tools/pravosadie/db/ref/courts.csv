@@ -1,0 +1,183 @@
+kind,place,oblast_code
+adms,Благоевград,BLG
+adms,Бургас,BGS
+adms,Варна,VAR
+adms,Велико Търново,VTR
+adms,Видин,VID
+adms,Враца,VRC
+adms,Габрово,GAB
+adms,Добрич,DOB
+adms,Кърджали,KRZ
+adms,Кюстендил,KNL
+adms,Ловеч,LOV
+adms,Монтана,MON
+adms,Пазарджик,PAZ
+adms,Перник,PER
+adms,Плевен,PVN
+adms,Пловдив,PDV
+adms,Разград,RAZ
+adms,Русе,RSE
+adms,Силистра,SLS
+adms,Сливен,SLV
+adms,Смолян,SML
+adms,София-град,SOF
+adms,София-област,SFO
+adms,Стара Загора,SZR
+adms,Търговище,TGV
+adms,Хасково,HKV
+adms,Шумен,SHU
+adms,Ямбол,JAM
+as,Бургас,BGS
+as,Варна,VAR
+as,Велико Търново,VTR
+as,Пловдив,PDV
+as,София,SOF
+asns,,SOF
+os,Благоевград,BLG
+os,Бургас,BGS
+os,Варна,VAR
+os,Велико Търново,VTR
+os,Видин,VID
+os,Враца,VRC
+os,Габрово,GAB
+os,Добрич,DOB
+os,Кърджали,KRZ
+os,Кюстендил,KNL
+os,Ловеч,LOV
+os,Монтана,MON
+os,Пазарджик,PAZ
+os,Перник,PER
+os,Плевен,PVN
+os,Пловдив,PDV
+os,Разград,RAZ
+os,Русе,RSE
+os,Силистра,SLS
+os,Сливен,SLV
+os,Смолян,SML
+os,София-област,SFO
+os,Стара Загора,SZR
+os,Търговище,TGV
+os,Хасково,HKV
+os,Шумен,SHU
+os,Ямбол,JAM
+rs,Айтос,BGS
+rs,Ардино,KRZ
+rs,Асеновград,PDV
+rs,Балчик,DOB
+rs,Белоградчик,VID
+rs,Берковица,MON
+rs,Благоевград,BLG
+rs,Ботевград,SFO
+rs,Брезник,PER
+rs,Бургас,BGS
+rs,Бяла,RSE
+rs,Бяла Слатина,VRC
+rs,Варна,VAR
+rs,Велики Преслав,SHU
+rs,Велико Търново,VTR
+rs,Велинград,PAZ
+rs,Видин,VID
+rs,Враца,VRC
+rs,Габрово,GAB
+rs,Генерал Тошево,DOB
+rs,Горна Оряховица,VTR
+rs,Гоце Делчев,BLG
+rs,Гълъбово,SZR
+rs,Девин,SML
+rs,Девня,VAR
+rs,Димитровград,HKV
+rs,Добрич,DOB
+rs,Дряново,GAB
+rs,Дулово,SLS
+rs,Дупница,KNL
+rs,Елена,VTR
+rs,Елин Пелин,SFO
+rs,Елхово,JAM
+rs,Етрополе,SFO
+rs,Златоград,SML
+rs,Ивайловград,HKV
+rs,Исперих,RAZ
+rs,Ихтиман,SFO
+rs,Каварна,DOB
+rs,Казанлък,SZR
+rs,Карлово,PDV
+rs,Карнобат,BGS
+rs,Кнежа,PVN
+rs,Козлодуй,VRC
+rs,Костинброд,SFO
+rs,Котел,SLV
+rs,Крумовград,KRZ
+rs,Кубрат,RAZ
+rs,Кула,VID
+rs,Кърджали,KRZ
+rs,Кюстендил,KNL
+rs,Левски,PVN
+rs,Ловеч,LOV
+rs,Лом,MON
+rs,Луковит,LOV
+rs,Мадан,SML
+rs,Малко Търново,BGS
+rs,Мездра,VRC
+rs,Момчилград,KRZ
+rs,Монтана,MON
+rs,Несебър,BGS
+rs,Никопол,PVN
+rs,Нова Загора,SLV
+rs,Нови Пазар,SHU
+rs,Омуртаг,TGV
+rs,Оряхово,VRC
+rs,Павликени,VTR
+rs,Пазарджик,PAZ
+rs,Панагюрище,PAZ
+rs,Перник,PER
+rs,Петрич,BLG
+rs,Пещера,PAZ
+rs,Пирдоп,SFO
+rs,Плевен,PVN
+rs,Пловдив,PDV
+rs,Поморие,BGS
+rs,Попово,TGV
+rs,Провадия,VAR
+rs,Първомай,PDV
+rs,Раднево,SZR
+rs,Радомир,PER
+rs,Разград,RAZ
+rs,Разлог,BLG
+rs,Русе,RSE
+rs,Самоков,SFO
+rs,Сандански,BLG
+rs,Свиленград,HKV
+rs,Свищов,VTR
+rs,Своге,SFO
+rs,Севлиево,GAB
+rs,Силистра,SLS
+rs,Сливен,SLV
+rs,Сливница,SFO
+rs,Смолян,SML
+rs,София,SOF
+rs,Средец,BGS
+rs,Стара Загора,SZR
+rs,Тервел,DOB
+rs,Тетевен,LOV
+rs,Тополовград,HKV
+rs,Троян,LOV
+rs,Трън,PER
+rs,Трявна,GAB
+rs,Тутракан,SLS
+rs,Търговище,TGV
+rs,Харманли,HKV
+rs,Хасково,HKV
+rs,Царево,BGS
+rs,Чепеларе,SML
+rs,Червен бряг,PVN
+rs,Чирпан,SZR
+rs,Шумен,SHU
+rs,Ямбол,JAM
+sgs,София,SOF
+sns,,SOF
+vas,,SOF
+vs,Варна,VAR
+vs,Плевен,PVN
+vs,Пловдив,PDV
+vs,Сливен,SLV
+vs,София,SOF
