@@ -40,7 +40,7 @@ CASES = [
      "tests/test_store.py::test_a_price_five_times_higher_or_lower_is_marked_but_kept"),
     ("ingest/load.py", 'if before == "BGN" and dn / matched >= 0.6:', "if False:",
      "tests/test_store.py::test_currency_switch_is_found_from_the_prices"),
-    ("ingest/load.py", "AND day < %s AND day >= %s AND filed AND copy_of IS NULL", "AND day < %s AND day >= %s - 100000 AND filed AND copy_of IS NULL",
+    ("ingest/load.py", 'return "EUR" if day >= CURRENCY_FROM else "BGN"', 'return "BGN"',
      "tests/test_gold.py::test_a_price_in_leva_is_shown_in_euro"),
     ("ingest/load.py", "AND filed AND copy_of IS NULL ORDER BY chain_id, day DESC", "AND filed ORDER BY chain_id, day DESC",
      "tests/test_store.py::test_a_change_of_currency_is_found_across_a_day_with_another_chains_file"),
