@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import help %}
+{% block main %}
+<h1>Енергия</h1>
+<p class="lede">{% if day %}На {{ day|date }} в страната са произведени <b>{{ made|num(1) }} GWh</b> ток{% if share is not none %}, <b>{{ share|num }}%</b> от него от ВЕИ{% endif %}.{% if used is not none %} Потреблението по товара е <b>{{ used|num(1) }} GWh</b>.{% endif %}{% endif %}
+{% if price %}Регулираната цена на природния газ за {{ price.month|month }} г. е <b>{{ price.eur_mwh|num(2) }} €/MWh</b>.{% endif %}
+{% if not (day or price) %}Източниците още не са прочетени.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Всеки час някой произвежда тока, който в същия час се ползва. Тук се вижда кои централи са го произвели и колко е теглила страната.</p>
+<p>Пример: в слънчев пролетен обед фотоволтаиците дават голяма част от тока, а вечер ги заместват водни централи, батерии и топлоелектрически централи.</p>
+<p>Дял на ВЕИ {{ help('res') }} и товар {{ help('load') }} са различни мерки: производството не е равно на потреблението, защото ток се изнася, внася и трупа. MW и MWh {{ help('mwh') }} също не са едно и също.</p></details>
+{% if day %}<section class="p"><h2>Производство по часове на {{ day|date }}</h2><p class="sub">MW · линията е товарът</p><div class="chart tall" data-src="/api/series.json?k=production&v=chasove&d={{ day }}" data-digits="0"></div><div class="src">ЕСО · <a href="/proizvodstvo?v=chasove&d={{ day }}">таблица</a> · <a href="/proizvodstvo.csv?v=chasove&d={{ day }}">CSV</a></div></section>{% endif %}
+<section class="p"><h2>Регулирана цена на природния газ {{ help('gas') }}</h2><p class="sub">€/MWh, без акциз и ДДС</p><div class="chart" data-src="/api/series.json?k=gas" data-digits="2"></div><div class="src">Булгаргаз · <a href="/ceni">по месеци</a> · <a href="/ceni.csv">CSV</a></div></section>
+{% endblock %}

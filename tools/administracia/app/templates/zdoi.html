@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Заявления по ЗДОИ{% endblock %}
+{% block main %}
+<h1>Заявления по ЗДОИ</h1>
+<p class="lede">{% if counter %}Към {{ counter.read_on|date }} платформата брои <b>{{ counter.filed|count('заявление', 'заявления') }}</b> до <b>{{ counter.subjects|count('задължен субект', 'задължени субекта') }}</b>.{% else %}Платформата още не е прочетена.{% endif %}
+{% if t.read %}Прочетени поотделно са <b>{{ t.read|num }}</b> от тях; сроковете по-долу са за прочетените.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>„В срок“ {{ help('ontime') }} е решение до крайната дата. „Просрочено“ {{ help('overdue') }} значи, че датата е минала без решение. Колоните за решенията са от статистиката на платформата, а колоните за сроковете се смятат от отделните заявления.</p>
+<p>Платформата обхваща само подадените през нея заявления, не всички в страната.</p></details>
+<section class="p">{{ tools('Институции', 'inst', 'Търси институция') }}<div class="scroll tall"><table id="inst" class="sortable"><thead><tr><th>Институция</th><th class="n">Заявления</th><th class="n">Одобрени</th><th class="n">Неодобрени</th><th class="n">Непроизнесени в срок {{ help('overdue') }}</th><th class="n">Решени в срок, % {{ help('ontime') }}</th><th class="n">Средно дни до решение</th></tr></thead><tbody>
+{% for r in rows %}{% set decided = (r.on_time or 0) + (r.late or 0) %}<tr><td><a class="l" href="/zdoi/institutsiya?i={{ r.institution|q }}">{{ r.institution }}</a></td><td class="n">{{ r.total|num }}</td><td class="n">{{ r.approved|num }}</td><td class="n">{{ r.refused|num }}</td><td class="n">{{ r.no_decision|num }}</td><td class="n">{{ share(r.on_time, decided)|num }}</td><td class="n">{{ r.days|num }}</td></tr>
+{% else %}<tr><td colspan="7">Статистиката още не е прочетена.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="{{ labels.PITAY }}">Платформа за достъп до обществена информация</a> · <a href="/zdoi.csv">CSV</a></div></section>
+{% endblock %}

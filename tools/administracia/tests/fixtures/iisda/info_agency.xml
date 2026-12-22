@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?><xjx><cmd cmd="as" id="info-box-content" prop="innerHTML"><![CDATA[S<div class="organigram-section">
+ <h2>Държавна агенция "Архиви"</h2>
+</div>
+ <div class="organigram-section">
+ <h2>ЕИК/БУЛСТАТ</h2>
+ <ul>
+ <li>000697600</li>
+ </ul>
+ </div>
+ <div class="organigram-section">
+ <h2>Седалище и адрес</h2>
+ <ul>
+ <li>Област: София (столица)</li>
+ <li>Община: Столична</li>
+ <li>Район: Оборище</li>
+ <li>Населено място: гр. София</li>
+ <li>Адрес: МАХНАТ</li>
+ <li>Пощенски код: 1000</li>
+ </ul>
+ </div>
+ <div class="organigram-section">
+ <div class="additional-info">
+ <h2 class="show-additional-info show-content">Функции</h2>
+ <div class="additional-info-content clear">
+ <ul>
+ <li>
+ Агенцията провежда държавната политика в областта на подбора, комплектуването, регистрирането, обработването, опазването, съхраняването и използването на документите от Националния архивен фонд, развитието и усъвършенстването на архивното дело.<br />
+ <strong>Акт</strong>: Устройствен правилник на Държавна агенция <br />
+ </li>
+ </ul>
+ </div>
+ <div class="clear"></div>
+ </div>
+ </div>
+ <div class="organigram-section">
+ <div class="additional-info">
+ <h2 class="show-additional-info hide-content">Численост</h2>
+ <div class="additional-info-content clear">
+ <strong>Щатна численост</strong><br />
+ <ul>
+ <li>Общо: 367.00</li>
+ <li>По служебно правоотношение: 292.00</li>
+ <li>По трудово правоотношение: 75.00</li>
+ </ul>
+ <strong>Незаети места</strong>
+ <ul>
+ <li>Общо: 62.50</li>
+ <li>По служебно правоотношение: 44.50</li>
+ <li>По трудово правоотношение: 18.00</li>
+ </ul>
+ </div>
+ <div class="clear"></div>
+ </div>
+</div>
+]]></cmd><cmd cmd="js"><![CDATA[S$("#waiting").hide()]]></cmd><cmd cmd="js"><![CDATA[S$(".hide-content").each(function(){
+ $(this).next(".additional-info-content").toggle();
+ })]]></cmd><cmd cmd="js"><![CDATA[S$(".show-additional-info").on("click", function() {
+ $(this).toggleClass("hide-content show-content");
+ $(this).next(".additional-info-content").toggle();
+ $("#info-box").scrollTop($("#info-box")[0].scrollHeight);
+ })]]></cmd><cmd cmd="js">S$('#info-box').show();</cmd><cmd cmd="js">S$('#info-box-content').scrollTop(0);</cmd><cmd cmd="js">S$('.organigram-section').first().css('margin-top', '0');</cmd></xjx>

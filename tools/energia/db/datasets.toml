@@ -1,0 +1,95 @@
+# The datasets and sources of Енергия. pipeline.sync_registry() loads this at `migrate`.
+# Whether a dataset may be distributed is decided only in tools/danni/db/licences.toml.
+
+[[unit]]
+unit_code = "mwh"
+name_bg = "MWh"
+
+[[unit]]
+unit_code = "eur_mwh"
+name_bg = "евро за MWh"
+
+[[dataset]]
+dataset = "energia.load"
+title_bg = "Товар и прогноза на товара по часове"
+description_bg = "Оперативните данни на ЕСО за товара на страната: около 10 дни назад и прогноза напред, натрупани от архива."
+source_org = "Електроенергиен системен оператор"
+source_url = "https://www.eso.bg/doc/?460"
+channel = "api"
+licence = "не е посочен (обществена информация)"
+cadence = "архивът чете всеки ден"
+tables = ["pub_energia.load_hour", "pub_energia.load_day", "energia.load_hour", "energia.forecast_hour", "energia_src.load_row", "pub_energia.source_state", "pub_energia.source_problem"]
+
+[[dataset]]
+dataset = "energia.gen"
+title_bg = "Производство на ток по видове централи и часове"
+description_bg = "Страницата на ЕСО за производството по дни, от 06.04.2021 г."
+source_org = "Електроенергиен системен оператор"
+source_url = "https://www.eso.bg/doc/?generation_per_day"
+channel = "html"
+licence = "не е посочен (обществена информация)"
+cadence = "всеки ден за вчера и за поправките от последните дни"
+tables = ["pub_energia.gen_hour", "pub_energia.gen_day", "pub_energia.fuel", "energia.gen_hour", "energia.fuel", "energia_src.gen_row"]
+
+[[dataset]]
+dataset = "energia.gas"
+title_bg = "Регулирана цена на природния газ по месеци"
+description_bg = "Цените от страницата на „Булгаргаз“ с решението на КЕВР за всеки месец."
+source_org = "Булгаргаз ЕАД"
+source_url = "https://www.bulgargaz.bg/bg/regulated-prices"
+channel = "html"
+licence = "не е посочен (©Булгаргаз)"
+cadence = "на месец"
+tables = ["pub_energia.gas_price", "energia.gas_price", "energia_src.gas_row"]
+
+[[source]]
+source = "eso-load"
+title_bg = "Товар, ЕСО (архивът на Наблюдател)"
+url = "https://www.eso.bg/doc/?460"
+channel = "api"
+dataset = "energia.load"
+cadence = "всеки ден"
+stale_after = "36 hours"
+
+[[source]]
+source = "eso-forecast"
+title_bg = "Прогноза на товара, ЕСО (архивът на Наблюдател)"
+url = "https://www.eso.bg/doc/?460"
+channel = "api"
+dataset = "energia.load"
+cadence = "всеки ден"
+stale_after = "36 hours"
+
+[[source]]
+source = "eso-gen"
+title_bg = "Производство по видове централи, ЕСО"
+url = "https://www.eso.bg/doc/?generation_per_day"
+channel = "html"
+dataset = "energia.gen"
+cadence = "всеки ден"
+stale_after = "36 hours"
+
+[[source]]
+source = "gas"
+title_bg = "Регулирана цена на газа, Булгаргаз"
+url = "https://www.bulgargaz.bg/bg/regulated-prices"
+channel = "html"
+dataset = "energia.gas"
+cadence = "на месец"
+stale_after = "33 days"
+
+[[indicator]]
+indicator_code = "energia.load"
+dataset = "energia.load"
+title_bg = "Потребление на ток по дни"
+unit_code = "mwh"
+kind = "flow"
+definition_bg = "Сборът на часовия товар на ЕСО за деня."
+
+[[indicator]]
+indicator_code = "energia.gas_price"
+dataset = "energia.gas"
+title_bg = "Регулирана цена на природния газ"
+unit_code = "eur_mwh"
+kind = "stock"
+definition_bg = "Цената на „Булгаргаз“ за месеца по решение на КЕВР, без акциз и ДДС."

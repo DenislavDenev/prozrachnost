@@ -1,0 +1,25 @@
+# The datasets and sources of Еврофондове. pipeline.sync_registry() loads this at `migrate`.
+# Whether a dataset may be distributed is decided only in tools/danni/db/licences.toml.
+
+[[dataset]]
+dataset = "evrofondove.isun"
+title_bg = "Проекти и договори с европейско финансиране (ИСУН)"
+description_bg = "Проектите по програмите в публичния модул на ИСУН: стойност и реално изплатено в евро, бенефициент, партньори, място на изпълнение, договори с изпълнители и подизпълнители."
+source_org = "Министерски съвет на Република България (ИСУН)"
+source_url = "https://2020.eufunds.bg/bg/0/0/OpenData"
+channel = "api"
+licence = "не е посочен (© Министерски съвет на Република България)"
+personal_data = "none"
+cadence = "неделя всички програми, сряда програмите 2021-2027"
+tables = ["pub_evrofondove.programme", "pub_evrofondove.project", "pub_evrofondove.project_place", "pub_evrofondove.partner", "pub_evrofondove.contract", "pub_evrofondove.contract_sub", "pub_evrofondove.org", "pub_evrofondove.pair", "pub_evrofondove.source_state", "pub_evrofondove.source_problem", "evrofondove.programme", "evrofondove.project", "evrofondove.contract", "evrofondove.entity", "evrofondove.project_place", "evrofondove_src.project", "evrofondove_src.contract", "evrofondove_src.entity"]
+
+[[source]]
+source = "isun"
+title_bg = "ИСУН, отворени данни"
+url = "https://2020.eufunds.bg/bg/0/0/OpenData"
+channel = "api"
+dataset = "evrofondove.isun"
+cadence = "неделя и сряда"
+stale_after = "10 days"
+landing = "latest"
+hold_alert_after = "8 days"

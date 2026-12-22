@@ -694,6 +694,48 @@ decided_on = 2026-12-08
 basis = "Показва се само в изричната роля на същия източников ред."
 
 [[person]]
+column = "deklaracii_src.list_entry.declarant"
+kind = "public-office"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "Регистърът по закон посочва лицето с тази публична длъжност в списъка и в декларацията."
+
+[[person]]
+column = "deklaracii_src.declaration.declarant"
+kind = "public-office"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "Регистърът по закон посочва лицето с тази публична длъжност в списъка и в декларацията."
+
+[[person]]
+column = "deklaracii.entry.declarant"
+kind = "public-office"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "Регистърът по закон посочва лицето с тази публична длъжност в списъка и в декларацията."
+
+[[person]]
+column = "deklaracii.declaration.declarant"
+kind = "public-office"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "Регистърът по закон посочва лицето с тази публична длъжност в списъка и в декларацията."
+
+[[person]]
+column = "pub_deklaracii.entry.declarant"
+kind = "public-office"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "Регистърът по закон посочва лицето с тази публична длъжност в списъка и в декларацията."
+
+[[person]]
+column = "pub_deklaracii.declaration.declarant"
+kind = "public-office"
+shown_as = "full"
+decided_on = 2026-12-22
+basis = "Регистърът по закон посочва лицето с тази публична длъжност в списъка и в декларацията."
+
+[[person]]
 column = "zdrave_src.pls_row.holder"
 kind = "not-a-person"
 shown_as = "full"

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import tools %}
+{% block title %}ВСС{% endblock %}
+{% block main %}
+<h1>Висш съдебен съвет</h1>
+<p class="lede">Решенията за назначения, конкурси и дисциплинарни производства и всички статистически таблици, с връзка към оригинала.</p>
+<details class="explain"><summary>С прости думи</summary><p>Висшият съдебен съвет назначава и наказва съдии и прокурори и събира отчетите на съдилищата. Решенията му не преписваме тук: водим към страниците, на които ги публикува.</p><p>От таблиците разчитаме три вида. Останалите стоят като връзка към файла при ВСС.</p></details>
+<section class="p"><h2>Решения и доклади</h2><ul>{% for title, url in labels.VSS_PAGES %}<li><a class="l" href="{{ url }}" rel="noopener">{{ title }} ↗</a></li>{% endfor %}<li><a class="l" href="{{ labels.ACTS_PORTAL }}" rel="noopener">Съдебни актове: Централен уеб базиран интерфейс ↗</a></li><li><a class="l" href="{{ labels.PRB_REPORTS_PAGE }}" rel="noopener">Доклади на прокуратурата ↗</a></li></ul></section>
+<section class="p">{{ tools('Файловете на ВСС', 'files', 'Търси по година или заглавие') }}<div class="scroll tall"><table id="files" class="sortable"><thead><tr><th class="n">Година</th><th class="n">Файл</th><th>Заглавие</th><th>Тук</th></tr></thead><tbody>
+{% for f in files %}<tr><td class="n">{{ f.year }}</td><td class="n">{{ f.table_no }}</td><td><a class="l" href="{{ f.url }}" rel="noopener">{{ f.title or 'CSV файл' }}</a>{% if f.error %}<details><summary>1 проблем</summary>{{ f.error }}</details>{% endif %}</td><td>{{ labels.FILE_KINDS[f.kind] }}</td></tr>
+{% else %}<tr><td colspan="4">Списъкът още не е прочетен.</td></tr>{% endfor %}</tbody></table></div><div class="src">ВСС · <a href="{{ labels.SOURCES.vss[1] }}">обобщени статистически таблици</a> · <a href="/vss.csv">CSV</a></div></section>
+{% endblock %}

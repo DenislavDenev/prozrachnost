@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_m.html" import help, tools %}
+{% block title %}Товар{% endblock %}
+{% block main %}
+<h1>Товар на страната</h1>
+<p class="lede">{% if day %}Колко мощност е теглила страната по часове и какво е прогнозирала ЕСО. {% if missing %}За <b>{{ missing }} дни</b> в обхвата няма измерен товар.{% endif %}{% else %}Още няма данни.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>Товарът {{ help('load') }} е колко ток се тегли в момента. Пример: зимна вечер е по-висок от пролетна неделя.</p><p>ЕСО пази стойностите около 10 дни; тук се трупат от 18.09.2026 г. Ден, който не е прочетен навреме, остава „няма данни“, не нула. Данните са оперативни и ЕСО ги поправя.</p></details>
+<form class="ctl" method="get">{% if days %}<label>Ден <input type="date" name="d" value="{{ day }}" min="{{ days[-1].day }}" max="{{ days[0].day }}" onchange="this.form.submit()"></label><noscript><button>Покажи</button></noscript>{% endif %}</form>
+{% if day %}<section class="p"><h2>Товар и прогноза по часове на {{ day|date }}</h2><p class="sub">MW</p><div class="chart" data-src="/api/series.json?k=load-day&d={{ day }}" data-digits="0"></div><div class="src">ЕСО · <a href="{{ source }}">товар и прогноза</a> · <a href="/tovar-chasove.csv?d={{ day }}">CSV</a></div></section>
+{% for r in hours if r.suspect %}{% if loop.first %}<p class="asof"><span class="flag">извън възможното</span> ЕСО дава за някои часове стойности, които не могат да са верни: {% endif %}{{ r.label }} {{ r.mw|num }} MW{% if not loop.last %}, {% else %}. Не влизат в графиката и в сборовете.</p>{% endif %}{% endfor %}{% endif %}
+<section class="p"><h2>Потребление по дни</h2><p class="sub">GWh · само дни с всички часове · прогнозата е последната, дадена за деня</p><div class="chart" data-src="/api/series.json?k=load-days" data-digits="1"></div><div class="src">ЕСО · <a href="{{ source }}">товар и прогноза</a> · <a href="/tovar.csv">CSV</a></div></section>
+<section class="p">{{ tools('По дни', 'days', 'Търси ден') }}<div class="scroll tall"><table id="days" class="sortable"><thead><tr><th>Ден</th><th class="n">Часове с данни</th><th class="n">Потребление, MWh</th><th class="n">Прогноза, MWh</th></tr></thead><tbody>
+{% for r in days %}<tr><td data-v="{{ r.day }}"><a class="l" href="/tovar?d={{ r.day }}">{{ r.day|date }}</a></td><td class="n" data-v="{{ r.hours or 0 }}">{{ r.hours or 0 }} от {{ r.expected or '?' }}</td><td class="n">{{ (r.mwh if r.hours and r.hours == r.expected else none)|num }}</td><td class="n">{{ r.forecast_mwh|num }}</td></tr>
+{% else %}<tr><td colspan="4">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">ЕСО · <a href="/tovar.csv">CSV</a></div></section>
+{% endblock %}

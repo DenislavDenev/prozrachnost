@@ -1,0 +1,3 @@
+{% macro help(key) %}<button type="button" class="help-trigger" data-help="{{ key }}" aria-label="Обяснение: {{ help_data[key].title }}">?</button>{% endmacro %}
+{% macro tools(title, table, placeholder='Търси') %}<div class="tools"><h2>{{ title }}</h2><input type="search" data-filter="{{ table }}" aria-label="{{ placeholder }}" placeholder="{{ placeholder }}"></div>{% endmacro %}
+{% macro party(row) %}{% if row.eik %}<a class="l" href="/organizatsii/{{ row.eik }}">{{ row.org_name }}</a>{% else %}<span class="mut">{{ who(row) }}</span>{% endif %}{% endmacro %}
