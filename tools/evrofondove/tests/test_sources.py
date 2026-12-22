@@ -65,6 +65,7 @@ def test_people_are_never_named():
     ('000695089', 'МАРИЯ ИВАНОВА', 'person'),
     ('000695080', 'Нещо ООД', 'other'),                  # wrong check digit
     ('1234567890', 'Нещо ООД', 'other'),                 # ten digits may be an ЕГН
+    ('0006963270', 'Нещо ООД', 'other'),                 # ten digits, even when the first nine pass the check
     ('12345678', 'Нещо', 'other'),
     (None, 'Диана', 'person'),
     (None, 'Европейска фондация за обучение', 'other'),
