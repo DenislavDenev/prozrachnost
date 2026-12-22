@@ -433,3 +433,21 @@ dataset = "deklaracii.register"
 checked_on = 2026-12-22
 display = true
 note = "register.cacbg.bg states no licence; a public register by law: shown with a link to the source, not handed out"
+
+[[licence]]
+dataset = "zdrave.bmp"
+checked_on = 2026-12-22
+display = true
+note = "nhif.bg terms of use: all rights reserved, pages may be downloaded and printed; no open licence: shown with a link to the file, not handed out"
+
+[[licence]]
+dataset = "zdrave.sebra"
+checked_on = 2026-12-22
+display = true
+note = "nhif.bg terms of use: all rights reserved, pages may be downloaded and printed; no open licence: shown with a link to the file, not handed out"
+
+[[licence]]
+dataset = "zdrave.pls"
+checked_on = 2026-12-22
+display = true
+note = "nhif.bg terms of use: all rights reserved, pages may be downloaded and printed; no open licence: shown with a link to the file, not handed out"

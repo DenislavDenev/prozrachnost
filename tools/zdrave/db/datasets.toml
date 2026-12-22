@@ -1,0 +1,73 @@
+# The datasets and sources of Здравни пари. pipeline.sync_registry() loads this at `migrate`.
+# Whether a dataset may be distributed is decided only in tools/danni/db/licences.toml.
+
+[[dataset]]
+dataset = "zdrave.bmp"
+title_bg = "Плащания на НЗОК по лечебни заведения"
+description_bg = "Изплатеното на всяка болница за болнична медицинска помощ, медицински изделия и лекарства, от 1 януари и по месеци."
+source_org = "Национална здравноосигурителна каса"
+source_url = "https://www.nhif.bg/bg/hospitals/bmp/2026"
+channel = "file"
+licence = "не е посочен (авторско право на НЗОК)"
+licence_url = "https://www.nhif.bg/bg/terms-of-use"
+cadence = "месечно, очаква се до 25-о число на следващия месец"
+tables = ["pub_zdrave.report", "pub_zdrave.year_total", "pub_zdrave.month", "pub_zdrave.hospital", "pub_zdrave.correction", "pub_zdrave.source_state", "pub_zdrave.source_problem", "zdrave.report", "zdrave.report_row", "zdrave.report_month", "zdrave.rzok", "zdrave_src.bmp_file", "zdrave_src.bmp_row", "zdrave_src.bmp_month"]
+
+[[dataset]]
+dataset = "zdrave.sebra"
+title_bg = "Плащания на НЗОК в СЕБРА"
+description_bg = "Плащанията на НЗОК по дни и кодове за вид плащане."
+source_org = "Национална здравноосигурителна каса"
+source_url = "https://www.nhif.bg/bg/nzok/financial_report/sebra"
+channel = "file"
+licence = "не е посочен (авторско право на НЗОК)"
+licence_url = "https://www.nhif.bg/bg/terms-of-use"
+cadence = "месечен файл, дописван през месеца"
+tables = ["pub_zdrave.sebra", "zdrave.sebra", "zdrave_src.sebra_row"]
+
+[[dataset]]
+dataset = "zdrave.pls"
+title_bg = "Позитивен лекарствен списък, Приложение № 1"
+description_bg = "Лекарствата, които НЗОК плаща, и какво влиза и излиза от списъка."
+source_org = "Национална здравноосигурителна каса"
+source_url = "https://www.nhif.bg/bg/medicine_food/medical-list/2026"
+channel = "file"
+licence = "не е посочен (авторско право на НЗОК)"
+licence_url = "https://www.nhif.bg/bg/terms-of-use"
+cadence = "на 1-во и 16-о число"
+tables = ["pub_zdrave.pls_file", "pub_zdrave.pls_change", "zdrave.pls_file", "zdrave.pls_product", "zdrave_src.pls_row"]
+
+[[source]]
+source = "bmp"
+title_bg = "Плащания по лечебни заведения, НЗОК"
+url = "https://www.nhif.bg/bg/hospitals/bmp/2026"
+channel = "file"
+dataset = "zdrave.bmp"
+cadence = "всеки ден се проверява страницата"
+stale_after = "36 hours"
+
+[[source]]
+source = "sebra"
+title_bg = "СЕБРА, НЗОК"
+url = "https://www.nhif.bg/bg/nzok/financial_report/sebra"
+channel = "file"
+dataset = "zdrave.sebra"
+cadence = "всеки ден се проверява страницата"
+stale_after = "36 hours"
+
+[[source]]
+source = "pls"
+title_bg = "Лекарствен списък, НЗОК"
+url = "https://www.nhif.bg/bg/medicine_food/medical-list/2026"
+channel = "file"
+dataset = "zdrave.pls"
+cadence = "всеки ден се проверява страницата"
+stale_after = "36 hours"
+
+[[indicator]]
+indicator_code = "zdrave.paid"
+dataset = "zdrave.bmp"
+title_bg = "Изплатено от НЗОК на лечебни заведения"
+unit_code = "EUR"
+kind = "flow"
+definition_bg = "Касово изплатената от НЗОК сума на лечебно заведение за месеца, по вид плащане, в евро."
