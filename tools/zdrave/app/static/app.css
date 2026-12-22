@@ -1,4 +1,4 @@
-/* Икономика: design „София“ (tokens as in Тендер). Light only: the sites are white by decision. */
+/* Здравни пари: design „София“ (tokens as in Тендер). Light only: the sites are white by decision. */
 :root {
   color-scheme: light;
   --accent: #0b7a5e; --accent-2: #0e9170; --accent-soft: #e2f2ec; --accent-ink: #075842;
@@ -191,3 +191,4 @@ th.n .sort { flex-direction: row-reverse; }
 .top circle.halo { stroke: #fff; stroke-width: 6; }
 .layers path.plain { fill: #e9f1ee; stroke: #fff; cursor: default; }
 .tabs[hidden], .ctl label[hidden] { display: none; }
+.ctl button { font: 600 14.5px var(--font-body); height: 36px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
