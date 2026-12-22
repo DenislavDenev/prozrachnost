@@ -296,6 +296,11 @@ def dfz(st, http, full, deadline):
 # --- data.egov.bg: every resource of the data sets our plans use, each new version --------------------------------------
 
 EGOV = "https://data.egov.bg/api/"
+# ИАОС (organisation 76): the air data sets come anew each month and quarter, so they are found by their names
+IAOS_ORG = 76
+IAOS_FROM = 2024
+IAOS_NAMES = ("Ежедневен бюлетин за качеството на атмосферния въздух",
+              "Данни от Националната система за контрол на качеството на атмосферния въздух")
 EGOV_SETS = {
     "066b4b04-d81d-444e-a61c-8ca0516079e4": "МОН: ДЗИ по училища",
     "17a20272-3a70-4056-9f4e-1b5f038fb11a": "МОН: групи и паралелки",
@@ -437,9 +442,65 @@ def egov(st, http, full, deadline):
             check(data, "egov")
             out["new"] += st.put("egov", r["uri"], data, "json", name=f"{ds}/{r['uri']}/{safe(str(r.get('version')))}")
             vers[r["uri"]] = v
+    iaos(st, call, vers, deadline, out)
     if out["missing_sets"]:
         raise Bad("data sets with no resources (gone?): " + ", ".join(f"{d} ({EGOV_SETS[d]})" for d in out["missing_sets"]))
     return out
+
+
+def iaos_air(name):
+    """A daily bulletin of exceedances or a quarterly table of the air stations, from IAOS_FROM on."""
+    years = [int(y) for y in re.findall(r"(?<!\d)20\d\d(?!\d)", name[:60])]
+    return any(part in name for part in IAOS_NAMES) and bool(years) and max(years) >= IAOS_FROM
+
+
+def iaos_catalogue(call):
+    """The air data sets of organisation 76 with their resources, newest first; only the fields that change when the
+    data do, so an unchanged catalogue is not stored again."""
+    seen, page, found = 0, 1, []
+    while True:
+        data = call("listDatasets", {"criteria": {"org_ids": [IAOS_ORG]}, "records_per_page": 100, "page_number": page})
+        check(data, "egov")
+        answer = json.loads(data)
+        batch = answer.get("datasets") or []
+        seen += len(batch)
+        for d in batch:
+            if not iaos_air(d["name"]):
+                continue
+            res = d.get("resource") or {}   # {uri: resource}; an empty set comes as []
+            found.append({"uri": d["uri"], "name": d["name"], "terms_of_use_id": d.get("terms_of_use_id"),
+                          "created_at": d.get("created_at"),
+                          "resources": sorted(({"uri": u, "name": r.get("name"), "version": r.get("version"),
+                                                "updated_at": r.get("updated_at")} for u, r in (res or {}).items()),
+                                              key=lambda r: r["uri"])})
+        if not batch or seen >= int(answer.get("total_records") or 0):
+            break
+        page += 1
+    if seen < int(answer.get("total_records") or 0):
+        raise Bad(f"ИАОС: {seen} of {answer.get('total_records')} data sets listed")
+    if not found:
+        raise Bad("ИАОС: no air data set among the organisation's data sets (renamed?)")
+    return sorted(found, key=lambda d: (d["created_at"] or "", d["uri"]), reverse=True)
+
+
+def iaos(st, call, vers, deadline, out):
+    catalogue = iaos_catalogue(call)
+    st.put("egov", "iaos/catalog", json.dumps(catalogue, ensure_ascii=False, sort_keys=True).encode(), "json",
+           name=f"iaos/_catalog/{today()}")
+    out["sets"] += len(catalogue)
+    for d in catalogue:
+        out["resources"] += len(d["resources"])
+        for r in d["resources"]:
+            v = f"{r['version']}|{r['updated_at']}"
+            if vers.get(r["uri"]) == v:
+                continue
+            if time.monotonic() > deadline:
+                out["cut"] = "time budget reached; the rest on the next run"
+                return
+            data = call("getResourceData", {"resource_uri": r["uri"]})
+            check(data, "egov")
+            out["new"] += st.put("egov", r["uri"], data, "json", name=f"{d['uri']}/{r['uri']}/{safe(str(r['version']))}")
+            vers[r["uri"]] = v
 
 
 # --- the register: HTTP manners and how old the last good run may be (hours) ---------------------------------------------
