@@ -1,0 +1,52 @@
+# The datasets and sources of Имоти. pipeline.sync_registry() loads this at `migrate`.
+# Whether a dataset may be shown or distributed is decided only in tools/danni/db/licences.toml.
+
+[[dataset]]
+dataset = "imoti.register"
+title_bg = "Вписани актове в Имотния регистър, брой по месеци и общини"
+description_bg = "Брой на актовете по вид, община и вид имот от месечните екстракти на Агенцията по вписванията. Без суми: валутата на декларираната стойност не е посочена."
+source_org = "Агенция по вписванията"
+source_url = "https://data.egov.bg/data/view/9391b0c9-cbf5-449b-a936-56dd55f0591e"
+channel = "api"
+licence = "CC0 (условия за ползване 1 на data.egov.bg)"
+licence_url = "https://data.egov.bg/"
+cadence = "всеки месец"
+tables = ["pub_imoti.act_type", "pub_imoti.month", "pub_imoti.act_count", "pub_imoti.place_count", "imoti.act_type", "imoti.month", "imoti.act_count", "imoti.place_count", "imoti_src.extract", "imoti_src.act_count", "pub_imoti.source_state", "pub_imoti.source_problem"]
+
+[[dataset]]
+dataset = "imoti.sales"
+title_bg = "Публични продажби на имоти от частни съдебни изпълнители"
+description_bg = "Обявите от регистъра на Камарата на частните съдебни изпълнители: вид, площ, начална цена, населено място, съд и срокове."
+source_org = "Камара на частните съдебни изпълнители"
+source_url = "https://sales.bcpea.org/properties"
+channel = "html"
+licence = "не е посочен"
+cadence = "всеки ден"
+tables = ["pub_imoti.forced_sale", "imoti.forced_sale", "imoti_src.sale_row"]
+
+[[source]]
+source = "register"
+title_bg = "Имотен регистър (архивът на Наблюдател)"
+url = "https://data.egov.bg/data/view/9391b0c9-cbf5-449b-a936-56dd55f0591e"
+channel = "api"
+dataset = "imoti.register"
+cadence = "всеки месец, до 20-о число"
+stale_after = "50 days"
+
+[[source]]
+source = "sales"
+title_bg = "Публични продажби на ЧСИ"
+url = "https://sales.bcpea.org/properties"
+channel = "html"
+dataset = "imoti.sales"
+cadence = "всеки ден"
+stale_after = "36 hours"
+
+# the catalogue and the nomenclatures as the archive kept them; only registered, never loaded
+[[source]]
+source = "register-ref"
+title_bg = "Каталог и номенклатури на регистъра"
+url = "https://data.egov.bg/data/view/9391b0c9-cbf5-449b-a936-56dd55f0591e"
+channel = "api"
+dataset = "imoti.register"
+cadence = "всеки ден"

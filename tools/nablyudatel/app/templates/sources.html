@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% import "_m.html" as m %}
+{% block title %}Източници{% endblock %}
+{% block main %}
+<h1>Източници</h1>
+<p class="lede">Каталогът идва от API на портала за отворени данни, а свежестта на инструментите от техните адреси /sources.json (раздел „<a class="l" href="/nashite">Нашите</a>“).</p>
+<section class="p">{{ m.tools('Състояние', 'sources') }}<div class="scroll"><table id="sources" class="sortable"><thead><tr><th>Източник</th><th>Последно успешно</th><th class="n">Набори</th><th>Състояние</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="l" href="{{ r.url }}">{{ r.label }}</a></td><td>{{ r.last_ok|moment }}</td><td class="n">{{ r.rows|num }}</td><td>{{ labels.STATES.get(r.status, r.status) }}</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="/sources.csv">CSV</a></div></section>
+{% endblock %}

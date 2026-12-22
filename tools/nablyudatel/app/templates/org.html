@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "_m.html" as m %}
+{% block title %}{{ org.name }}{% endblock %}
+{% block main %}
+<h1>{{ org.name }}</h1>
+<p class="lede"><b>{{ org.datasets|num }} набора</b> в портала: {{ org.ok|num }} се обновяват, {{ org.late|num }} закъсняват, <b>{{ org.stopped|num }} са спрели</b>{{ m.help('stopped') }}, {{ org.unknown|num }} са с твърде малко история{% if org.gone %}; <b>{{ org.gone|num }}</b> са изчезнали{% endif %}.</p>
+<section class="p">{{ m.tools('Набори', 'datasets', 'Търси набор') }}{{ m.datasets(datasets, 'datasets', org=false) }}<div class="src"><a href="/organizacii/{{ org.org_id }}/nabori.csv">CSV</a></div></section>
+{% endblock %}
