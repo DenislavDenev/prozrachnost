@@ -42,6 +42,13 @@ def version(conn):
     return one(conn, "SELECT COALESCE(max(publication_id), 0) FROM pub.publication WHERE tool = 'izbori'")
 
 
+def data_changed(conn, since):
+    """The serving tables with figures that a later publication touched. The list of elections also tells when an
+    archive was last read and how that went, so it changes with every read."""
+    return [r[0] for r in conn.execute("""SELECT DISTINCT k FROM pub.publication p, jsonb_object_keys(p.changes) k
+        WHERE p.tool = 'izbori' AND p.publication_id > %s AND k <> 'pub_izbori.election'""", (since,))]
+
+
 def without(section):
     """An export that lacks one section everywhere."""
     def cut(raw):
@@ -116,7 +123,8 @@ def test_the_same_export_writes_nothing_again(conn):
     before, changes = version(conn), one(conn, "SELECT count(*) FROM ops.change_log WHERE tool = 'izbori'")
     problems, stats = step(conn, raw)
     assert problems == [] and stats['unchanged'] == 1
-    assert version(conn) == before and one(conn, "SELECT count(*) FROM ops.change_log WHERE tool = 'izbori'") == changes
+    assert data_changed(conn, before) == []
+    assert one(conn, "SELECT count(*) FROM ops.change_log WHERE tool = 'izbori'") == changes
 
 
 def test_a_corrected_vote_is_logged_and_published(conn):
@@ -133,8 +141,9 @@ def test_an_export_with_fewer_sections_waits(conn):
     step(conn, export('pe202604'))
     before = version(conn)
     problems, stats = step(conn, without('010100002'))
-    assert stats['held'] == 1 and version(conn) == before
+    assert stats['held'] == 1 and data_changed(conn, before) == []
     assert one(conn, 'SELECT count(*) FROM pub_izbori.section') == 4
+    assert one(conn, "SELECT status FROM pub_izbori.election WHERE election_code = 'pe202604'") == 'held'
 
 
 def test_an_answer_that_is_not_an_export_is_refused_and_keeps_what_is_there(conn):
