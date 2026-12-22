@@ -180,3 +180,19 @@ sql = """WITH expected AS (
 )
 SELECT 0, count(*) FROM expected e FULL JOIN pub_partii.candidate_fund p USING (load_id,row_no)
 WHERE e.load_id IS NULL OR p.load_id IS NULL OR (e.role,e.candidate_name::text) IS DISTINCT FROM (p.role,p.candidate_name::text)"""
+
+[[check]]
+name = "annual_lists_reconcile"
+title_bg = "Четения на годишни отчети с различен брой записани редове от брояча на Сметната палата"
+kind = "reconcile"
+dataset = "partii.annual"
+sql = """SELECT 0, count(*) FROM partii_src.annual_list a
+WHERE a.source_count <> (SELECT count(*) FROM partii_src.annual_report r WHERE (r.load_id, r.report_year, r.category) = (a.load_id, a.report_year, a.category))"""
+
+[[check]]
+name = "court_register_count"
+title_bg = "Четения на СГС с разлика между приетия брой и записаните дела"
+kind = "reconcile"
+dataset = "partii.court"
+sql = """SELECT 0, count(*) FROM ops.load l WHERE l.tool='partii' AND l.source='sgs' AND l.status IN ('loaded','confirmed')
+AND l.rows <> (SELECT count(*) FROM partii_src.court_party c WHERE c.load_id=l.load_id)"""

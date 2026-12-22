@@ -13,7 +13,7 @@
 import argparse
 import sys
 
-from . import archive, config, pipeline, store
+from . import archive, config, court, gfopp, pipeline, store
 from .config import DSN, ROOT, TOOL
 
 
@@ -61,7 +61,7 @@ def summary(conn):
 
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("--step", choices=["migrate", "erik", "build", "check", "freshness", "summary"], required=True)
+    p.add_argument("--step", choices=["migrate", "erik", "gfopp", "sgs", "build", "check", "freshness", "summary"], required=True)
     p.add_argument("--any-age", action="store_true", help="build even from an archive that has not been read lately")
     p.add_argument("--limit", type=int, help="read at most this many archived answers in this run")
     a = p.parse_args(argv)
@@ -78,6 +78,11 @@ def main(argv=None):
             with pipeline.run(conn, TOOL, a.step, {"any_age": a.any_age, "limit": a.limit}, sha=pipeline.code_sha(ROOT)) as r:
                 if a.step == "erik":
                     rep = erik(conn, r, a.any_age, a.limit)
+                elif a.step in ("gfopp", "sgs"):
+                    reader = gfopp if a.step == "gfopp" else court
+                    result = reader.refresh(conn, r, config.DATA / a.step)
+                    rep = {"status": result.status}
+                    rep["problems"] = checked(conn, r, rep)
                 elif a.step == "build":
                     rep = store.build(conn, {"problems": []})
                     rep["problems"] = rep.pop("notices", []) + rep["problems"] + checked(conn, r, rep)

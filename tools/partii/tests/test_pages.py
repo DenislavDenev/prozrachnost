@@ -175,7 +175,7 @@ def test_the_sources_page_says_what_was_read_and_what_is_wrong(site):
     html = text_of(site.get("/sources").text)
     assert "Няма посочен лиценз" in html and "Избори и сверка на даренията" in html and "sources.json" in html
     j = site.get("/sources.json").json()
-    assert j["tool"] == "partii" and len(j["elections"]) == 21 and {d["id"] for d in j["datasets"]} == {"partii.donations", "partii.candidates", "partii.agencies", "partii.reports"}
+    assert j["tool"] == "partii" and len(j["elections"]) == 21 and {d["id"] for d in j["datasets"]} == {"partii.donations", "partii.candidates", "partii.agencies", "partii.reports", "partii.annual", "partii.court"}
     assert all(d["distributed"] is False and d["licence"] == "не е посочен" for d in j["datasets"])
     e95 = next(e for e in j["elections"] if e["erik_id"] == 95)
     assert e95["donations"] == 45 and D(e95["money_eur"]) == D("190000") and e95["reads"] == 3 and len(e95["raw_sha256"]) == 64

@@ -39,7 +39,7 @@ def test_the_ledger_is_the_shared_one_and_the_tool_has_no_tables_of_its_own_for_
     assert one(c, "SELECT count(*) FROM ops.raw_file f JOIN ops.fetch x USING (raw_file_id) WHERE x.tool = 'partii' AND f.path LIKE '%%fixtures%%'")[0] == 54      # the archive files, in place
     tables = {r[0] for r in q(c, "SELECT table_name FROM information_schema.tables WHERE table_schema IN ('partii', 'partii_src')")}
     assert not tables & {"raw_file", "change_log", "job_run", "snapshot", "held", "schema_migrations", "dataset", "indicator"}
-    assert one(c, "SELECT count(*) FROM core.dataset WHERE tool = 'partii' AND NOT is_distributable")[0] == 4
+    assert one(c, "SELECT count(*) FROM core.dataset WHERE tool = 'partii' AND NOT is_distributable")[0] == 6
     assert one(c, "SELECT count(*) FROM information_schema.columns k WHERE k.table_schema = 'partii' AND k.table_name IN (SELECT table_name FROM information_schema.tables "
                   "WHERE table_schema = 'partii' AND table_type = 'BASE TABLE') AND col_description((k.table_schema || '.' || k.table_name)::regclass, k.ordinal_position) IS NULL")[0] == 0
 
@@ -155,4 +155,4 @@ def test_an_agency_is_a_company_only_by_a_valid_eik(built):
 def test_freshness_of_the_shared_module_knows_the_tool(built):
     c, _ = built
     assert isinstance(pipeline.freshness(c, "partii"), list)
-    assert one(c, "SELECT count(*) FROM ops.source WHERE tool = 'partii'")[0] == 9
+    assert one(c, "SELECT count(*) FROM ops.source WHERE tool = 'partii'")[0] == 11

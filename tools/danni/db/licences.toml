@@ -295,3 +295,15 @@ dataset = "patna-obstanovka.status"
 checked_on = 2026-11-24
 display = true
 note = "our own record of when each source was read; shown on the map"
+
+[[licence]]
+dataset = "partii.annual"
+checked_on = 2026-12-08
+display = true
+note = "National Audit Office public annual report lists at gfopp.bulnao.government.bg/Public: no open licence stated. Display the registration facts with their source. No right to redistribute the dataset or the attached party documents verified."
+
+[[licence]]
+dataset = "partii.court"
+checked_on = 2026-12-08
+display = true
+note = "Court public party register: case identifiers, registration facts and links to the original statute. No open licence for redistribution verified. Sofia City Court procedures at https://sgs.justice.bg/bg/12535 include a reuse request in Annex 4."

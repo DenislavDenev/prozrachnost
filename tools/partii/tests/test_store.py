@@ -297,11 +297,11 @@ def test_freshness_is_quiet_when_all_is_well_and_tells_when_the_archive_stops(c,
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     read_again(root, now - dt.timedelta(hours=2))
     assert helpers.build(c, root)["problems"] == []
-    assert pipeline.freshness(c, "partii") == []                                           # the list of elections was looked at two hours ago
+    assert pipeline.freshness(c, "partii") == ["Годишни отчети на партиите: няма успешно четене", "СГС: регистър на политическите партии: няма успешно четене"]                                           # the list of elections was looked at two hours ago
     assert statuses(c, "home", "list") == ["loaded", "unchanged"]
     c.execute("UPDATE ops.load SET loaded_at = loaded_at - interval '40 hours' WHERE tool = 'partii' AND source = 'home'")      # as if the archive stopped reading
     late = pipeline.freshness(c, "partii")
-    assert len(late) == 1 and "списъкът на изборите" in late[0]
+    assert len(late) == 3 and any("списъкът на изборите" in problem for problem in late)
     c.execute("UPDATE partii_src.donation SET money = money + 1 WHERE row_no = 1")         # a number that no longer agrees with the source
     with pipeline.run(c, "partii", "check") as r:
         assert any("дарителите" in p for p in pipeline.run_checks(c, r))
