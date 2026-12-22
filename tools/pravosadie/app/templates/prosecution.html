@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_m.html" import help, chips, tools %}
+{% block title %}Прокуратура{% endblock %}
+{% block main %}
+<h1>Прокуратура</h1>
+<p class="lede">{% if years %}Шестте годишни справки от отворените данни на прокуратурата, от <b>{{ years[0] }}</b> до <b>{{ years[-1] }}</b> г.{% else %}Източникът още не е прочетен.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary><p>Когато има сигнал за престъпление, прокуратурата води преписка, после може да образува досъдебно производство, а накрая да внесе акт в съда {{ help('acts') }}. Справките броят всяка от тези стъпки за годината. Пример: 100 досъдебни производства не са 100 осъдени, много от тях приключват по друг начин или в следваща година.</p></details>
+<form class="ctl" method="get">
+  <label>Справка <select name="r" onchange="this.form.submit()">{% for code, title in reports.items() %}<option value="{{ code }}" {% if code == r %}selected{% endif %}>{{ code }}. {{ title }}</option>{% endfor %}</select></label>
+  {% if r == 4 %}<label>Показател <select name="m" onchange="this.form.submit()">{% for title in measures %}<option value="{{ loop.index0 }}" {% if loop.index0 == m %}selected{% endif %}>{{ title }}</option>{% endfor %}</select></label>{% endif %}
+  <noscript><button>Покажи</button></noscript>
+</form>
+{% if table %}
+<section class="p"><h2>{{ reports[r] }} по години</h2><p class="sub">брой · изберете до три реда</p>
+{% set picks = [] %}{% for row in table if not row.percent %}{% set _ = picks.append((row.key, row.name)) %}{% endfor %}
+{{ chips('prb-chart', 'i', picks, on=1, sep='|') }}
+<div id="prb-chart" class="chart" data-src="/api/series.json?k=prb&r={{ r }}&i={{ picks[0][0]|urlencode }}" data-type="bar" data-digits="0"></div><div class="src">Прокуратура · <a href="{{ source }}">отворени данни</a> · <a href="/prokuratura.csv?r={{ r }}&m={{ m }}">CSV</a></div></section>
+<section class="p">{{ tools('Всички редове', 'prb', 'Търси показател') }}<div class="scroll"><table id="prb" class="sortable"><thead><tr><th>Показател</th>{% for y in years %}<th class="n">{{ y }}</th>{% endfor %}</tr></thead><tbody>
+{% for row in table %}<tr><td>{{ row.name }}</td>{% for y in years %}{% set v = row['values'].get(y) %}<td class="n" data-v="{{ v.value if v and v.value is not none else '' }}">{% if v %}{% if row.percent %}{{ v.value|pct(1) }}{% else %}{{ v.value|short }}{% endif %}{% if v.share is not none %} ({{ v.share|pct(1) }}){% endif %}{% if v.footnote %}*{% endif %}{% if v.mismatch %} †{% endif %}{% if v.revised %} ‡{% endif %}{% else %}няма данни{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<div class="src">Прокуратура · <a href="{{ source }}">отворени данни</a> · <a href="/prokuratura.csv?r={{ r }}&m={{ m }}">CSV</a></div>
+<p class="sub">* звездичка при източника · † общият ред не е сборът на частите в самия оригинал · ‡ ревизирано {{ help('revised') }}. Ред с ново име в по-късна справка стои отделно.</p></section>
+{% else %}<section class="p"><p>Няма данни.</p></section>{% endif %}
+{% endblock %}

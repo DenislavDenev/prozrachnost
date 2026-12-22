@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="bg-BG">
+                        <id>https://pitay.government.bg/applications.rss</id>
+                                <link href="https://pitay.government.bg/applications.rss" rel="self"></link>
+                                <title><![CDATA[Нови и обновени заявления]]></title>
+                    
+                                <subtitle></subtitle>
+                                                    <updated>2026-12-22T21:34:22+02:00</updated>
+                        <entry>
+            <title><![CDATA[Заявление от Физическо лице до Областна дирекция на МВР - Варна от 09.11.2022]]></title>
+            <link rel="alternate" href="https://pitay.government.bg/application/6633/view" />
+            <id>https://pitay.government.bg/6633</id>
+            <author>
+                <name><![CDATA[Физическо лице]]></name>
+                            </author>
+            <summary type="html"><![CDATA[ТЕКСТ-КОЙТО-НЕ-СЕ-ПАЗИ]]></summary>
+                                    <updated>2026-12-22T21:34:22+02:00</updated>
+        </entry>
+<entry>
+            <title><![CDATA[Заявление от Физическо лице до Министерство на труда и социалната политика от 25.11.2024]]></title>
+            <link rel="alternate" href="https://pitay.government.bg/application/12267/view" />
+            <id>https://pitay.government.bg/12267</id>
+            <author>
+                <name><![CDATA[Физическо лице]]></name>
+                            </author>
+            <summary type="html"><![CDATA[ТЕКСТ-КОЙТО-НЕ-СЕ-ПАЗИ]]></summary>
+                                    <updated>2026-12-22T21:34:16+02:00</updated>
+        </entry>
+<entry>
+            <title><![CDATA[Заявление от Физическо лице до Министерски съвет и неговата администрация от 20.11.2024]]></title>
+            <link rel="alternate" href="https://pitay.government.bg/application/12336/view" />
+            <id>https://pitay.government.bg/12336</id>
+            <author>
+                <name><![CDATA[Физическо лице]]></name>
+                            </author>
+            <summary type="html"><![CDATA[ТЕКСТ-КОЙТО-НЕ-СЕ-ПАЗИ]]></summary>
+                                    <updated>2026-12-22T21:34:11+02:00</updated>
+        </entry>
+<entry>
+            <title><![CDATA[Заявление от Физическо лице до Министерство на образованието и науката от 27.11.2026]]></title>
+            <link rel="alternate" href="https://pitay.government.bg/application/23003/view" />
+            <id>https://pitay.government.bg/23003</id>
+            <author>
+                <name><![CDATA[Физическо лице]]></name>
+                            </author>
+            <summary type="html"><![CDATA[ТЕКСТ-КОЙТО-НЕ-СЕ-ПАЗИ]]></summary>
+                                    <updated>2026-12-22T21:34:04+02:00</updated>
+        </entry>
+</feed>

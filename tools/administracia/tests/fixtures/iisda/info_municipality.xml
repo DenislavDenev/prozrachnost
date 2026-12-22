@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?><xjx><cmd cmd="as" id="info-box-content" prop="innerHTML"><![CDATA[S<div class="organigram-section">
+ <h2>Общинска администрация - Банско</h2>
+</div>
+ <div class="organigram-section">
+ <h2>ЕИК/БУЛСТАТ</h2>
+ <ul>
+ <li>000024663</li>
+ </ul>
+ </div>
+ <div class="organigram-section">
+ <h2>Седалище и адрес</h2>
+ <ul>
+ <li>Област: Благоевград</li>
+ <li>Община: Банско</li>
+ <li>Населено място: гр. Банско</li>
+ <li>Адрес: МАХНАТ</li>
+ </ul>
+ </div>
+ <div class="organigram-section">
+ <div class="additional-info">
+ <h2 class="show-additional-info hide-content">Численост</h2>
+ <div class="additional-info-content clear">
+ <strong>Щатна численост</strong><br />
+ <ul>
+ <li>Общо: 123.00</li>
+ <li>По служебно правоотношение: 20.00</li>
+ <li>По трудово правоотношение: 103.00</li>
+ </ul>
+ <strong>Незаети места</strong>
+ <ul>
+ <li>Общо: 6.00</li>
+ <li>По служебно правоотношение: 1.00</li>
+ <li>По трудово правоотношение: 5.00</li>
+ </ul>
+ </div>
+ <div class="clear"></div>
+ </div>
+</div>
+]]></cmd><cmd cmd="js"><![CDATA[S$("#waiting").hide()]]></cmd><cmd cmd="js"><![CDATA[S$(".hide-content").each(function(){
+ $(this).next(".additional-info-content").toggle();
+ })]]></cmd><cmd cmd="js"><![CDATA[S$(".show-additional-info").on("click", function() {
+ $(this).toggleClass("hide-content show-content");
+ $(this).next(".additional-info-content").toggle();
+ $("#info-box").scrollTop($("#info-box")[0].scrollHeight);
+ })]]></cmd><cmd cmd="js">S$('#info-box').show();</cmd><cmd cmd="js">S$('#info-box-content').scrollTop(0);</cmd><cmd cmd="js">S$('.organigram-section').first().css('margin-top', '0');</cmd></xjx>

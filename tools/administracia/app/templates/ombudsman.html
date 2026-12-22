@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import tools %}
+{% block title %}Омбудсман{% endblock %}
+{% block main %}
+<h1>Жалби до Омбудсмана</h1>
+<p class="lede">{% if year %}За {{ year }} г. регистърът показва <b>{{ (years|selectattr('year', 'eq', year)|first).n|count('жалба', 'жалби') }}</b>.{% elif years %}Регистърът показва <b>{{ years|sum(attribute='n')|count('жалба', 'жалби') }}</b> за прочетените месеци, от {{ years[0].year }} г.{% else %}Регистърът още не е прочетен.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Това са жалбите и сигналите до Омбудсмана, преброени по орган, засегнато право и състояние. Без имена. Една жалба не значи доказано нарушение: тя е оплакване, което институцията проверява.</p></details>
+<nav class="tabs" aria-label="Година"><a href="/ombudsman" {% if not year %}aria-current="page"{% endif %}>Всички години</a>{% for r in years|reverse %}<a href="/ombudsman?y={{ r.year }}" {% if r.year == year %}aria-current="page"{% endif %}>{{ r.year }}</a>{% endfor %}</nav>
+<section class="p"><h2>Жалби по години</h2><p class="sub">Текущата година е неприключила.</p><div class="chart" data-src="/api/series.json?k=complaints-year" data-type="bar" data-digits="0"></div><div class="src"><a href="{{ labels.OMBUDSMAN }}">Омбудсман на Република България</a> · <a href="/ombudsman.csv{% if year %}?y={{ year }}{% endif %}">CSV</a></div></section>
+<div class="grid">
+{% for id, title, column, data in [('bodies', 'Вид на органа', 'Орган', bodies), ('rights', 'Засегнато право', 'Право', rights), ('categories', 'Категория на органа', 'Категория', categories), ('states', 'Състояние на жалбите', 'Състояние', states)] %}
+<section class="p s6">{{ tools(title, id, 'Търси') }}<div class="scroll short"><table id="{{ id }}" class="sortable"><thead><tr><th>{{ column }}</th><th class="n">Жалби</th></tr></thead><tbody>
+{% for r in data %}<tr><td>{{ r.key or 'не е посочено' }}</td><td class="n">{{ r.n|num }}</td></tr>
+{% else %}<tr><td colspan="2">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="{{ labels.OMBUDSMAN }}">Регистър на жалбите</a></div></section>
+{% endfor %}
+</div>
+{% endblock %}

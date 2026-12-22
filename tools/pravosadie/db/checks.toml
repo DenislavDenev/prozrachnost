@@ -1,0 +1,62 @@
+# The quality rules of Правосъдие. Each query returns one row: expected, actual. They run after every step.
+# The sums inside one file (chapters of the code, acts by kind, pending + received = for review) are checked by the
+# parsers, which refuse the file.
+
+[[check]]
+name = "every_file_listed"
+title_bg = "Всяка година от списъка на ВСС има всичките 34 файла"
+kind = "reconcile"
+sql = "SELECT 34 * count(DISTINCT year), count(*) FROM pravosadie.file"
+
+[[check]]
+name = "workload_total_is_the_sum"
+title_bg = "Общият ред на таблицата за натовареността е сборът на съдилищата (години с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM pravosadie.load_total t JOIN (SELECT year, sum(received) r, sum(for_review) f, sum(finished) d FROM pravosadie.court_load WHERE superseded_at IS NULL GROUP BY year) s USING (year) WHERE t.superseded_at IS NULL AND (abs(COALESCE(t.received, 0) - COALESCE(s.r, 0)) > 0 OR abs(t.for_review - s.f) > 0 OR abs(t.finished - s.d) > 0)"
+
+[[check]]
+name = "workload_equals_movement"
+title_bg = "Натовареността и движението на делата дават същите числа за съда (съдилища с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM pravosadie.court_load l JOIN pravosadie.movement m ON m.year = l.year AND m.court_code = l.court_code AND m.category = 'all' AND m.superseded_at IS NULL WHERE l.superseded_at IS NULL AND (l.received <> m.received OR l.for_review <> m.total OR l.finished <> m.finished)"
+tolerance = 5
+
+[[check]]
+name = "movement_adds_up"
+title_bg = "Висящи и постъпили дават делата за разглеждане (редове с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM pravosadie.movement WHERE superseded_at IS NULL AND NOT consistent"
+tolerance = 10
+
+[[check]]
+name = "national_totals_of_publications"
+title_bg = "Общият ред на сравнителния отчет е сборът на видовете съдилища (редове с разлика в оригинала)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM pravosadie.summary WHERE superseded_at IS NULL AND NOT sum_ok"
+gating = false
+
+[[check]]
+name = "national_equals_workload"
+title_bg = "Свършените дела в сравнителния отчет и в таблицата за натовареността съвпадат (години с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM pravosadie.load_total t JOIN pravosadie.summary s ON s.year_file = t.year AND s.year = t.year AND s.grp = 'all' AND s.indicator = 'finished' AND s.superseded_at IS NULL WHERE t.superseded_at IS NULL AND s.value <> t.finished"
+gating = false
+
+# Judged inside the transaction of a publication, against the new content of the serving layer.
+[[check]]
+name = "published_court_years"
+title_bg = "Публикуваните съдилища по години са колкото действащите в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM pravosadie.court_load WHERE superseded_at IS NULL), (SELECT count(*) FROM pub_pravosadie.court_year)"
+
+[[check]]
+name = "published_movement"
+title_bg = "Публикуваните редове за движението са колкото действащите в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM pravosadie.movement WHERE superseded_at IS NULL), (SELECT count(*) FROM pub_pravosadie.movement)"
+
+[[check]]
+name = "published_prosecution_keys"
+title_bg = "Всеки показател на прокуратурата е публикуван веднъж"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM (SELECT DISTINCT report, indicator, year FROM pravosadie.prosecution WHERE superseded_at IS NULL) k), (SELECT count(*) FROM pub_pravosadie.prosecution)"

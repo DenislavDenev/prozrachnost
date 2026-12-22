@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_m.html" import help %}
+{% block main %}
+<h1>Труд и пенсии</h1>
+<p class="lede">{% if country %}За {{ month|month }} г. регистрираната безработица в страната е <b>{{ country.rate|num(2) }}%</b> (<b>{{ country.registered|num }} души</b>, изменение <b>{{ country.delta|signed }}</b> спрямо предходния месец). {% endif %}
+{% if pensioners %}През {{ pensioners.year }} г. пенсионерите са средно <b>{{ pensioners.value|num }} души</b>. {% endif %}
+{% if wages %}Най-висока средна годишна заплата за {{ wages[0].year }} г. има {{ wages[0].label_bg }}: <b>{{ wages[0].wage_eur|money }}</b>.{% endif %}
+{% if not (country or pensioners or wages) %}Източниците още не са прочетени.{% endif %}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Три неща от три институции: колко души са записани като безработни в бюрата по труда, колко са пенсионерите и обезщетенията и колко средно получават наетите.</p>
+<p>„Регистрирана безработица“ {{ help('rate') }} брои само записаните в бюрата. Пример: ако равнището е 5%, на всеки 100 активни души 5 са регистрирани.</p>
+<p>Липсващите данни не са нули.</p></details>
+<div class="grid">
+<section class="p s12"><h2>Равнище на регистрирана безработица</h2><p class="sub">% по месеци, за страната</p><div class="chart" data-src="/api/series.json?k=rate" data-digits="2"></div><div class="src">Агенция по заетостта · <a href="{{ source }}">месечни бюлетини</a> · <a href="/bezrabotica.csv">CSV</a></div></section>
+<section class="p s6"><h2>Пенсионери по години</h2><p class="sub">средномесечен брой, за страната</p><div class="chart" data-src="/api/series.json?k=noi&d=pensioners" data-type="bar" data-digits="0"></div><div class="src">НОИ · <a href="{{ noi_source }}">набор в data.egov.bg</a> · <a href="/pensii.csv">CSV</a></div></section>
+<section class="p s6"><h2>Заплати по области{% if wages %}, {{ wages[0].year }} г.{% endif %}</h2><p class="sub">средна годишна брутна заплата, € {{ help('wage') }}</p>
+<div class="scroll short"><table class="sortable"><thead><tr><th>Област</th><th class="n">€ на година</th></tr></thead><tbody>
+{% for w in wages %}<tr><td><a class="l" href="/oblasti/{{ w.oblast_code }}">{{ w.label_bg }}</a></td><td class="n" data-v="{{ w.wage_eur if w.wage_eur is not none else '' }}">{{ w.wage_eur|num }}</td></tr>{% else %}<tr><td colspan="2">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">НСИ · <a href="{{ nsi }}">таблица</a> · <a href="/zaplati.csv">CSV</a></div></section>
+</div>
+<section class="p"><h2>Безработица по области{% if month %}, {{ month|month }} г.{% endif %}</h2>
+<div class="scroll tall"><table class="sortable"><thead><tr><th>Област</th><th class="n">Равнище, %</th><th class="n">Регистрирани</th><th class="n">Прираст</th></tr></thead><tbody>
+{% for r in oblasts %}<tr><td><a class="l" href="/oblasti/{{ r.oblast_code }}">{{ r.label_bg }}</a></td><td class="n" data-v="{{ r.rate }}">{{ r.rate|num(2) }}</td><td class="n" data-v="{{ r.registered }}">{{ r.registered|num }}</td><td class="n" data-v="{{ r.delta }}">{{ r.delta|signed }}</td></tr>{% else %}<tr><td colspan="4">Няма данни.</td></tr>{% endfor %}</tbody></table></div><div class="src">Агенция по заетостта · <a href="/bezrabotica">всички колони</a> · <a href="/bezrabotica.csv">CSV</a></div></section>
+{% endblock %}
