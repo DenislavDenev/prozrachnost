@@ -1,0 +1,13 @@
+User-agent: *
+Disallow: /apps/
+Disallow: /cache/
+Disallow: /config/
+Disallow: /core/
+Disallow: /lib/
+Disallow: /locales/
+Disallow: /web/
+Disallow: /work/
+Disallow: /office/
+Disallow: /admin/
+Disallow: /test/
+# Sitemap: http://az.government.bg/sitemap.xml

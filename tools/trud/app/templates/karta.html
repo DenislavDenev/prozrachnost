@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% from "_m.html" import help %}
+{% block main %}
+<h1>Карта</h1>
+<p class="lede" id="k-lede">{{ d.lede }}</p>
+<details class="explain"><summary>С прости думи</summary>
+<p>Изберете какво да видите. Колкото по-тъмна е областта, толкова по-голямо е числото за избрания месец или година. Пример: ако една област е двойно по-тъмна по равнище на безработица {{ help('rate') }}, там делът е по-висок, но не непременно двоен.</p>
+<p>Равнищата не се сборуват, затова безработицата е само по области. Пенсионерите са по поделенията на НОИ {{ help('tp') }}.</p></details>
+<div class="ctl">
+  <nav class="tabs" id="k-measure" aria-label="Какво да се покаже">{% for k, n in d.measures %}<a href="/karta?m={{ k }}" data-m="{{ k }}" {% if k == d.m %}aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}</nav>
+  <nav class="tabs" id="k-level" aria-label="Ниво"{% if d.levels|length < 2 %} hidden{% endif %}>{% for k, n in d.levels %}<a href="/karta?m={{ d.m }}&l={{ k }}" data-l="{{ k }}" {% if k == d.l %}aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}</nav>
+  <label id="k-year-box" {% if not d.years %}hidden{% endif %}>Период <select id="k-year">{% for v, t in d.years %}<option value="{{ v }}" {% if v == d.y %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+</div>
+<div class="grid">
+<section class="p s8 stick"><h2 id="k-h2"></h2>
+  <div class="mapbox">
+    <svg id="k-svg" role="img" aria-label="Карта на България"><g class="world"></g><g class="layers"></g><g class="borders"></g><g class="points"></g><g class="top"></g></svg>
+    <div class="zoom"><button type="button" data-z="in" aria-label="Приближи">+</button><button type="button" data-z="out" aria-label="Отдалечи">−</button><button type="button" data-z="home" aria-label="Цялата карта">⌂</button></div>
+    <div id="k-tip" class="tip" hidden></div>
+  </div>
+  <div class="src">© EuroGeographics за административните граници · <a id="k-ds" href="{{ d.source }}">{{ d.dataset }}</a> · <a id="k-csv" href="{{ d.csv }}">CSV</a></div>
+</section>
+<section class="p s4 fill places"><div class="tools"><h2 id="k-plural">{{ d.plural }}</h2><input type="search" data-filter="k-list" aria-label="Търси в списъка" placeholder="Търси"></div>
+  <div class="box"><div class="scroll" id="k-box"><table id="k-list" class="sortable"><thead><tr><th id="k-h-name">{{ d.single }}</th><th class="n" id="k-h-unit">{{ d.unit }}</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+</div>
+<script type="application/json" id="k-data">{{ d|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="/static/karta.js?v={{ v }}"></script>{% endblock %}
