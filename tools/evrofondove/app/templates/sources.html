@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_m.html" import tools %}
+{% block title %}Източници{% endblock %}
+{% block main %}
+<h1>Източници</h1>
+<p class="lede">Всяка програма се приема само ако отговорът на ИСУН си брои редовете и се сверява с общите редове, които самият ИСУН публикува. Иначе остават последните проверени данни.</p>
+<section class="p">{{ tools('Сверка по програми', 'check', 'Търси програма') }}<div class="scroll tall"><table id="check" class="sortable"><thead><tr><th>Програма</th><th>Прочетена</th><th class="n">Проекти</th><th class="n">По ИСУН</th><th class="n">Стойност, €</th><th class="n">По ИСУН, €</th></tr></thead><tbody>
+{% for p in programmes %}<tr><td>{{ p.name }}{% if p.diff_projects or p.diff_total_eur or p.diff_paid_eur %}<div class="mut">Двата адреса на ИСУН не съвпадат: {{ p.diff_projects|num }} проекта, {{ p.diff_total_eur|num(2) }} € стойност, {{ p.diff_paid_eur|num(2) }} € изплатени.</div>{% endif %}</td><td data-v="{{ p.read_at.isoformat() if p.read_at else '' }}">{{ p.read_at|moment }}</td><td class="n">{{ p.projects|num }}</td><td class="n">{{ p.source_projects|num }}</td><td class="n" data-v="{{ p.total_eur or '' }}">{{ p.total_eur|num }}</td><td class="n" data-v="{{ p.source_total_eur if p.source_total_eur is not none else '' }}">{{ p.source_total_eur|num }}</td></tr>
+{% else %}<tr><td colspan="6">Източникът още не е прочетен.</td></tr>{% endfor %}</tbody></table></div><div class="src"><a href="{{ source_url }}">ИСУН</a> · <a href="/sources.csv">CSV</a></div></section>
+<section class="p">{{ tools('Задържани и отхвърлени програми', 'problems', 'Търси') }}<div class="scroll tall"><table id="problems" class="sortable"><thead><tr><th>Програма</th><th>Състояние</th><th>Кога</th></tr></thead><tbody>
+{% for p in problems %}<tr><td>{{ p.title }}{% if p.error %}<details><summary>1 проблем</summary>{{ p.error }}</details>{% endif %}</td><td>{{ p.state }}</td><td data-v="{{ p.last_read.isoformat() }}">{{ p.last_read|moment }}</td></tr>
+{% else %}<tr><td colspan="3">Няма задържани или отхвърлени програми.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

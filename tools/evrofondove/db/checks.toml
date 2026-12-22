@@ -1,0 +1,58 @@
+# The quality rules of Еврофондове. Each query returns one row: expected, actual. They run after every step.
+# The counts inside one answer and the totals of ИСУН are checked at the read, which refuses a programme.
+
+[[check]]
+name = "project_current_unique"
+title_bg = "Всеки проект има един действащ ред"
+kind = "unique"
+sql = "SELECT count(DISTINCT (programme_id, project_id)), count(*) FROM evrofondove.project WHERE superseded_at IS NULL"
+
+[[check]]
+name = "projects_match_source"
+title_bg = "Броят проекти на програмата е този от обобщението на ИСУН (програми с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM evrofondove.programme g WHERE g.source_projects IS NOT NULL AND g.source_projects + g.diff_projects <> (SELECT count(*) FROM evrofondove.project p WHERE p.programme_id = g.programme_id AND p.superseded_at IS NULL AND p.gone_at IS NULL)"
+
+[[check]]
+name = "totals_match_source"
+title_bg = "Стойността и изплатеното на програмата са тези от обобщението на ИСУН (програми с разлика)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM evrofondove.programme g CROSS JOIN LATERAL (SELECT COALESCE(sum(p.total_eur), 0) AS total, COALESCE(sum((SELECT sum(a) FROM unnest(p.paid_parts) a)), 0) AS paid FROM evrofondove.project p WHERE p.programme_id = g.programme_id AND p.superseded_at IS NULL AND p.gone_at IS NULL) o WHERE g.source_projects IS NOT NULL AND (abs(o.total - g.diff_total_eur - g.source_total_eur) > 0.01 * g.source_projects + 1 OR abs(o.paid - g.diff_paid_eur - g.source_paid_eur) > 0.01 * g.source_projects + 1)"
+
+[[check]]
+name = "parties_listed"
+title_bg = "Всеки бенефициент и изпълнител е в списъка на участниците (липсващи)"
+kind = "reconcile"
+sql = "SELECT 0, count(*) FROM (SELECT programme_id, beneficiary_entity_id AS entity_id FROM evrofondove.project WHERE superseded_at IS NULL AND gone_at IS NULL UNION SELECT programme_id, entity_id FROM evrofondove.contract WHERE superseded_at IS NULL AND gone_at IS NULL) x WHERE NOT EXISTS (SELECT 1 FROM evrofondove.entity e WHERE e.programme_id = x.programme_id AND e.entity_id = x.entity_id AND e.superseded_at IS NULL)"
+
+[[check]]
+name = "places_unmatched"
+title_bg = "Места на изпълнение с област, чиято община не е разпозната"
+kind = "unmatched"
+sql = "SELECT 0, count(*) FROM evrofondove.project_place WHERE level = 'other' AND oblast_code IS NOT NULL"
+gating = false
+
+# Judged inside the transaction of a publication, against the new content of the serving layer.
+[[check]]
+name = "published_projects"
+title_bg = "Публикуваните проекти са колкото действащите в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT count(*) FROM evrofondove.project WHERE superseded_at IS NULL AND gone_at IS NULL), (SELECT count(*) FROM pub_evrofondove.project)"
+
+[[check]]
+name = "published_contract_sum"
+title_bg = "Публикуваната сума на договорите е сборът в чистата таблица"
+kind = "publish"
+sql = "SELECT (SELECT COALESCE(sum(amount_eur), 0) FROM evrofondove.contract WHERE superseded_at IS NULL AND gone_at IS NULL), (SELECT COALESCE(sum(amount_eur), 0) FROM pub_evrofondove.contract)"
+
+[[check]]
+name = "published_names_only_with_eik"
+title_bg = "Име и ЕИК се публикуват само за организация с валиден ЕИК (нарушения)"
+kind = "publish"
+sql = "SELECT 0, (SELECT count(*) FROM pub_evrofondove.project WHERE kind <> 'eik' AND (org_name IS NOT NULL OR eik IS NOT NULL)) + (SELECT count(*) FROM pub_evrofondove.contract WHERE kind <> 'eik' AND (org_name IS NOT NULL OR eik IS NOT NULL)) + (SELECT count(*) FROM pub_evrofondove.contract_sub WHERE kind <> 'eik' AND (org_name IS NOT NULL OR eik IS NOT NULL)) + (SELECT count(*) FROM pub_evrofondove.partner WHERE kind <> 'eik' AND (org_name IS NOT NULL OR eik IS NOT NULL)) + (SELECT count(*) FROM pub_evrofondove.org WHERE eik !~ '^([0-9]{9}|[0-9]{13})$')"
+
+[[check]]
+name = "published_no_text_of_a_person"
+title_bg = "Описанието на проект или договор на физическо лице не се публикува (нарушения)"
+kind = "publish"
+sql = "SELECT 0, (SELECT count(*) FROM pub_evrofondove.project WHERE kind = 'person' AND description IS NOT NULL) + (SELECT count(*) FROM pub_evrofondove.contract WHERE kind = 'person' AND description IS NOT NULL)"
